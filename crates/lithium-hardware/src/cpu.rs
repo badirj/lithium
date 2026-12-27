@@ -70,7 +70,7 @@ fn features() -> Vec<String> {
 
 #[cfg(target_arch = "aarch64")]
 fn features() -> Vec<String> {
-    detected!(is_aarch64_feature_detected: "neon" "fp16" "dotprod" "i8mm" "bf16" "sve" "sve2" "sme")
+    detected!(is_aarch64_feature_detected: "neon" "fp16" "dotprod" "i8mm" "bf16" "sve" "sve2")
 }
 
 #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]

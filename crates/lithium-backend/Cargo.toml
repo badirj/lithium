@@ -2,6 +2,7 @@
 name = "lithium-backend"
 description = "Backend trait and shared inference types"
 version.workspace = true
+publish.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

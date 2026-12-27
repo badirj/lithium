@@ -2,6 +2,7 @@
 name = "lithium-storage"
 description = "GGUF parsing, expert byte-range index and storage probing"
 version.workspace = true
+publish.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

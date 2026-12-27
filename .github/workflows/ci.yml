@@ -42,39 +42,32 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-24.04, models: true }
-          - { os: ubuntu-24.04-arm, models: true }
-          - { os: macos-15, models: true }
-          - { os: windows-2025, models: false }
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2025]
     runs-on: ${{ matrix.os }}
+    defaults:
+      run: { shell: bash }
     env:
-      LITHIUM_TEST_MODELS: ${{ matrix.models && format('{0}/test-models', github.workspace) || '' }}
+      LITHIUM_TEST_MODELS: ${{ github.workspace }}/test-models
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { submodules: true }
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: matrix.models
         with:
           path: test-models
           key: models-${{ hashFiles('scripts/fetch_test_models.sh') }}
           enableCrossOsArchive: true
-      - if: matrix.models
-        run: scripts/fetch_test_models.sh test-models
+      - run: scripts/fetch_test_models.sh test-models
       - run: cargo test --workspace --release --locked --features lithium-cli/native
       - run: cargo build --workspace --release --locked --features lithium-cli/native
       - name: Try the command line tool
-        shell: bash
         run: |
           l=target/release/lithium
           $l device inspect
           $l --json device inspect | python3 -m json.tool > /dev/null
-          if [ -n "$LITHIUM_TEST_MODELS" ]; then
-            $l models import "$LITHIUM_TEST_MODELS/Qwen3-0.6B-Q4_K_M.gguf" --name qwen3-0.6b
-            $l models verify qwen3-0.6b
-            $l run qwen3-0.6b -p "What is the capital of France? /no_think" --temperature 0 --stats | tee answer.txt
-            grep -q Paris answer.txt
-          fi
+          $l models import "$LITHIUM_TEST_MODELS/Qwen3-0.6B-Q4_K_M.gguf" --name qwen3-0.6b
+          $l models verify qwen3-0.6b
+          $l run qwen3-0.6b -p "What is the capital of France? /no_think" --temperature 0 --stats | tee answer.txt
+          grep -q Paris answer.txt
       - name: JNI layer on a desktop JVM
         if: startsWith(matrix.os, 'ubuntu')
         run: |

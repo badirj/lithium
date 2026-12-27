@@ -4,6 +4,8 @@ updates:
     directory: /
     schedule: { interval: weekly }
     groups: { cargo: { patterns: ["*"] } }
+    # Major versions change APIs; they are updated by hand.
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

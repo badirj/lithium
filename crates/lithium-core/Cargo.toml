@@ -2,6 +2,7 @@
 name = "lithium-core"
 description = "Lithium engine: model lifecycle, sessions, budgets and scheduling"
 version.workspace = true
+publish.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

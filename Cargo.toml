@@ -3,6 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
+publish = false
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.92"
@@ -12,7 +13,7 @@ authors = ["The Lithium Authors"]
 
 [workspace.dependencies]
 lithium-core = { path = "crates/lithium-core" }
-lithium-ffi = { path = "crates/lithium-ffi", version = "0.1.0" }
+lithium-ffi = { path = "crates/lithium-ffi" }
 lithium-hardware = { path = "crates/lithium-hardware" }
 lithium-memory = { path = "crates/lithium-memory" }
 lithium-storage = { path = "crates/lithium-storage" }

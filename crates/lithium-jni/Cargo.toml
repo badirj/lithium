@@ -21,6 +21,6 @@ doctest = false
 native = ["lithium-ffi/native"]
 
 [dependencies]
-jni = { version = "0.21", default-features = false }
+jni = { version = "0.22", default-features = false }
 lithium-ffi.workspace = true
 serde_json.workspace = true

@@ -235,11 +235,8 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
         }),
         threads,
         threads_batch: req.threads_batch.unwrap_or(threads),
-        poll: req.poll.unwrap_or(if profile == Profile::Performance {
-            50
-        } else {
-            0
-        }),
+        // Spinning gave no measurable speed (docs/benchmarks), so save the energy.
+        poll: req.poll.unwrap_or(0),
         kv_type: req
             .kv_type
             .unwrap_or(if saving { KvType::Q8 } else { KvType::F16 }),

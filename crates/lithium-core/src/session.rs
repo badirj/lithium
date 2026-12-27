@@ -17,7 +17,8 @@ use crate::{Error, Result};
 /// Tokens between two looks at the thermal state.
 const THERMAL_INTERVAL: u32 = 32;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct GenerateOptions {
     pub max_tokens: u32,
     pub sampling: SamplingParams,

@@ -31,7 +31,8 @@ extern "C" fn on_log(level: i32, text: *const c_char, _: *mut c_void) {
     }
     match level {
         4 => tracing::error!(target: "llama", "{text}"),
-        3 => tracing::warn!(target: "llama", "{text}"),
+        // Its warnings are mostly about model metadata that users cannot change.
+        3 => tracing::info!(target: "llama", "{text}"),
         _ => tracing::debug!(target: "llama", "{text}"),
     }
 }

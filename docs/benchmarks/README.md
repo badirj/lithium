@@ -68,6 +68,10 @@ On ARM, repacked weights are worth 28 to 51 % more speed. The low-memory profile
 when memory is short. On the EPYC, repacking slows prompts down and speeds generation up a little. The 8-bit KV cache cost 7 % of the
 decode speed of Qwen3 here (59.3 with 16 bits), but that row varied by 11 %.
 
+A hosted Mac (virtual Apple M1, 3 threads, CPU only) was too noisy to compare speed: CVs of 10 to 34 %, with
+medians in both directions. Peak RSS was steady: Granite 1641 MiB for llama.cpp's default, 912 without
+mmap, 904 for Lithium; Qwen3 927, 678 and 662.
+
 **Reading.** Speed is equal within noise, as it should be with the same kernels. The default of
 llama.cpp maps the file *and* keeps repacked copies, so its RSS is up to 70 % higher; both of its
 flags avoid that, and Lithium's planner always does. The remaining difference in private memory
@@ -125,12 +129,15 @@ The same script on two other hosted machines, LFRU against `mmap` (decode, means
 | 650 MiB | 16.62 against 11.82, 1.4 × | 16.68 against 11.20, 1.5 × |
 | 800 MiB | 44.26 against 45.36, 1.0 × | 46.30 against 53.86, **0.9 ×** |
 
+A second run on both kinds of machine gave the same picture. Over all five runs LFRU against `mmap` was
+3.1 to 3.3 × at 350 MiB, 2.5 to 3.5 × at 450, 1.9 to 2.0 × at 550, 1.3 to 1.5 × at 650 and 0.9 to 1.0 × at 800.
+
 **Reading.** The tighter the memory, the more the cache helps. Prompts gain less: 1.2 to 1.4 times up to
 650 MiB. Lithium also stayed 70 to 90 MiB below the limit, which the page cache fills. The policy
 is most of the gain: with LRU, Lithium *loses* to the page cache at 650 and 800 MiB. If
 the model almost fits, `mmap` is as good or better, and simpler. Loading took 2.4 to 2.6 s against 2.1 s.
 
-**Limits of this result.** One model, one text, three virtual machines, Linux. The baseline is `mmap` as
+**Limits of this result.** One model, one text, hosted virtual machines, Linux. The baseline is `mmap` as
 llama.cpp uses it, without `madvise` tuning.
 
 ## Expert cache policies

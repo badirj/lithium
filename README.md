@@ -58,16 +58,15 @@ never substitutes others.
 The operating system can also page a mapped file, which is what llama.cpp does by default. With the same hard limit
 for the whole process (cgroup, page cache included, 4-thread Linux VM), generation ran at:
 
-| Memory limit | Page cache (`mmap`) | Lithium | |
+| Memory limit | Page cache (`mmap`) | Lithium | Range of five runs, x86-64 and ARM64 |
 |---:|---:|---:|---:|
-| 350 MiB | 1.1 tok/s | **3.6 tok/s** | 3.2 × |
-| 450 MiB | 2.0 tok/s | **5.2 tok/s** | 2.6 × |
-| 550 MiB | 4.3 tok/s | **8.1 tok/s** | 1.9 × |
-| 650 MiB | 11.4 tok/s | **16.3 tok/s** | 1.4 × |
-| 800 MiB | 54.1 tok/s | 54.7 tok/s | 1.0 × |
+| 350 MiB | 1.1 tok/s | **3.6 tok/s** | 3.1 to 3.3 × |
+| 450 MiB | 2.0 tok/s | **5.2 tok/s** | 2.5 to 3.5 × |
+| 550 MiB | 4.3 tok/s | **8.1 tok/s** | 1.9 to 2.0 × |
+| 650 MiB | 11.4 tok/s | **16.3 tok/s** | 1.3 to 1.5 × |
+| 800 MiB | 54.1 tok/s | 54.7 tok/s | 0.9 to 1.0 × |
 
-Two more machines, one of them ARM64, gave 3.2, 2.5 to 2.8, 2.0, 1.4 to 1.5 and 0.9 to 1.0 times. That is one
-model and one text; [conditions, ranges and limits](docs/benchmarks/README.md#expert-streaming-against-the-page-cache).
+If the model almost fits, streaming can be slower. This is one model and one text; [conditions, ranges and limits](docs/benchmarks/README.md#expert-streaming-against-the-page-cache).
 
 Streaming is a way to run a model at all, not a way to run it fast. If it fits, keep it in RAM.
 
@@ -97,7 +96,8 @@ over the default comes from choosing flags that llama.cpp also has. Lithium pick
 | Windows x86-64 (CPU) | Working | Developed here; CI generates text with real models |
 | Android ARM64 | Experimental | Cross-compiled in CI. x86-64 build runs a model in an emulator. No phone tested |
 | iOS ARM64 | Experimental | Library builds in CI. Never run |
-| Metal, Vulkan | Experimental | Provided by llama.cpp; not benchmarked here |
+| Metal | Experimental | CI generates text on the virtual GPU of a hosted Mac. No real GPU measured |
+| Vulkan | Experimental | Build option `vulkan`. Not tested |
 | NPU | Planned | |
 
 | Models (GGUF) | Status |

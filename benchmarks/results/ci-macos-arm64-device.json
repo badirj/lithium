@@ -1,0 +1,40 @@
+{
+  "profile": {
+    "created_unix": 1798410096,
+    "fingerprint": "0.1.0|macos|aarch64|Apple M1 (Virtual)|3|28",
+    "info": {
+      "arch": "aarch64",
+      "cpu": {
+        "clusters": [
+          {
+            "cores": 3,
+            "max_mhz": 0
+          }
+        ],
+        "features": [
+          "neon",
+          "fp16",
+          "dotprod"
+        ],
+        "logical": 3,
+        "name": "Apple M1 (Virtual)",
+        "physical": 3
+      },
+      "memory_total": 7516192768,
+      "os": "macos"
+    },
+    "memory": {
+      "peak_gb_s": 125.8241853327315,
+      "saturating_threads": 3,
+      "single_thread_gb_s": 27.2521009213831
+    }
+  },
+  "storage": {
+    "direct": true,
+    "queue_depth": 4,
+    "random_256k_parallel_mb_s": 1540.159677856759,
+    "random_256k_qd1_mb_s": 444.1291874617911,
+    "random_4k_latency_us": 126.67838671875,
+    "sequential_mb_s": 1181.5975228300942
+  }
+}

@@ -162,6 +162,15 @@ pub struct ComputeDevice {
     pub kind: DeviceKind,
     pub memory_free: u64,
     pub memory_total: u64,
+    /// The device uses the system's RAM, as in phones and Apple computers. What it allocates counts
+    /// towards the memory budget.
+    pub shares_ram: bool,
+}
+
+impl ComputeDevice {
+    pub fn is_gpu(&self) -> bool {
+        matches!(self.kind, DeviceKind::Gpu | DeviceKind::IntegratedGpu)
+    }
 }
 
 /// What a backend can do. Callers check this instead of the backend's name.
@@ -190,7 +199,8 @@ pub struct ModelInfo {
     pub weight_bytes: u64,
 }
 
-/// Buffer sizes of a session as allocated, in bytes. Streamed experts are counted by [`MoeStats`].
+/// Buffer sizes of a session as allocated, in bytes. `host_*` is everything in RAM, also when a GPU
+/// that shares it did the allocation. Streamed experts are counted by [`MoeStats`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct SessionMemory {
     pub host_weights: u64,

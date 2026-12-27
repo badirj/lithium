@@ -20,6 +20,10 @@ What was done, in order, and what comes next. Details are in the commits; result
 - **Measured** against llama.cpp. Found and fixed our own slowdown, then an error in our method.
 - **cgroups.** The first version read only the root group and counted clean file pages as used. In a
   container it would have planned with too little or too much memory.
+- **What other platforms and real clients taught us.** Streams did not end for clients that keep connections
+  open; our test closed them and hid it. A browser showed it at once. On a Mac with Metal, the
+  planner took GPU memory for extra memory, although the GPU shares the RAM. And on ARM, a prompt that is
+  evaluated in different batches can round differently, so a reused prefix may change a near tie.
 
 ## Next
 

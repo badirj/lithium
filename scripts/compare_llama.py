@@ -86,6 +86,7 @@ def main():
     llama += ["-p", p, "-n", n, "-d", f"0,{p}", "-ub", "512", "-b", "512"]
     lithium = [a.lithium, "--json", "bench", a.model, "--threads", t, "--repetitions", r]
     lithium += ["--prompt-tokens", p, "--generate-tokens", n, "--context", str(ctx), "--no-tuned"]
+    lithium += ["--gpu-layers", "0"]  # as -ngl 0 above
     variants = {
         "llama.cpp default": llama,
         "llama.cpp no mmap": llama + ["-lm", "none"],

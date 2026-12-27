@@ -3,8 +3,7 @@
 //! [`Situation`], so every decision can be tested.
 
 use lithium_backend::{
-    ComputeDevice, DeviceKind, ExpertStoreConfig, KvType, LoadConfig, LoadMode, PolicyKind,
-    SessionConfig,
+    ComputeDevice, ExpertStoreConfig, KvType, LoadConfig, LoadMode, PolicyKind, SessionConfig,
 };
 use lithium_hardware::{CpuInfo, MemoryBandwidth, PowerState, ThermalState};
 use lithium_storage::ModelSummary;
@@ -139,9 +138,17 @@ fn compute_bytes(m: &ModelSummary, s: &SessionConfig, vocab: u32) -> u64 {
     16 * MIB + activations + mask + logits
 }
 
+fn gpu<'a>(sit: &Situation<'a>) -> Option<&'a ComputeDevice> {
+    sit.devices.iter().find(|d| d.is_gpu())
+}
+
 fn estimate(sit: &Situation, load: &LoadConfig, s: &SessionConfig) -> MemoryEstimate {
     let m = sit.model;
-    let on_gpu = if load.gpu_layers < 0 {
+    // Layers on a GPU that shares the RAM do not save any.
+    let own_memory = gpu(sit).is_some_and(|g| !g.shares_ram);
+    let on_gpu = if !own_memory {
+        0
+    } else if load.gpu_layers < 0 {
         m.weight_bytes
     } else {
         m.weight_bytes / u64::from(m.layers.max(1)) * (load.gpu_layers as u64).min(m.layers.into())
@@ -155,7 +162,11 @@ fn estimate(sit: &Situation, load: &LoadConfig, s: &SessionConfig) -> MemoryEsti
             host
         },
         expert_cache: load.expert_store.as_ref().map_or(0, |e| e.budget),
-        kv_cache: if load.gpu_layers < 0 { 0 } else { kv },
+        kv_cache: if own_memory && load.gpu_layers < 0 {
+            0
+        } else {
+            kv
+        },
         compute: compute_bytes(m, s, sit.vocab),
     }
 }
@@ -261,19 +272,21 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
             "Weights are read and repacked for faster kernels; mapping the file as well would keep two copies in RAM."
                 .into(),
         );
-    } else {
-        why.push(
-            "Weights stay in the file mapping, so the OS can drop them under pressure.".into(),
-        );
     }
 
-    if let Some(gpu) = sit.devices.iter().find(|d| d.kind != DeviceKind::Cpu) {
+    if let Some(gpu) = gpu(sit) {
         let kv = 2 * session.kv_type.bytes(m.kv_elements(session.context));
         let need = m.weight_bytes + kv + compute_bytes(m, &session, sit.vocab);
         // Leave room for the display and for buffers the estimate does not know.
         let room = gpu.memory_free * 9 / 10;
         load.gpu_layers = req.gpu_layers.unwrap_or_else(|| {
-            if need <= room {
+            if gpu.shares_ram && need > sit.memory_free {
+                why.push(format!(
+                    "No layers on {}: it shares the RAM, which is too small for all weights.",
+                    gpu.description
+                ));
+                0
+            } else if need <= room {
                 why.push(format!(
                     "All layers on {}: they fit in its memory.",
                     gpu.description
@@ -321,6 +334,7 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
             });
         }
         load.gpu_layers = 0;
+        load.load_mode = LoadMode::Read;
         load.expert_store = Some(ExpertStoreConfig {
             budget,
             policy: req.expert_policy.unwrap_or(PolicyKind::Lfru),
@@ -334,6 +348,12 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
         ));
     } else if wants_stream {
         why.push("Expert streaming was requested, but this model does not support it.".into());
+    }
+
+    if load.load_mode == LoadMode::Mmap && load.gpu_layers == 0 {
+        why.push(
+            "Weights stay in the file mapping, so the OS can drop them under pressure.".into(),
+        );
     }
 
     let memory = estimate(sit, &load, &session);
@@ -420,6 +440,7 @@ pub fn thermal_threads(planned: u32, state: ThermalState) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use lithium_backend::DeviceKind;
     use lithium_hardware::{BatteryState, CoreCluster};
 
     fn cpu() -> CpuInfo {
@@ -547,6 +568,38 @@ mod tests {
         assert_eq!(at(&dense, 3_000), Compatibility::Incompatible);
         assert_eq!(at(&moe, 2_000), Compatibility::Streaming);
         assert_eq!(at(&moe, 500), Compatibility::Incompatible);
+    }
+
+    #[test]
+    fn a_gpu_saves_ram_only_if_it_has_its_own() {
+        let (c, dense, moe) = (cpu(), model(false), model(true));
+        let gpu = |shares_ram| {
+            [ComputeDevice {
+                name: "GPU0".into(),
+                description: "test GPU".into(),
+                kind: DeviceKind::Gpu,
+                memory_free: 12_000 * MIB,
+                memory_total: 12_000 * MIB,
+                shares_ram,
+            }]
+        };
+        let (own, shared) = (gpu(false), gpu(true));
+        let at = |m, devices, free| {
+            let s = Situation {
+                devices,
+                ..sit(&c, m, free)
+            };
+            plan(&Request::default(), &s)
+        };
+        let p = at(&dense, &own[..], 1_000).unwrap();
+        assert_eq!((p.load.gpu_layers, p.memory.weights), (-1, 0));
+        let p = at(&dense, &shared[..], 16_000).unwrap();
+        assert_eq!((p.load.gpu_layers, p.memory.weights), (-1, 4000 * MIB));
+        assert!(p.memory.kv_cache > 0);
+        assert!(at(&dense, &shared[..], 1_000).is_err());
+        let p = at(&moe, &shared[..], 2_000).unwrap();
+        assert_eq!(p.load.gpu_layers, 0);
+        assert!(p.load.expert_store.is_some());
     }
 
     #[test]

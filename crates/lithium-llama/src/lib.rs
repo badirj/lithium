@@ -99,6 +99,8 @@ impl Backend for LlamaBackend {
                 },
                 memory_free: d.memory_free,
                 memory_total: d.memory_total,
+                // ggml reports Apple's GPUs as discrete.
+                shares_ram: d.kind == 2 || cfg!(target_vendor = "apple"),
             })
             .collect()
     }
@@ -510,6 +512,19 @@ impl Session for LlamaSession {
         let mut m = ffi::Memory::default();
         // SAFETY: valid handle and writable output.
         unsafe { ffi::lth_ctx_memory(self.raw.as_ptr(), &mut m) };
+        let shared = LlamaBackend::new()
+            .devices()
+            .iter()
+            .find(|d| d.is_gpu())
+            .is_some_and(|d| d.shares_ram);
+        if shared {
+            return SessionMemory {
+                host_weights: m.host_weights + m.device_weights,
+                host_kv: m.host_context + m.device_context,
+                host_compute: m.host_compute + m.device_compute,
+                device_total: 0,
+            };
+        }
         SessionMemory {
             host_weights: m.host_weights,
             host_kv: m.host_context,

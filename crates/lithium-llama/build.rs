@@ -65,6 +65,19 @@ fn main() {
     if os == "windows" {
         c.define("GGML_WIN_VER", "0x0A00");
     }
+    if abi == "msvc" {
+        // The cmake crate replaces these flags with its own, which have no optimisation at all.
+        let features = env::var("CARGO_CFG_TARGET_FEATURE").unwrap_or_default();
+        let (flag, name) = if features.split(',').any(|f| f == "crt-static") {
+            ("/MT", "MultiThreaded")
+        } else {
+            ("/MD", "MultiThreadedDLL")
+        };
+        let release = format!("{flag} /O2 /Ob2 /DNDEBUG");
+        c.define("CMAKE_C_FLAGS_RELEASE", &release)
+            .define("CMAKE_CXX_FLAGS_RELEASE", &release)
+            .define("CMAKE_MSVC_RUNTIME_LIBRARY", name);
+    }
     let build = c.build().join("build");
 
     // ggml drops the `lib` prefix on Windows, which rustc needs to find an archive.

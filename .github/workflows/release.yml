@@ -25,6 +25,8 @@ jobs:
         with: { submodules: true }
       - shell: bash
         run: |
+          # No Visual C++ redistributable needed on the user's computer.
+          [ "$RUNNER_OS" = Windows ] && export RUSTFLAGS="-C target-feature=+crt-static"
           cargo build --release --locked -p lithium-cli -p lithium-ffi
           name=lithium-${GITHUB_REF_NAME}-${{ matrix.target }}
           mkdir "$name"

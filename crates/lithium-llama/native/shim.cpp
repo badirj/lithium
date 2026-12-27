@@ -17,6 +17,10 @@
 #include "llama-ext.h"
 #include "llama.h"
 
+#ifndef NDEBUG
+#error "Build with NDEBUG: otherwise llama.cpp aborts the process on errors, and the flags are probably not optimised"
+#endif
+
 // Buffer type for expert weights. It owns no memory: tensors are placed where the host says.
 struct expert_buft {
     lth_expert_host host;

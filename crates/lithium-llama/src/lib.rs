@@ -391,6 +391,7 @@ impl Model for LlamaModel {
             cancel,
             last_batch: 0,
             all_logits: config.all_logits,
+            last_all: false,
             lease,
         };
         s.set_sampling(&SamplingParams::default())?;
@@ -443,6 +444,8 @@ struct LlamaSession {
     cancel: Box<CancelToken>,
     last_batch: usize,
     all_logits: bool,
+    /// The last batch has logits for every token, not only for its last one.
+    last_all: bool,
     // Declared last: the context is freed in Drop, before the lease ends.
     lease: Lease,
 }
@@ -499,6 +502,7 @@ impl Session for LlamaSession {
         match rc {
             0 => {
                 self.last_batch = tokens.len();
+                self.last_all = all_logits;
                 Ok(())
             }
             1 => Err(BackendError::ContextFull),
@@ -534,7 +538,8 @@ impl Session for LlamaSession {
     }
 
     fn logits(&self, index: usize) -> Option<&[f32]> {
-        if index >= self.last_batch {
+        let last = index + 1 == self.last_batch;
+        if !last && (index >= self.last_batch || !self.last_all) {
             return None;
         }
         // SAFETY: valid handle; llama.cpp returns NULL if the token has no logits. The slice

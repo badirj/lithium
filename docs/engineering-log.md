@@ -24,6 +24,10 @@ What was done, in order, and what comes next. Details are in the commits; result
   open; our test closed them and hid it. A browser showed it at once. On a Mac with Metal, the
   planner took GPU memory for extra memory, although the GPU shares the RAM. And on ARM, a prompt that is
   evaluated in different batches can round differently, so a reused prefix may change a near tie.
+- **The Windows build had no optimisation.** With Visual C++, the `cmake` crate replaces CMake's release
+  flags, and `/O2` and `NDEBUG` were gone. Nothing failed until a test asked for logits that do not
+  exist, which aborts the process only without `NDEBUG`. `build.rs` now sets the flags and `shim.cpp`
+  refuses to compile without them. We develop with a GNU toolchain, so only CI could find this.
 
 ## Next
 

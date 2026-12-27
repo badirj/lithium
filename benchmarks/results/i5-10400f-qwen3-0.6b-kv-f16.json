@@ -1,0 +1,141 @@
+{
+  "backend": "llama.cpp b13735",
+  "backend_build": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | REPACK = 1 |",
+  "buffers": {
+    "device_total": 0,
+    "host_compute": 6033952,
+    "host_kv": 117440512,
+    "host_weights": 390753280
+  },
+  "created_unix": 1798406106,
+  "decode_tok_s": {
+    "cv_percent": 0.6138402659504364,
+    "max": 36.88526317810921,
+    "mean": 36.72585438144252,
+    "median": 36.72585438144252,
+    "min": 36.56644558477582,
+    "samples": [
+      36.56644558477582,
+      36.88526317810921
+    ]
+  },
+  "first_token_ms": {
+    "cv_percent": 1.4694599436413758,
+    "max": 328.13759999999996,
+    "mean": 324.7631,
+    "median": 324.7631,
+    "min": 321.3886,
+    "samples": [
+      328.13759999999996,
+      321.3886
+    ]
+  },
+  "hardware": {
+    "arch": "x86_64",
+    "cpu": {
+      "clusters": [
+        {
+          "cores": 6,
+          "max_mhz": 2904
+        }
+      ],
+      "features": [
+        "sse4.2",
+        "avx",
+        "f16c",
+        "fma",
+        "bmi2",
+        "avx2"
+      ],
+      "logical": 12,
+      "name": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+      "physical": 6
+    },
+    "memory_total": 17106108416,
+    "os": "windows"
+  },
+  "lithium_version": "0.1.0",
+  "load_ms": 1491.0306,
+  "memory": {
+    "average_rss": 426587366,
+    "peak_private": 231866368,
+    "peak_rss": 573894656,
+    "samples": 408,
+    "start_rss": 7520256
+  },
+  "model": {
+    "architecture": "qwen3",
+    "bytes": 396705472,
+    "file": "Qwen3-0.6B-Q4_K_M.gguf",
+    "quantization": "Q4_K_M",
+    "revision": null,
+    "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a"
+  },
+  "moe": null,
+  "not_measured": [
+    "energy per token: no energy counter is read by this version"
+  ],
+  "perplexity": {
+    "tokens": 800,
+    "value": 17.41150265338131
+  },
+  "plan": {
+    "decode_limit_tok_s": 32.39610705263496,
+    "load": {
+      "expert_store": null,
+      "gpu_layers": 0,
+      "load_mode": "mmap",
+      "repack": false
+    },
+    "memory": {
+      "compute": 30492160,
+      "expert_cache": 0,
+      "kv_cache": 117440512,
+      "weights": 390753280
+    },
+    "profile": "low-memory",
+    "reasons": [
+      "Profile low-memory: requested.",
+      "Weights stay in the file mapping, so the OS can drop them under pressure."
+    ],
+    "session": {
+      "all_logits": false,
+      "batch": 512,
+      "context": 1024,
+      "embeddings": false,
+      "kv_type": "f16",
+      "micro_batch": 128,
+      "poll": 0,
+      "threads": 6,
+      "threads_batch": 6
+    }
+  },
+  "power_after": {
+    "battery": null,
+    "thermal": "unknown"
+  },
+  "power_before": {
+    "battery": null,
+    "thermal": "unknown"
+  },
+  "prefill_tok_s": {
+    "cv_percent": 1.470316584125933,
+    "max": 398.4650379615774,
+    "mean": 394.3649407204918,
+    "median": 394.3649407204918,
+    "min": 390.2648434794062,
+    "samples": [
+      390.2648434794062,
+      398.4650379615774
+    ]
+  },
+  "schema": 1,
+  "sustained": [],
+  "workload": {
+    "generated_tokens": 64,
+    "prompt_tokens": 128,
+    "repetitions": 2,
+    "sustained_seconds": 0,
+    "warmup": 1
+  }
+}

@@ -484,13 +484,14 @@ impl Shared {
             })
         };
         let mut out = req.into_writer();
-        let head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n";
+        let head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nTransfer-Encoding: chunked\r\n\r\n";
         if out.write_all(head.as_bytes()).is_err() {
             return Ok(None);
         }
         // A failed write means that the client is gone, which stops the generation.
         let mut send = |v: &str| -> bool {
-            write!(out, "data: {v}\n\n")
+            // One HTTP chunk per event: "data: ", the value and two line ends.
+            write!(out, "{:x}\r\ndata: {v}\n\n\r\n", v.len() + 8)
                 .and_then(|()| out.flush())
                 .is_ok()
         };
@@ -510,6 +511,8 @@ impl Shared {
                 );
             }
         }
+        // The empty chunk ends the response; the connection stays open for the next request.
+        let _ = out.write_all(b"0\r\n\r\n").and_then(|()| out.flush());
         Ok(None)
     }
 }

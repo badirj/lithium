@@ -133,5 +133,6 @@
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !running) { e.preventDefault(); $("form").requestSubmit(); }
   });
   status();
+  setInterval(() => running && status(), 1000);
 </script>
 </html>

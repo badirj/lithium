@@ -136,5 +136,27 @@ fn api() {
             })
             .collect();
         assert_eq!(streamed, answer);
+
+        // Browsers and SDKs keep the connection open, so the end must be visible in the stream.
+        let mut s = TcpStream::connect(&c.0).unwrap();
+        s.set_read_timeout(Some(std::time::Duration::from_secs(60)))
+            .unwrap();
+        let body = json!({"prompt": "One, two,", "max_tokens": 3, "stream": true}).to_string();
+        for _ in 0..2 {
+            write!(
+                s,
+                "POST /v1/completions HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer k\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+                body.len()
+            )
+            .unwrap();
+            let mut seen = Vec::new();
+            while !seen.ends_with(b"\r\n0\r\n\r\n") {
+                let mut b = [0u8; 512];
+                let n = s.read(&mut b).unwrap();
+                assert!(n > 0, "closed early: {}", String::from_utf8_lossy(&seen));
+                seen.extend(&b[..n]);
+            }
+            assert!(String::from_utf8_lossy(&seen).contains("[DONE]"));
+        }
     });
 }

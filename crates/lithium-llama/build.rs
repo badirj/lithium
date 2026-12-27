@@ -1,6 +1,7 @@
 //! Builds llama.cpp and the C++ shim with CMake and links them statically.
 
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::{env, fs};
 
 fn main() {
@@ -24,6 +25,7 @@ fn main() {
     let vendor = env::var("CARGO_CFG_TARGET_VENDOR").unwrap();
     let arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap();
     let abi = env::var("CARGO_CFG_TARGET_ENV").unwrap();
+    let abi_kind = env::var("CARGO_CFG_TARGET_ABI").unwrap_or_default();
     let on = |f: &str| env::var_os(format!("CARGO_FEATURE_{f}")).is_some();
     let flag = |b: bool| if b { "ON" } else { "OFF" };
     let apple = vendor == "apple";
@@ -122,6 +124,20 @@ fn main() {
             if metal {
                 println!("cargo:rustc-link-lib=framework=Metal");
                 println!("cargo:rustc-link-lib=framework=MetalKit");
+                // ggml-metal asks for the system version at run time (`@available`). The function
+                // behind it is in clang's runtime library, which rustc does not link.
+                let out = Command::new("xcrun")
+                    .args(["clang", "--print-resource-dir"])
+                    .output()
+                    .expect("xcrun clang --print-resource-dir");
+                let dir = String::from_utf8(out.stdout).unwrap();
+                println!("cargo:rustc-link-search=native={}/lib/darwin", dir.trim());
+                let rt = match (os.as_str(), abi_kind.as_str()) {
+                    ("ios", "sim") => "iossim",
+                    ("ios", _) => "ios",
+                    _ => "osx",
+                };
+                println!("cargo:rustc-link-lib=clang_rt.{rt}");
             }
         }
         _ => println!("cargo:rustc-link-lib=stdc++"),

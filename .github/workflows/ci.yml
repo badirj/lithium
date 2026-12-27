@@ -48,6 +48,7 @@ jobs:
       run: { shell: bash }
     env:
       LITHIUM_TEST_MODELS: ${{ github.workspace }}/test-models
+      MACOSX_DEPLOYMENT_TARGET: "13.0" # as in releases
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { submodules: true }

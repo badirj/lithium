@@ -366,6 +366,7 @@ impl Model for LlamaModel {
             },
             n_threads: config.threads as i32,
             n_threads_batch: config.threads_batch as i32,
+            poll: config.poll,
             type_k: kv,
             type_v: kv,
             // A quantized V cache only works with flash attention.

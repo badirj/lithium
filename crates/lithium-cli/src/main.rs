@@ -113,6 +113,9 @@ struct ConfigArgs {
     context: Option<u32>,
     #[arg(long)]
     threads: Option<u32>,
+    /// How long idle threads spin before they sleep, 0 to 100.
+    #[arg(long, value_parser = clap::value_parser!(u32).range(..=100))]
+    poll: Option<u32>,
     /// Layers on the GPU, -1 for all.
     #[arg(long, allow_hyphen_values = true)]
     gpu_layers: Option<i32>,
@@ -136,6 +139,7 @@ impl ConfigArgs {
             profile: self.profile,
             context: self.context,
             threads: self.threads,
+            poll: self.poll,
             gpu_layers: self.gpu_layers,
             kv_type: self.kv.map(|k| match k {
                 KvArg::F16 => KvType::F16,
@@ -226,9 +230,12 @@ struct ServeArgs {
 
 #[derive(Subcommand)]
 enum MoeCmd {
-    /// Record which experts a model uses on the benchmark text.
+    /// Record which experts a model uses on a text.
     Trace {
         model: String,
+        /// UTF-8 text file [default: the benchmark text].
+        #[arg(long)]
+        text: Option<PathBuf>,
         #[arg(short, long)]
         output: PathBuf,
         #[arg(long, default_value_t = 512)]

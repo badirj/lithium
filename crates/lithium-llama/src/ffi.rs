@@ -44,6 +44,7 @@ pub struct CtxParams {
     pub n_outputs_max: u32,
     pub n_threads: i32,
     pub n_threads_batch: i32,
+    pub poll: u32,
     pub type_k: i32,
     pub type_v: i32,
     pub flash_attn: i32,

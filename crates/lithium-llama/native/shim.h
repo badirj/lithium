@@ -44,6 +44,7 @@ typedef struct {
     uint32_t n_ctx, n_batch, n_ubatch;
     uint32_t n_outputs_max; // most tokens of a micro-batch that produce logits
     int32_t  n_threads, n_threads_batch;
+    uint32_t poll; // 0 to 100: how long idle workers spin before they sleep
     int32_t  type_k, type_v; // ggml_type
     int32_t  flash_attn;     // -1 auto, 0 off, 1 on
     bool     embeddings;

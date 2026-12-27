@@ -1,5 +1,6 @@
 #include "shim.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -33,12 +34,16 @@ struct lth_model {
 
 struct lth_ctx {
     llama_context * inner = nullptr;
+    ggml_threadpool * pool = nullptr;
+    int32_t pool_threads = 0;
+    uint32_t poll = 0;
     llama_batch_ext * batch = nullptr;
     lth_expert_host host = {};
     std::vector<int32_t> ids;
 };
 
 struct lth_sampler {
+    // No sampler chain: take the most likely token.
     llama_sampler * inner = nullptr;
 };
 
@@ -56,6 +61,21 @@ void * g_log_user = nullptr;
 void log_bridge(ggml_log_level level, const char * text, void *) {
     if (g_log) {
         g_log(static_cast<int32_t>(level), text, g_log_user);
+    }
+}
+
+// Without an attached pool, ggml starts and joins threads for every graph it computes. With streamed
+// experts that is once per layer.
+void attach_pool(lth_ctx * ctx, int32_t threads) {
+    ggml_threadpool_params tp = ggml_threadpool_params_default(threads);
+    tp.poll = ctx->poll;
+    if (ggml_threadpool * pool = ggml_threadpool_new(&tp)) {
+        llama_attach_threadpool(ctx->inner, pool, pool);
+        if (ctx->pool) {
+            ggml_threadpool_free(ctx->pool);
+        }
+        ctx->pool = pool;
+        ctx->pool_threads = threads;
     }
 }
 
@@ -294,6 +314,8 @@ lth_ctx * lth_ctx_new(lth_model * m, const lth_ctx_params * p, char * err, size_
             delete ctx;
             return nullptr;
         }
+        ctx->poll = p->poll;
+        attach_pool(ctx, std::max(p->n_threads, p->n_threads_batch));
         ctx->batch = llama_batch_ext_init(ctx->inner);
         return ctx;
     } catch (const std::exception & e) {
@@ -313,6 +335,9 @@ void lth_ctx_free(lth_ctx * ctx) {
         if (ctx->inner) {
             llama_free(ctx->inner);
         }
+        if (ctx->pool) {
+            ggml_threadpool_free(ctx->pool);
+        }
         delete ctx;
     }
 }
@@ -320,6 +345,9 @@ void lth_ctx_free(lth_ctx * ctx) {
 uint32_t lth_ctx_size(const lth_ctx * ctx) { return llama_n_ctx(ctx->inner); }
 
 void lth_ctx_set_threads(lth_ctx * ctx, int32_t n, int32_t n_batch) {
+    if (std::max(n, n_batch) > ctx->pool_threads) {
+        attach_pool(ctx, std::max(n, n_batch));
+    }
     llama_set_n_threads(ctx->inner, n, n_batch);
 }
 
@@ -380,6 +408,10 @@ void lth_ctx_memory(const lth_ctx * ctx, lth_memory * out) {
 
 lth_sampler * lth_sampler_new(const lth_model * m, const lth_sampler_params * p) {
     try {
+        const bool penalties = p->repeat_penalty > 0.0f && p->repeat_penalty != 1.0f;
+        if (p->temperature <= 0.0f && !p->grammar && !penalties) {
+            return new lth_sampler{};
+        }
         llama_sampler * chain = llama_sampler_chain_init(llama_sampler_chain_default_params());
         if (p->grammar) {
             llama_sampler * g = llama_sampler_init_grammar(m->vocab, p->grammar, "root");
@@ -389,7 +421,7 @@ lth_sampler * lth_sampler_new(const lth_model * m, const lth_sampler_params * p)
             }
             llama_sampler_chain_add(chain, g);
         }
-        if (p->repeat_penalty > 0.0f && p->repeat_penalty != 1.0f) {
+        if (penalties) {
             llama_sampler_chain_add(chain, llama_sampler_init_penalties(llama_vocab_n_tokens(m->vocab), p->repeat_last_n, p->repeat_penalty, 0.0f, 0.0f));
         }
         if (p->temperature <= 0.0f) {
@@ -409,13 +441,23 @@ lth_sampler * lth_sampler_new(const lth_model * m, const lth_sampler_params * p)
 
 void lth_sampler_free(lth_sampler * s) {
     if (s) {
-        llama_sampler_free(s->inner);
+        if (s->inner) {
+            llama_sampler_free(s->inner);
+        }
         delete s;
     }
 }
 
 int32_t lth_sample(lth_sampler * s, lth_ctx * ctx, int32_t index) {
     try {
+        if (!s->inner) {
+            const float * logits = llama_get_logits_ith(ctx->inner, index);
+            if (!logits) {
+                return -1;
+            }
+            const int32_t n = llama_vocab_n_tokens(llama_model_get_vocab(llama_get_model(ctx->inner)));
+            return static_cast<int32_t>(std::max_element(logits, logits + n) - logits);
+        }
         return llama_sampler_sample(s->inner, ctx->inner, index);
     } catch (...) {
         return -1;

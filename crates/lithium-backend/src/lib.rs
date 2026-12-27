@@ -92,6 +92,9 @@ pub struct SessionConfig {
     pub micro_batch: u32,
     pub threads: u32,
     pub threads_batch: u32,
+    /// How long idle worker threads spin before they sleep, 0 to 100. Spinning answers faster and
+    /// costs energy.
+    pub poll: u32,
     pub kv_type: KvType,
     pub embeddings: bool,
     /// Allow logits for every token of a batch, not only the last. Costs memory.

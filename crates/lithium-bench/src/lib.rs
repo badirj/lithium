@@ -198,13 +198,14 @@ fn file_name(p: &Path) -> String {
         .unwrap_or_default()
 }
 
-/// Run the benchmark text through a mixture-of-experts model token by token, as in generation, and
+/// Run `text`, or the benchmark text, through a mixture-of-experts model token by token, as in generation, and
 /// return which experts each layer used.
 pub fn record_trace(
     engine: &Engine,
     reference: &str,
     req: &Request,
     tokens: u32,
+    text: Option<&str>,
 ) -> Result<lithium_moe::sim::Trace, Error> {
     let gguf = lithium_storage::Gguf::open(&engine.registry().locate(reference)?)?;
     let mut req = req.clone();
@@ -213,7 +214,11 @@ pub fn record_trace(
     req.expert_cache = req.expert_cache.or(Some(gguf.summary().expert_bytes));
     let model = engine.load(reference, &req)?;
     let unsupported = || BackendError::Unsupported("expert routing of this model".into());
-    let ids = prompt(&model, tokens, 0)?;
+    let mut ids = match text {
+        Some(t) => model.backend().tokenize(t, true)?,
+        None => prompt(&model, tokens, 0)?,
+    };
+    ids.truncate(tokens.min(model.plan().session.context) as usize);
     let mut s = model
         .backend()
         .clone()

@@ -33,6 +33,7 @@ fn session_config(all_logits: bool) -> SessionConfig {
         micro_batch: 128,
         threads: 4,
         threads_batch: 4,
+        poll: 50,
         kv_type: KvType::F16,
         embeddings: false,
         all_logits,

@@ -62,6 +62,8 @@ pub struct Request {
     pub threads: Option<u32>,
     /// Threads for prompt processing; defaults to `threads`.
     pub threads_batch: Option<u32>,
+    /// See [`SessionConfig::poll`].
+    pub poll: Option<u32>,
     pub gpu_layers: Option<i32>,
     pub kv_type: Option<KvType>,
     pub micro_batch: Option<u32>,
@@ -233,6 +235,11 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
         }),
         threads,
         threads_batch: req.threads_batch.unwrap_or(threads),
+        poll: req.poll.unwrap_or(if profile == Profile::Performance {
+            50
+        } else {
+            0
+        }),
         kv_type: req
             .kv_type
             .unwrap_or(if saving { KvType::Q8 } else { KvType::F16 }),

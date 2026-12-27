@@ -572,13 +572,21 @@ impl App {
         match cmd {
             MoeCmd::Trace {
                 model,
+                text,
                 output,
                 tokens,
                 config,
             } => {
                 let e = self.engine()?;
                 self.ensure_installed(&e, &model)?;
-                let n = lithium_bench::record_trace(&e, &model, &config.request(), tokens)?;
+                let text = text.map(fs::read_to_string).transpose()?;
+                let n = lithium_bench::record_trace(
+                    &e,
+                    &model,
+                    &config.request(),
+                    tokens,
+                    text.as_deref(),
+                )?;
                 n.write(std::io::BufWriter::new(fs::File::create(&output)?))?;
                 println!(
                     "{} layer visits written to {}",

@@ -1,0 +1,19 @@
+[package]
+name = "lithium-planner"
+description = "Explainable, memory-aware configuration planner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+lithium-hardware.workspace = true
+lithium-storage.workspace = true
+lithium-backend.workspace = true

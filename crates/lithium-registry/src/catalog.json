@@ -1,0 +1,22 @@
+[
+  {
+    "alias": "qwen3-0.6b",
+    "repo": "unsloth/Qwen3-0.6B-GGUF",
+    "revision": "50968a4468ef4233ed78cd7c3de230dd1d61a56b",
+    "file": "Qwen3-0.6B-Q4_K_M.gguf",
+    "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+    "size": 396705472,
+    "license": "apache-2.0",
+    "description": "Small dense chat model"
+  },
+  {
+    "alias": "granite-1b-moe",
+    "repo": "bartowski/granite-3.1-1b-a400m-instruct-GGUF",
+    "revision": "940d2e1f9f65330615c7c8e980e6c5ac73d3360c",
+    "file": "granite-3.1-1b-a400m-instruct-Q4_K_M.gguf",
+    "sha256": "3a2ec1c2a78cb29d901e29bbf5162dcd03381e13803d2cbdcff838d4d08142eb",
+    "size": 821847360,
+    "license": "apache-2.0",
+    "description": "Mixture-of-experts chat model, 32 experts per layer"
+  }
+]

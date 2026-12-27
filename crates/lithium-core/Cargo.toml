@@ -1,0 +1,32 @@
+[package]
+name = "lithium-core"
+description = "Lithium engine: model lifecycle, sessions, budgets and scheduling"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+lithium-hardware.workspace = true
+lithium-memory.workspace = true
+lithium-storage.workspace = true
+lithium-planner.workspace = true
+lithium-backend.workspace = true
+lithium-llama.workspace = true
+lithium-registry.workspace = true
+lithium-moe.workspace = true
+
+[features]
+native = ["lithium-llama/native"]
+vulkan = ["lithium-llama/vulkan"]
+
+[dev-dependencies]
+tempfile = "3"

@@ -45,7 +45,7 @@ fn pass(data: &[u64], threads: u32) -> f64 {
             s.spawn(move || {
                 barrier.wait();
                 let mut sum = [0u64; 8];
-                for c in part.chunks_exact(8) {
+                for c in part.as_chunks::<8>().0 {
                     for (a, b) in sum.iter_mut().zip(c) {
                         *a = a.wrapping_add(*b);
                     }

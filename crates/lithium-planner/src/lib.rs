@@ -60,11 +60,15 @@ pub struct Request {
     pub profile: Profile,
     pub context: Option<u32>,
     pub threads: Option<u32>,
+    /// Threads for prompt processing; defaults to `threads`.
+    pub threads_batch: Option<u32>,
     pub gpu_layers: Option<i32>,
     pub kv_type: Option<KvType>,
     pub micro_batch: Option<u32>,
     pub expert_cache: Option<u64>,
     pub expert_policy: Option<PolicyKind>,
+    /// Record expert routing for analysis.
+    pub record_trace: bool,
     pub embeddings: bool,
 }
 
@@ -228,7 +232,7 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
             _ => 256,
         }),
         threads,
-        threads_batch: threads,
+        threads_batch: req.threads_batch.unwrap_or(threads),
         kv_type: req
             .kv_type
             .unwrap_or(if saving { KvType::Q8 } else { KvType::F16 }),
@@ -317,7 +321,7 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
             budget,
             policy: req.expert_policy.unwrap_or(PolicyKind::Lfru),
             io_threads: 4,
-            record_trace: false,
+            record_trace: req.record_trace,
         });
         why.push(format!(
             "Experts are streamed from storage: {} of {} MiB of expert weights fit in the cache.",

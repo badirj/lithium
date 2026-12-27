@@ -28,6 +28,8 @@ What was done, in order, and what comes next. Details are in the commits; result
   flags, and `/O2` and `NDEBUG` were gone. Nothing failed until a test asked for logits that do not
   exist, which aborts the process only without `NDEBUG`. `build.rs` now sets the flags and `shim.cpp`
   refuses to compile without them. We develop with a GNU toolchain, so only CI could find this.
+- **H6 confirmed on Linux.** Under a hard cgroup limit the expert cache beats the page cache by 3.2 times
+  at 350 MiB, down to 1.4 times at 650 MiB, and ties from 800 MiB. With LRU it would have lost at 650 MiB.
 
 ## Next
 

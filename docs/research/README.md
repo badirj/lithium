@@ -34,4 +34,4 @@ while running.
 | | Hypothesis | Result |
 |---|---|---|
 | H4 | Frequency beats recency only when the cache holds at most 1.5 times the experts used per token | **Refuted.** LFU leads up to at least 2.4 times on all three texts, and LFRU beats LRU at every size |
-| H6 | An explicit cache beats `mmap` under the same enforced memory limit | See [benchmarks](../benchmarks/README.md#expert-streaming-against-the-page-cache) |
+| H6 | An explicit cache beats `mmap` under the same enforced memory limit | **Confirmed on Linux x86-64** for tight limits: 3.2 times faster at 45 % of the model size, 1.4 times at 83 %, no gain above. [Details](../benchmarks/README.md#expert-streaming-against-the-page-cache) |

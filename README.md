@@ -54,15 +54,18 @@ This 784 MiB model then keeps its dense part in RAM and streams experts through 
 is **bit-identical** to running it entirely in RAM: Lithium reads the experts the model asked for and
 never substitutes others.
 
-On a desktop with a slow SATA SSD (160 MB/s), with the same cache size, the policy matters a lot:
+The operating system can also page a mapped file, which is what llama.cpp does by default. With the same hard limit
+for the whole process (cgroup, page cache included, 4-thread Linux VM), generation ran at:
 
-| Expert cache (of 698 MiB) | Policy | Hit rate | Read per token | Decode |
-|---:|---|---:|---:|---:|
-| 350 MiB | LRU | 53.9 % | 90 MiB | 2.3 tok/s |
-| 350 MiB | **LFRU** (default) | 70.2 % | 59 MiB | **3.1 tok/s** |
-| 525 MiB | LRU | 82.1 % | 35 MiB | 6.6 tok/s |
-| 525 MiB | **LFRU** (default) | 90.5 % | 19 MiB | **10.9 tok/s** |
-| everything in RAM | | | 0 | 51 tok/s |
+| Memory limit | Page cache (`mmap`) | Lithium | |
+|---:|---:|---:|---:|
+| 350 MiB | 1.1 tok/s | **3.6 tok/s** | 3.2 × |
+| 450 MiB | 2.0 tok/s | **5.2 tok/s** | 2.6 × |
+| 550 MiB | 4.3 tok/s | **8.1 tok/s** | 1.9 × |
+| 650 MiB | 11.4 tok/s | **16.3 tok/s** | 1.4 × |
+| 800 MiB | 54.1 tok/s | 54.7 tok/s | 1.0 × |
+
+That is one model on one machine; [conditions, ranges and limits](docs/benchmarks/README.md#expert-streaming-against-the-page-cache).
 
 Streaming is a way to run a model at all, not a way to run it fast. If it fits, keep it in RAM.
 

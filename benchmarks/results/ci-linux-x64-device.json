@@ -1,0 +1,43 @@
+{
+  "profile": {
+    "created_unix": 1798407022,
+    "fingerprint": "0.1.0|linux|x86_64|AMD EPYC 7763 64-Core Processor|4|62",
+    "info": {
+      "arch": "x86_64",
+      "cpu": {
+        "clusters": [
+          {
+            "cores": 2,
+            "max_mhz": 0
+          }
+        ],
+        "features": [
+          "sse4.2",
+          "avx",
+          "f16c",
+          "fma",
+          "bmi2",
+          "avx2"
+        ],
+        "logical": 4,
+        "name": "AMD EPYC 7763 64-Core Processor",
+        "physical": 2
+      },
+      "memory_total": 16760311808,
+      "os": "linux"
+    },
+    "memory": {
+      "peak_gb_s": 30.54410086869649,
+      "saturating_threads": 2,
+      "single_thread_gb_s": 19.8103414773537
+    }
+  },
+  "storage": {
+    "direct": true,
+    "queue_depth": 4,
+    "random_256k_parallel_mb_s": 380.1579834959868,
+    "random_256k_qd1_mb_s": 445.0732036114319,
+    "random_4k_latency_us": 132.92624218749998,
+    "sequential_mb_s": 950.9708843524253
+  }
+}

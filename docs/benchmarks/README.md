@@ -44,6 +44,19 @@ python scripts/compare_llama.py --llama-bench PATH --lithium target/release/lith
 | Lithium performance | 231.1 (6 %) | 51.8 (3 %) | 833 | 877 |
 | Lithium low-memory (8-bit KV) | 238.5 (6 %) | 51.2 (4 %) | 827 | 90 |
 
+The same comparison on a hosted Linux VM (AMD EPYC 7763, 4 threads, 4 rounds of 2):
+
+| | Qwen3: prompt | decode | peak RSS | Granite: prompt | decode | peak RSS |
+|---|---:|---:|---:|---:|---:|---:|
+| llama.cpp default | 205.8 | 62.2 | 694 | 174.9 | 81.1 | 1414 |
+| llama.cpp no mmap | 205.5 | 62.5 | 491 | 174.6 | 83.0 | 846 |
+| llama.cpp no repack | 236.9 | 60.3 | 491 | 234.1 | 77.3 | 846 |
+| Lithium performance | 203.9 | 62.3 | 473 | 175.9 | 83.0 | 837 |
+| Lithium low-memory (8-bit KV) | 224.1 | 55.2 | 463 | 223.3 | 78.3 | 833 |
+
+Repacking slows prompts down on this CPU and speeds generation up a little. The 8-bit KV cache cost 7 % of the
+decode speed of Qwen3 here (59.3 with 16 bits), but that row varied by 11 %.
+
 **Reading.** Speed is equal within noise, as it should be with the same kernels. The default of
 llama.cpp maps the file *and* keeps repacked copies, so its RSS is up to 70 % higher; both of its
 flags avoid that, and Lithium's planner always does. The remaining difference in private memory
@@ -78,7 +91,26 @@ With all experts resident, streaming mode runs at the speed of plain loading (43
 Is a custom cache better than letting the kernel page a mapped file? Only a hard limit that includes
 the page cache answers that. `scripts/memory_limit.py` runs both in a cgroup with `MemoryMax`.
 
-The first run is part of the 0.1.0 release checks; results follow here.
+`granite-1b-moe` (784 MiB file), 32 + 32 tokens, 4 threads, two processes of two repetitions each, file
+cache dropped before every process, no swap. Hosted Linux VM, AMD EPYC 7763, storage 951 MB/s
+sequential and 380 to 445 MB/s in random 256 KiB reads. Decode tokens/s, mean (lowest to highest):
+
+| Limit for the process | Page cache (`mmap`) | Lithium LFRU | Lithium LRU | LFRU against `mmap` |
+|---:|---:|---:|---:|---:|
+| 350 MiB | 1.12 (1.10 to 1.14) | 3.59 (3.45 to 3.74) | 2.17 (2.15 to 2.17) | 3.2 × |
+| 450 MiB | 1.97 (1.72 to 2.20) | 5.15 (4.92 to 5.39) | 3.67 (3.39 to 3.95) | 2.6 × |
+| 550 MiB | 4.25 (3.65 to 4.68) | 8.11 (7.83 to 8.39) | 5.47 (4.56 to 6.39) | 1.9 × |
+| 650 MiB | 11.43 (10.15 to 12.67) | 16.34 (15.38 to 17.24) | 9.20 (8.03 to 10.40) | 1.4 × |
+| 800 MiB | 54.13 (47.25 to 58.60) | 54.69 (51.78 to 57.54) | 35.53 (33.02 to 38.05) | 1.0 × |
+| 1100 MiB | 84.55 (84.27 to 84.79) | not needed: 82.93 | not needed: 82.50 | 1.0 × |
+
+**Reading.** The tighter the memory, the more the cache helps. Prompts gain less: 1.2 to 1.4 times up to
+650 MiB. Lithium also stayed 70 to 90 MiB below the limit, which the page cache fills. The policy
+is most of the gain: with LRU, Lithium *loses* to the page cache at 650 and 800 MiB. If
+the model almost fits, `mmap` is as good and simpler. Loading took 2.4 to 2.6 s against 2.1 s.
+
+**Limits of this result.** One model, one text, one virtual machine, Linux. The baseline is `mmap` as
+llama.cpp uses it, without `madvise` tuning.
 
 ## Expert cache policies
 

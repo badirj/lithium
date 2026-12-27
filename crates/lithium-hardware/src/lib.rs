@@ -49,19 +49,21 @@ impl HardwareInfo {
 
     /// Error text if the CPU lacks instructions that this build uses unconditionally.
     pub fn unsupported_reason(&self) -> Option<String> {
-        let missing: Vec<&str> = if cfg!(target_arch = "x86_64") {
-            ["avx2", "fma", "f16c", "bmi2"]
-                .into_iter()
-                .filter(|f| !self.cpu.has(f))
-                .collect()
+        // Must match what lithium-llama's build.rs compiles for.
+        let needed: &[&str] = if cfg!(all(target_arch = "x86_64", target_os = "android")) {
+            &["sse4.2"]
+        } else if cfg!(target_arch = "x86_64") {
+            &["avx2", "fma", "f16c", "bmi2"]
         } else if cfg!(all(target_arch = "aarch64", not(target_vendor = "apple"))) {
-            ["dotprod", "fp16"]
-                .into_iter()
-                .filter(|f| !self.cpu.has(f))
-                .collect()
+            &["dotprod", "fp16"]
         } else {
-            Vec::new()
+            &[]
         };
+        let missing: Vec<&str> = needed
+            .iter()
+            .copied()
+            .filter(|f| !self.cpu.has(f))
+            .collect();
         (!missing.is_empty()).then(|| {
             format!(
                 "this build needs CPU features that `{}` lacks: {}",

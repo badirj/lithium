@@ -56,6 +56,12 @@ fn main() {
             "x86_64" => "x86_64",
             a => panic!("unsupported Android architecture {a}"),
         };
+        if arch == "x86_64" {
+            // For emulators, which offer no more than the ABI guarantees: SSE 4.2.
+            for f in ["AVX", "AVX2", "FMA", "F16C", "BMI2"] {
+                c.define(format!("GGML_{f}"), "OFF");
+            }
+        }
         c.define(
             "CMAKE_TOOLCHAIN_FILE",
             Path::new(&ndk).join("build/cmake/android.toolchain.cmake"),

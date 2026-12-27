@@ -25,5 +25,6 @@ First release. Experimental.
 - Not tested on a physical phone or iPhone. iOS code has never run.
 - Streaming: CPU only, one session per model, single-file GGUF. Loading reads the whole file once.
 - Only two models are tested: Qwen3 0.6B and Granite 3.1 1B A400M.
-- x86-64 binaries need AVX2; ARM64 binaries need dot-product and half-precision instructions.
+- x86-64 binaries need AVX2 (for Android emulators SSE 4.2); ARM64 binaries need dot-product and
+  half-precision instructions.
 - Energy is not measured.

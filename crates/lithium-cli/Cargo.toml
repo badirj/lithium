@@ -1,0 +1,32 @@
+[package]
+name = "lithium-cli"
+description = "Lithium command line interface"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+lithium-core.workspace = true
+lithium-server.workspace = true
+lithium-bench.workspace = true
+lithium-moe.workspace = true
+lithium-storage.workspace = true
+
+[features]
+native = ["lithium-core/native"]
+vulkan = ["lithium-core/vulkan"]
+
+[[bin]]
+name = "lithium"
+path = "src/main.rs"

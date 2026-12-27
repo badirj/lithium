@@ -29,6 +29,7 @@ cargo build --release -p lithium-cli --features native
 ./target/release/lithium run qwen3-0.6b --stats
 ```
 
+On Windows, start with `git -c core.longpaths=true clone`, because llama.cpp contains long file names.
 `--features native` compiles for the CPU of this machine. Prebuilt binaries are on the
 [releases page](https://github.com/badirj/lithium/releases).
 

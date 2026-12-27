@@ -34,7 +34,7 @@ jobs:
           l=target/release/lithium
           $l device inspect | tee results/device.txt
           $l --json device benchmark --file test-models/granite-3.1-1b-a400m-instruct-Q4_K_M.gguf > results/device.json
-          n=$(python3 -c "import json; print(json.load(open('results/device.json'))['profile']['hardware']['cpu']['physical'])" || nproc)
+          n=$(nproc || sysctl -n hw.ncpu)
           for m in Qwen3-0.6B-Q4_K_M granite-3.1-1b-a400m-instruct-Q4_K_M; do
             python3 scripts/compare_llama.py --llama-bench llama/bin/llama-bench --lithium $l --model test-models/$m.gguf --threads "$n" --rounds 4 --repetitions 2 -o results/$m.json | tee -a results/compare.md
             echo >> results/compare.md

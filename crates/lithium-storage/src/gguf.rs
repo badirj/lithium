@@ -1,0 +1,560 @@
+//! GGUF metadata reader.
+//!
+//! Model files come from the network, so every length is checked against what is left of the file
+//! before anything is allocated.
+
+use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::{BufReader, Read, Seek, SeekFrom};
+use std::path::Path;
+
+use serde::Serialize;
+
+#[derive(Debug, thiserror::Error)]
+pub enum GgufError {
+    #[error("cannot read model file: {0}")]
+    Io(#[from] std::io::Error),
+    #[error("not a GGUF file")]
+    BadMagic,
+    #[error("GGUF version {0} is not supported")]
+    BadVersion(u32),
+    #[error("corrupt GGUF file: {0}")]
+    Corrupt(&'static str),
+}
+
+type Result<T> = std::result::Result<T, GgufError>;
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum Value {
+    U64(u64),
+    I64(i64),
+    F64(f64),
+    Bool(bool),
+    Str(String),
+    /// Arrays can hold a whole vocabulary, so only their length is kept, plus the values if they
+    /// are a short list of integers (some models store per-layer head counts this way).
+    Array {
+        len: u64,
+        ints: Vec<u64>,
+    },
+}
+
+impl Value {
+    pub fn as_u64(&self) -> Option<u64> {
+        match self {
+            Self::U64(v) => Some(*v),
+            Self::I64(v) => u64::try_from(*v).ok(),
+            Self::Array { ints, .. } => ints.iter().copied().max(),
+            _ => None,
+        }
+    }
+    pub fn as_str(&self) -> Option<&str> {
+        match self {
+            Self::Str(s) => Some(s),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct TensorInfo {
+    pub name: String,
+    pub dims: Vec<u64>,
+    pub ggml_type: u32,
+    /// Absolute offset in the file.
+    pub offset: u64,
+    /// Size in bytes, derived from the distance to the next tensor when the type is unknown.
+    pub size: u64,
+}
+
+#[derive(Clone, Debug)]
+pub struct Gguf {
+    pub version: u32,
+    pub metadata: BTreeMap<String, Value>,
+    pub tensors: Vec<TensorInfo>,
+    pub file_size: u64,
+}
+
+/// One weight tensor that holds every expert of a layer, stored contiguously by expert.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct ExpertTensor {
+    pub name: String,
+    pub layer: u32,
+    pub offset: u64,
+    pub stride: u64,
+    pub experts: u32,
+}
+
+/// The facts about a model that planning needs.
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct ModelSummary {
+    pub architecture: String,
+    pub name: Option<String>,
+    pub quantization: String,
+    pub license: Option<String>,
+    pub file_size: u64,
+    pub weight_bytes: u64,
+    pub expert_bytes: u64,
+    pub layers: u32,
+    pub embedding: u32,
+    pub heads: u32,
+    pub heads_kv: u32,
+    pub head_dim: u32,
+    pub context_train: u32,
+    pub experts: u32,
+    pub experts_used: u32,
+    /// Largest total expert size of one layer.
+    pub max_layer_expert_bytes: u64,
+    pub shards: u32,
+    pub has_chat_template: bool,
+}
+
+impl ModelSummary {
+    pub fn is_moe(&self) -> bool {
+        self.expert_bytes > 0
+    }
+    /// Elements in one of the two KV tensors, for `ctx` tokens over all layers.
+    pub fn kv_elements(&self, ctx: u32) -> u64 {
+        u64::from(self.layers)
+            * u64::from(self.heads_kv)
+            * u64::from(self.head_dim)
+            * u64::from(ctx)
+    }
+    /// Weight bytes read to generate one token: all dense weights and the routed experts.
+    pub fn bytes_per_token(&self) -> u64 {
+        let dense = self.weight_bytes - self.expert_bytes;
+        if self.experts == 0 {
+            return self.weight_bytes;
+        }
+        dense + self.expert_bytes / u64::from(self.experts) * u64::from(self.experts_used)
+    }
+}
+
+/// (elements per block, bytes per block) of a ggml type.
+fn type_layout(t: u32) -> Option<(u64, u64)> {
+    Some(match t {
+        0 | 26 => (1, 4),
+        1 | 25 | 30 => (1, 2),
+        24 | 43 => (1, 1),
+        27 | 28 => (1, 8),
+        2 => (32, 18),
+        3 => (32, 20),
+        6 => (32, 22),
+        7 => (32, 24),
+        8 => (32, 34),
+        10 => (256, 84),
+        11 => (256, 110),
+        12 => (256, 144),
+        13 => (256, 176),
+        14 => (256, 210),
+        16 => (256, 66),
+        17 => (256, 74),
+        18 => (256, 104),
+        19 => (256, 50),
+        20 => (32, 18),
+        21 => (256, 110),
+        22 => (256, 82),
+        23 => (256, 136),
+        29 => (256, 56),
+        _ => return None,
+    })
+}
+
+fn file_type_name(ftype: u64) -> &'static str {
+    match ftype {
+        0 => "F32",
+        1 => "F16",
+        2 => "Q4_0",
+        3 => "Q4_1",
+        7 => "Q8_0",
+        8 => "Q5_0",
+        9 => "Q5_1",
+        10 => "Q2_K",
+        11 => "Q3_K_S",
+        12 => "Q3_K_M",
+        13 => "Q3_K_L",
+        14 => "Q4_K_S",
+        15 => "Q4_K_M",
+        16 => "Q5_K_S",
+        17 => "Q5_K_M",
+        18 => "Q6_K",
+        30 => "IQ4_XS",
+        32 => "BF16",
+        _ => "unknown",
+    }
+}
+
+const MAX_STRING: u64 = 16 << 20;
+const MAX_TENSORS: u64 = 1 << 20;
+const MAX_KV: u64 = 1 << 16;
+
+struct Reader<R> {
+    inner: R,
+    pos: u64,
+    len: u64,
+}
+
+impl<R: Read + Seek> Reader<R> {
+    fn need(&self, n: u64) -> Result<()> {
+        if n > self.len - self.pos {
+            return Err(GgufError::Corrupt("length exceeds file size"));
+        }
+        Ok(())
+    }
+    fn bytes<const N: usize>(&mut self) -> Result<[u8; N]> {
+        self.need(N as u64)?;
+        let mut b = [0; N];
+        self.inner.read_exact(&mut b)?;
+        self.pos += N as u64;
+        Ok(b)
+    }
+    fn u32(&mut self) -> Result<u32> {
+        Ok(u32::from_le_bytes(self.bytes()?))
+    }
+    fn u64(&mut self) -> Result<u64> {
+        Ok(u64::from_le_bytes(self.bytes()?))
+    }
+    fn string(&mut self) -> Result<String> {
+        let n = self.u64()?;
+        if n > MAX_STRING {
+            return Err(GgufError::Corrupt("string too long"));
+        }
+        self.need(n)?;
+        let mut b = vec![0; n as usize];
+        self.inner.read_exact(&mut b)?;
+        self.pos += n;
+        Ok(String::from_utf8_lossy(&b).into_owned())
+    }
+    fn skip(&mut self, n: u64) -> Result<()> {
+        self.need(n)?;
+        // seek_relative keeps the read buffer; `need` bounds n by the file size, which fits i64.
+        self.inner.seek(SeekFrom::Current(n as i64))?;
+        self.pos += n;
+        Ok(())
+    }
+    fn scalar(&mut self, ty: u32) -> Result<Value> {
+        Ok(match ty {
+            0 => Value::U64(self.bytes::<1>()?[0].into()),
+            1 => Value::I64(i8::from_le_bytes(self.bytes()?).into()),
+            2 => Value::U64(u16::from_le_bytes(self.bytes()?).into()),
+            3 => Value::I64(i16::from_le_bytes(self.bytes()?).into()),
+            4 => Value::U64(self.u32()?.into()),
+            5 => Value::I64(i32::from_le_bytes(self.bytes()?).into()),
+            6 => Value::F64(f32::from_le_bytes(self.bytes()?).into()),
+            7 => Value::Bool(self.bytes::<1>()?[0] != 0),
+            8 => Value::Str(self.string()?),
+            10 => Value::U64(self.u64()?),
+            11 => Value::I64(i64::from_le_bytes(self.bytes()?)),
+            12 => Value::F64(f64::from_le_bytes(self.bytes()?)),
+            _ => return Err(GgufError::Corrupt("unknown value type")),
+        })
+    }
+    fn value(&mut self) -> Result<Value> {
+        let ty = self.u32()?;
+        if ty != 9 {
+            return self.scalar(ty);
+        }
+        let (elem, len) = (self.u32()?, self.u64()?);
+        let width = match elem {
+            0 | 1 | 7 => 1,
+            2 | 3 => 2,
+            4..=6 => 4,
+            10..=12 => 8,
+            8 => {
+                self.need(
+                    len.checked_mul(8)
+                        .ok_or(GgufError::Corrupt("array overflow"))?,
+                )?;
+                for _ in 0..len {
+                    let n = self.u64()?;
+                    self.skip(n)?;
+                }
+                return Ok(Value::Array { len, ints: vec![] });
+            }
+            _ => return Err(GgufError::Corrupt("unsupported array type")),
+        };
+        let total = len
+            .checked_mul(width)
+            .ok_or(GgufError::Corrupt("array overflow"))?;
+        self.need(total)?;
+        let is_int = matches!(elem, 0..=5 | 10 | 11);
+        if !is_int || len > 1024 {
+            self.skip(total)?;
+            return Ok(Value::Array { len, ints: vec![] });
+        }
+        let mut ints = Vec::with_capacity(len as usize);
+        for _ in 0..len {
+            ints.push(self.scalar(elem)?.as_u64().unwrap_or(0));
+        }
+        Ok(Value::Array { len, ints })
+    }
+}
+
+impl Gguf {
+    pub fn open(path: &Path) -> Result<Self> {
+        let file = File::open(path)?;
+        let len = file.metadata()?.len();
+        Self::parse(BufReader::with_capacity(1 << 16, file), len)
+    }
+
+    pub fn parse<R: Read + Seek>(inner: R, len: u64) -> Result<Self> {
+        let mut r = Reader { inner, pos: 0, len };
+        if &r.bytes::<4>().map_err(|_| GgufError::BadMagic)? != b"GGUF" {
+            return Err(GgufError::BadMagic);
+        }
+        let version = r.u32()?;
+        if !(2..=3).contains(&version) {
+            return Err(GgufError::BadVersion(version));
+        }
+        let (n_tensors, n_kv) = (r.u64()?, r.u64()?);
+        if n_tensors > MAX_TENSORS || n_kv > MAX_KV {
+            return Err(GgufError::Corrupt("implausible item count"));
+        }
+        let mut metadata = BTreeMap::new();
+        for _ in 0..n_kv {
+            let key = r.string()?;
+            metadata.insert(key, r.value()?);
+        }
+        let mut tensors = Vec::new();
+        for _ in 0..n_tensors {
+            let name = r.string()?;
+            let n_dims = r.u32()?;
+            if n_dims > 4 {
+                return Err(GgufError::Corrupt("tensor has more than 4 dimensions"));
+            }
+            let dims = (0..n_dims).map(|_| r.u64()).collect::<Result<Vec<_>>>()?;
+            let (ggml_type, offset) = (r.u32()?, r.u64()?);
+            tensors.push(TensorInfo {
+                name,
+                dims,
+                ggml_type,
+                offset,
+                size: 0,
+            });
+        }
+        let align = metadata
+            .get("general.alignment")
+            .and_then(Value::as_u64)
+            .unwrap_or(32);
+        if !align.is_power_of_two() || align > 1 << 20 {
+            return Err(GgufError::Corrupt("bad alignment"));
+        }
+        let base = r.pos.next_multiple_of(align);
+        for t in &mut tensors {
+            t.offset = t
+                .offset
+                .checked_add(base)
+                .ok_or(GgufError::Corrupt("tensor offset overflow"))?;
+        }
+        let mut order: Vec<usize> = (0..tensors.len()).collect();
+        order.sort_by_key(|&i| tensors[i].offset);
+        let mut end = len;
+        for &i in order.iter().rev() {
+            let t = &mut tensors[i];
+            let gap = end
+                .checked_sub(t.offset)
+                .ok_or(GgufError::Corrupt("tensor data outside file"))?;
+            let exact = match type_layout(t.ggml_type) {
+                Some((block, bytes)) => Some(
+                    t.dims
+                        .iter()
+                        .try_fold(1u64, |a, &d| a.checked_mul(d))
+                        .and_then(|n| (n / block).checked_mul(bytes))
+                        .ok_or(GgufError::Corrupt("tensor size overflow"))?,
+                ),
+                None => None,
+            };
+            t.size = exact.unwrap_or(gap);
+            if t.size > gap {
+                return Err(GgufError::Corrupt("tensor data truncated or overlapping"));
+            }
+            end = t.offset;
+        }
+        Ok(Self {
+            version,
+            metadata,
+            tensors,
+            file_size: len,
+        })
+    }
+
+    pub fn str(&self, key: &str) -> Option<&str> {
+        self.metadata.get(key)?.as_str()
+    }
+
+    pub fn architecture(&self) -> &str {
+        self.str("general.architecture").unwrap_or("unknown")
+    }
+
+    fn arch_u32(&self, key: &str) -> Option<u32> {
+        let full = format!("{}.{key}", self.architecture());
+        u32::try_from(self.metadata.get(&full)?.as_u64()?).ok()
+    }
+
+    /// Weight tensors that can be cached expert by expert.
+    pub fn expert_tensors(&self) -> Vec<ExpertTensor> {
+        self.tensors
+            .iter()
+            .filter_map(|t| {
+                let rest = t.name.strip_prefix("blk.")?;
+                let (layer, rest) = rest.split_once('.')?;
+                if !matches!(
+                    rest,
+                    "ffn_up_exps.weight"
+                        | "ffn_down_exps.weight"
+                        | "ffn_gate_exps.weight"
+                        | "ffn_gate_up_exps.weight"
+                ) {
+                    return None;
+                }
+                let &[_, _, experts] = t.dims.as_slice() else {
+                    return None;
+                };
+                if experts == 0 || t.size % experts != 0 {
+                    return None;
+                }
+                Some(ExpertTensor {
+                    name: t.name.clone(),
+                    layer: layer.parse().ok()?,
+                    offset: t.offset,
+                    stride: t.size / experts,
+                    experts: u32::try_from(experts).ok()?,
+                })
+            })
+            .collect()
+    }
+
+    pub fn summary(&self) -> ModelSummary {
+        let weight_bytes = self.tensors.iter().map(|t| t.size).sum();
+        let experts = self.expert_tensors();
+        let mut per_layer: BTreeMap<u32, u64> = BTreeMap::new();
+        for t in &experts {
+            *per_layer.entry(t.layer).or_default() += t.stride * u64::from(t.experts);
+        }
+        let embedding = self.arch_u32("embedding_length").unwrap_or(0);
+        let heads = self.arch_u32("attention.head_count").unwrap_or(0);
+        ModelSummary {
+            architecture: self.architecture().to_owned(),
+            name: self.str("general.name").map(str::to_owned),
+            quantization: self
+                .metadata
+                .get("general.file_type")
+                .and_then(Value::as_u64)
+                .map_or("unknown", file_type_name)
+                .to_owned(),
+            license: self.str("general.license").map(str::to_owned),
+            file_size: self.file_size,
+            weight_bytes,
+            expert_bytes: per_layer.values().sum(),
+            layers: self.arch_u32("block_count").unwrap_or(0),
+            embedding,
+            heads,
+            heads_kv: self.arch_u32("attention.head_count_kv").unwrap_or(heads),
+            head_dim: self
+                .arch_u32("attention.key_length")
+                .unwrap_or(embedding / heads.max(1)),
+            context_train: self.arch_u32("context_length").unwrap_or(0),
+            experts: self.arch_u32("expert_count").unwrap_or(0),
+            experts_used: self.arch_u32("expert_used_count").unwrap_or(0),
+            max_layer_expert_bytes: per_layer.values().copied().max().unwrap_or(0),
+            shards: self
+                .metadata
+                .get("split.count")
+                .and_then(Value::as_u64)
+                .unwrap_or(1)
+                .clamp(1, 1 << 16) as u32,
+            has_chat_template: self.metadata.contains_key("tokenizer.chat_template"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Cursor;
+
+    fn s(out: &mut Vec<u8>, v: &str) {
+        out.extend((v.len() as u64).to_le_bytes());
+        out.extend(v.as_bytes());
+    }
+
+    fn sample() -> Vec<u8> {
+        let mut b = b"GGUF".to_vec();
+        b.extend(3u32.to_le_bytes());
+        b.extend(2u64.to_le_bytes());
+        b.extend(4u64.to_le_bytes());
+        s(&mut b, "general.architecture");
+        b.extend(8u32.to_le_bytes());
+        s(&mut b, "toy");
+        for (k, v) in [("toy.expert_count", 4u32), ("toy.expert_used_count", 2)] {
+            s(&mut b, k);
+            b.extend(4u32.to_le_bytes());
+            b.extend(v.to_le_bytes());
+        }
+        s(&mut b, "tokenizer.ggml.tokens");
+        b.extend(9u32.to_le_bytes());
+        b.extend(8u32.to_le_bytes());
+        b.extend(2u64.to_le_bytes());
+        s(&mut b, "a");
+        s(&mut b, "bc");
+        for (name, dims, off) in [
+            ("blk.3.ffn_up_exps.weight", vec![8u64, 2, 4], 0u64),
+            ("output.weight", vec![8, 2], 256),
+        ] {
+            s(&mut b, name);
+            b.extend((dims.len() as u32).to_le_bytes());
+            dims.iter().for_each(|d| b.extend(d.to_le_bytes()));
+            b.extend(0u32.to_le_bytes());
+            b.extend(off.to_le_bytes());
+        }
+        b.resize(b.len().next_multiple_of(32) + 256 + 64, 0);
+        b
+    }
+
+    fn parse(b: &[u8]) -> Result<Gguf> {
+        Gguf::parse(Cursor::new(b), b.len() as u64)
+    }
+
+    #[test]
+    fn reads_experts_and_sizes() {
+        let g = parse(&sample()).unwrap();
+        let e = g.expert_tensors();
+        assert_eq!(
+            (e.len(), e[0].layer, e[0].stride, e[0].experts),
+            (1, 3, 64, 4)
+        );
+        let m = g.summary();
+        assert_eq!((m.weight_bytes, m.expert_bytes), (320, 256));
+        assert_eq!(m.bytes_per_token(), 64 + 128);
+        assert!(m.is_moe());
+    }
+
+    #[test]
+    fn every_truncation_is_an_error() {
+        let b = sample();
+        for n in 0..b.len() {
+            assert!(parse(&b[..n]).is_err(), "accepted {n} of {} bytes", b.len());
+        }
+    }
+
+    /// Deterministic mutation fuzzing: corrupt input may be rejected but must never panic.
+    #[test]
+    fn mutations_never_panic() {
+        let base = sample();
+        let mut x = 0x9e37_79b9_7f4a_7c15u64;
+        for _ in 0..200_000 {
+            let mut b = base.clone();
+            for _ in 0..3 {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                let i = (x as usize) % b.len();
+                b[i] = (x >> 32) as u8;
+            }
+            if let Ok(g) = parse(&b) {
+                let _ = (g.expert_tensors(), g.summary());
+            }
+        }
+    }
+}

@@ -1,0 +1,49 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "Apache-2.0"
+repository = "https://github.com/badirj/lithium"
+authors = ["The Lithium Authors"]
+
+[workspace.dependencies]
+lithium-core = { path = "crates/lithium-core" }
+lithium-hardware = { path = "crates/lithium-hardware" }
+lithium-memory = { path = "crates/lithium-memory" }
+lithium-storage = { path = "crates/lithium-storage" }
+lithium-moe = { path = "crates/lithium-moe" }
+lithium-planner = { path = "crates/lithium-planner" }
+lithium-backend = { path = "crates/lithium-backend" }
+lithium-llama = { path = "crates/lithium-llama" }
+lithium-registry = { path = "crates/lithium-registry" }
+lithium-server = { path = "crates/lithium-server" }
+lithium-bench = { path = "crates/lithium-bench" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+clap = { version = "4", features = ["derive"] }
+sha2 = "0.10"
+ureq = { version = "2", features = ["json"] }
+tiny_http = "0.12"
+cmake = "0.1"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+# Integration tests run real inference; an unoptimised hot path would only make them slow.
+[profile.dev]
+opt-level = 1

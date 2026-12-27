@@ -1,0 +1,425 @@
+#include "shim.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <exception>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <vector>
+
+#include "ggml-backend-impl.h"
+#include "ggml-backend.h"
+#include "ggml-cpu.h"
+#include "ggml.h"
+#include "llama-ext.h"
+#include "llama.h"
+
+// Buffer type for expert weights. It owns no memory: tensors are placed where the host says.
+struct expert_buft {
+    lth_expert_host host;
+    // While loading, the type claims not to be host memory. llama.cpp then hands the data to
+    // set_tensor, which drops it, instead of writing to addresses that have no memory yet.
+    bool loading = true;
+    ggml_backend_buffer_type type;
+};
+
+struct lth_model {
+    llama_model * inner = nullptr;
+    const llama_vocab * vocab = nullptr;
+    std::unique_ptr<expert_buft> experts;
+};
+
+struct lth_ctx {
+    llama_context * inner = nullptr;
+    llama_batch_ext * batch = nullptr;
+    lth_expert_host host = {};
+    std::vector<int32_t> ids;
+};
+
+struct lth_sampler {
+    llama_sampler * inner = nullptr;
+};
+
+namespace {
+
+void set_error(char * err, size_t cap, const char * text) {
+    if (err && cap) {
+        std::snprintf(err, cap, "%s", text);
+    }
+}
+
+lth_log_fn g_log = nullptr;
+void * g_log_user = nullptr;
+
+void log_bridge(ggml_log_level level, const char * text, void *) {
+    if (g_log) {
+        g_log(static_cast<int32_t>(level), text, g_log_user);
+    }
+}
+
+// "ffn_moe_topk-12" -> 12, or -1 if the name has another prefix.
+int layer_of(const char * name, const char * prefix) {
+    const size_t n = std::strlen(prefix);
+    if (std::strncmp(name, prefix, n) != 0 || name[n] != '-') {
+        return -1;
+    }
+    return std::atoi(name + n + 1);
+}
+
+// The scheduler asks about every node before computing it. Stopping at the top-k node of a layer
+// tells us which experts are about to be read.
+bool on_eval(ggml_tensor * t, bool ask, void * user) {
+    auto * ctx = static_cast<lth_ctx *>(user);
+    const int layer = layer_of(t->name, "ffn_moe_topk");
+    if (ask) {
+        return layer >= 0;
+    }
+    if (layer < 0) {
+        return true;
+    }
+    if (t->type != GGML_TYPE_I32) {
+        return false;
+    }
+    // The node is a view into the full argsort result, so rows are nb[1] apart and not contiguous.
+    const size_t k = static_cast<size_t>(t->ne[0]);
+    const size_t rows = static_cast<size_t>(ggml_nrows(t));
+    ctx->ids.resize(k * rows);
+    for (size_t r = 0; r < rows; ++r) {
+        ggml_backend_tensor_get(t, ctx->ids.data() + r * k, r * t->nb[1], k * sizeof(int32_t));
+    }
+    return ctx->host.route(layer, ctx->ids.data(), ctx->ids.size(), ctx->host.user);
+}
+
+const char * expert_buft_name(ggml_backend_buffer_type_t) { return "Lithium_Experts"; }
+size_t expert_buft_alignment(ggml_backend_buffer_type_t) { return 32; }
+bool expert_buft_is_host(ggml_backend_buffer_type_t t) { return !static_cast<expert_buft *>(t->context)->loading; }
+
+// Never dereferenced; ggml only checks that tensor addresses lie inside the buffer it assigned.
+void * expert_buf_base(ggml_backend_buffer_t) { return reinterpret_cast<void *>(uintptr_t{0x10000}); }
+
+ggml_status expert_buf_init(ggml_backend_buffer_t buf, ggml_tensor * t) {
+    if (t->view_src) {
+        return GGML_STATUS_SUCCESS;
+    }
+    const auto & host = static_cast<expert_buft *>(buf->context)->host;
+    t->data = host.place(t->name, ggml_nbytes(t), host.user);
+    return t->data ? GGML_STATUS_SUCCESS : GGML_STATUS_FAILED;
+}
+
+void expert_buf_set(ggml_backend_buffer_t, ggml_tensor *, const void *, size_t, size_t) {}
+void expert_buf_get(ggml_backend_buffer_t, const ggml_tensor * t, void * data, size_t offset, size_t size) {
+    std::memcpy(data, static_cast<const char *>(t->data) + offset, size);
+}
+void expert_buf_clear(ggml_backend_buffer_t, uint8_t) {}
+
+ggml_backend_buffer_t expert_buft_alloc(ggml_backend_buffer_type_t buft, size_t size) {
+    ggml_backend_buffer_i i = {};
+    i.get_base = expert_buf_base;
+    i.init_tensor = expert_buf_init;
+    i.set_tensor = expert_buf_set;
+    i.get_tensor = expert_buf_get;
+    i.clear = expert_buf_clear;
+    return ggml_backend_buffer_init(buft, i, buft->context, size);
+}
+
+std::unique_ptr<expert_buft> make_expert_buft(const lth_expert_host & host) {
+    auto b = std::make_unique<expert_buft>();
+    b->host = host;
+    b->type = {};
+    b->type.iface.get_name = expert_buft_name;
+    b->type.iface.alloc_buffer = expert_buft_alloc;
+    b->type.iface.get_alignment = expert_buft_alignment;
+    b->type.iface.is_host = expert_buft_is_host;
+    b->type.device = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU);
+    b->type.context = b.get();
+    return b;
+}
+
+} // namespace
+
+extern "C" {
+
+void lth_init(lth_log_fn log, void * user) {
+    static std::once_flag once;
+    std::call_once(once, [&] {
+        g_log = log;
+        g_log_user = user;
+        llama_log_set(log_bridge, nullptr);
+        llama_backend_init();
+    });
+}
+
+const char * lth_system_info(void) { return llama_print_system_info(); }
+
+size_t lth_devices(lth_device * out, size_t cap) {
+    const size_t n = ggml_backend_dev_count();
+    for (size_t i = 0; i < n && i < cap; ++i) {
+        ggml_backend_dev_t dev = ggml_backend_dev_get(i);
+        lth_device & d = out[i];
+        std::memset(&d, 0, sizeof(d));
+        std::snprintf(d.name, sizeof(d.name), "%s", ggml_backend_dev_name(dev));
+        std::snprintf(d.description, sizeof(d.description), "%s", ggml_backend_dev_description(dev));
+        size_t free = 0, total = 0;
+        ggml_backend_dev_memory(dev, &free, &total);
+        d.memory_free = free;
+        d.memory_total = total;
+        switch (ggml_backend_dev_type(dev)) {
+            case GGML_BACKEND_DEVICE_TYPE_CPU:  d.kind = 0; break;
+            case GGML_BACKEND_DEVICE_TYPE_GPU:  d.kind = 1; break;
+            case GGML_BACKEND_DEVICE_TYPE_IGPU: d.kind = 2; break;
+            default:                            d.kind = 3; break;
+        }
+    }
+    return n;
+}
+
+lth_model * lth_model_load(const char * path, const lth_model_params * p, char * err, size_t err_cap) {
+    try {
+        llama_model_params mp = llama_model_default_params();
+        mp.n_gpu_layers = p->n_gpu_layers;
+        mp.load_mode = static_cast<llama_load_mode>(p->load_mode);
+        mp.use_extra_bufts = p->repack;
+        mp.progress_callback = p->progress;
+        mp.progress_callback_user_data = p->progress_user;
+        auto model = std::make_unique<lth_model>();
+        llama_model_tensor_buft_override overrides[] = {
+            { "\\.ffn_(up|down|gate|gate_up)_exps\\.weight$", nullptr },
+            { nullptr, nullptr },
+        };
+        if (p->experts) {
+            model->experts = make_expert_buft(*p->experts);
+            overrides[0].buft = &model->experts->type;
+            mp.tensor_buft_overrides = overrides;
+        }
+        model->inner = llama_model_load_from_file(path, mp);
+        if (!model->inner) {
+            set_error(err, err_cap, "llama.cpp could not load the model (see log)");
+            return nullptr;
+        }
+        if (model->experts) {
+            model->experts->loading = false;
+        }
+        model->vocab = llama_model_get_vocab(model->inner);
+        return model.release();
+    } catch (const std::exception & e) {
+        set_error(err, err_cap, e.what());
+    } catch (...) {
+        set_error(err, err_cap, "unknown C++ exception");
+    }
+    return nullptr;
+}
+
+void lth_model_free(lth_model * m) {
+    if (m) {
+        llama_model_free(m->inner);
+        delete m;
+    }
+}
+
+void lth_model_get_info(const lth_model * m, lth_model_info * out) {
+    out->n_ctx_train = llama_model_n_ctx_train(m->inner);
+    out->n_embd = llama_model_n_embd(m->inner);
+    out->n_layer = llama_model_n_layer(m->inner);
+    out->n_vocab = llama_vocab_n_tokens(m->vocab);
+    out->n_params = llama_model_n_params(m->inner);
+    out->size_bytes = llama_model_size(m->inner);
+    out->has_encoder = llama_model_has_encoder(m->inner);
+    out->has_decoder = llama_model_has_decoder(m->inner);
+    out->n_expert = 0;
+    char arch[64] = {}, value[32] = {};
+    if (llama_model_meta_val_str(m->inner, "general.architecture", arch, sizeof(arch)) > 0) {
+        const std::string key = std::string(arch) + ".expert_count";
+        if (llama_model_meta_val_str(m->inner, key.c_str(), value, sizeof(value)) > 0) {
+            out->n_expert = std::atoi(value);
+        }
+    }
+}
+
+int32_t lth_tokenize(const lth_model * m, const char * text, int32_t len, int32_t * out, int32_t cap, bool special) {
+    return llama_tokenize(m->vocab, text, len, out, cap, special, true);
+}
+
+int32_t lth_token_piece(const lth_model * m, int32_t token, char * out, int32_t cap, bool special) {
+    return llama_token_to_piece(m->vocab, token, out, cap, 0, special);
+}
+
+bool lth_token_is_eog(const lth_model * m, int32_t token) { return llama_vocab_is_eog(m->vocab, token); }
+
+int32_t lth_chat_format(const lth_model * m, const char * const * roles, const char * const * contents, size_t n, bool add_assistant, char * out, int32_t cap) {
+    const char * tmpl = llama_model_chat_template(m->inner, nullptr);
+    if (!tmpl) {
+        return -1;
+    }
+    try {
+        std::vector<llama_chat_message> msgs(n);
+        for (size_t i = 0; i < n; ++i) {
+            msgs[i] = { roles[i], contents[i] };
+        }
+        return llama_chat_apply_template(tmpl, msgs.data(), n, add_assistant, out, cap);
+    } catch (...) {
+        return -1;
+    }
+}
+
+lth_ctx * lth_ctx_new(lth_model * m, const lth_ctx_params * p, char * err, size_t err_cap) {
+    lth_ctx * ctx = nullptr;
+    try {
+        ctx = new lth_ctx();
+        llama_context_params cp = llama_context_default_params();
+        cp.n_ctx = p->n_ctx;
+        cp.n_batch = p->n_batch;
+        cp.n_ubatch = p->n_ubatch;
+        cp.n_seq_max = 1;
+        cp.n_outputs_max = p->n_outputs_max;
+        cp.n_threads = p->n_threads;
+        cp.n_threads_batch = p->n_threads_batch;
+        cp.type_k = static_cast<ggml_type>(p->type_k);
+        cp.type_v = static_cast<ggml_type>(p->type_v);
+        cp.flash_attn_type = static_cast<llama_flash_attn_type>(p->flash_attn);
+        cp.embeddings = p->embeddings;
+        cp.offload_kqv = p->offload_kqv;
+        cp.abort_callback = p->abort;
+        cp.abort_callback_data = p->abort_user;
+        cp.no_perf = true;
+        if (m->experts) {
+            ctx->host = m->experts->host;
+            cp.cb_eval = on_eval;
+            cp.cb_eval_user_data = ctx;
+        }
+        ctx->inner = llama_init_from_model(m->inner, cp);
+        if (!ctx->inner) {
+            set_error(err, err_cap, "llama.cpp could not create a context (see log)");
+            delete ctx;
+            return nullptr;
+        }
+        ctx->batch = llama_batch_ext_init(ctx->inner);
+        return ctx;
+    } catch (const std::exception & e) {
+        set_error(err, err_cap, e.what());
+    } catch (...) {
+        set_error(err, err_cap, "unknown C++ exception");
+    }
+    lth_ctx_free(ctx);
+    return nullptr;
+}
+
+void lth_ctx_free(lth_ctx * ctx) {
+    if (ctx) {
+        if (ctx->batch) {
+            llama_batch_ext_free(ctx->batch);
+        }
+        if (ctx->inner) {
+            llama_free(ctx->inner);
+        }
+        delete ctx;
+    }
+}
+
+uint32_t lth_ctx_size(const lth_ctx * ctx) { return llama_n_ctx(ctx->inner); }
+
+void lth_ctx_set_threads(lth_ctx * ctx, int32_t n, int32_t n_batch) {
+    llama_set_n_threads(ctx->inner, n, n_batch);
+}
+
+int32_t lth_decode(lth_ctx * ctx, const int32_t * tokens, int32_t n, int32_t pos0, bool all_logits) {
+    try {
+        llama_batch_ext_clear(ctx->batch);
+        for (int32_t i = 0; i < n; ++i) {
+            const int32_t idx = llama_batch_ext_add_token(ctx->batch, 0, tokens[i]);
+            if (idx < 0) {
+                return -100 + idx;
+            }
+            const llama_pos pos = pos0 + i;
+            llama_batch_ext_set_pos(ctx->batch, idx, &pos);
+            llama_batch_ext_set_output_logits(ctx->batch, idx, all_logits || i == n - 1);
+        }
+        return llama_process(ctx->inner, LLAMA_PROCESS_TYPE_DECODE, ctx->batch);
+    } catch (...) {
+        return -99;
+    }
+}
+
+const float * lth_logits(lth_ctx * ctx, int32_t index) { return llama_get_logits_ith(ctx->inner, index); }
+
+const float * lth_embeddings(lth_ctx * ctx) {
+    const float * pooled = llama_get_embeddings_seq(ctx->inner, 0);
+    return pooled ? pooled : llama_get_embeddings_ith(ctx->inner, -1);
+}
+
+bool lth_memory_truncate(lth_ctx * ctx, int32_t from_pos) {
+    llama_memory_t mem = llama_get_memory(ctx->inner);
+    if (!mem) {
+        return true;
+    }
+    if (from_pos <= 0) {
+        llama_memory_clear(mem, false);
+        return true;
+    }
+    return llama_memory_seq_rm(mem, 0, from_pos, -1);
+}
+
+void lth_ctx_memory(const lth_ctx * ctx, lth_memory * out) {
+    *out = {};
+    try {
+        for (const auto & [buft, mb] : llama_get_memory_breakdown(ctx->inner)) {
+            if (buft->iface.get_name == expert_buft_name) {
+                continue; // address space, not memory
+            }
+            const bool host = ggml_backend_buft_is_host(buft) ||
+                ggml_backend_dev_type(ggml_backend_buft_get_device(buft)) == GGML_BACKEND_DEVICE_TYPE_CPU;
+            (host ? out->host_weights : out->device_weights) += mb.model;
+            (host ? out->host_context : out->device_context) += mb.context;
+            (host ? out->host_compute : out->device_compute) += mb.compute;
+        }
+    } catch (...) {
+        *out = {};
+    }
+}
+
+lth_sampler * lth_sampler_new(const lth_model * m, const lth_sampler_params * p) {
+    try {
+        llama_sampler * chain = llama_sampler_chain_init(llama_sampler_chain_default_params());
+        if (p->grammar) {
+            llama_sampler * g = llama_sampler_init_grammar(m->vocab, p->grammar, "root");
+            if (!g) {
+                llama_sampler_free(chain);
+                return nullptr;
+            }
+            llama_sampler_chain_add(chain, g);
+        }
+        if (p->repeat_penalty > 0.0f && p->repeat_penalty != 1.0f) {
+            llama_sampler_chain_add(chain, llama_sampler_init_penalties(llama_vocab_n_tokens(m->vocab), p->repeat_last_n, p->repeat_penalty, 0.0f, 0.0f));
+        }
+        if (p->temperature <= 0.0f) {
+            llama_sampler_chain_add(chain, llama_sampler_init_greedy());
+        } else {
+            llama_sampler_chain_add(chain, llama_sampler_init_top_k(p->top_k));
+            llama_sampler_chain_add(chain, llama_sampler_init_top_p(p->top_p, 1));
+            llama_sampler_chain_add(chain, llama_sampler_init_min_p(p->min_p, 1));
+            llama_sampler_chain_add(chain, llama_sampler_init_temp(p->temperature));
+            llama_sampler_chain_add(chain, llama_sampler_init_dist(p->seed));
+        }
+        return new lth_sampler{ chain };
+    } catch (...) {
+        return nullptr;
+    }
+}
+
+void lth_sampler_free(lth_sampler * s) {
+    if (s) {
+        llama_sampler_free(s->inner);
+        delete s;
+    }
+}
+
+int32_t lth_sample(lth_sampler * s, lth_ctx * ctx, int32_t index) {
+    try {
+        return llama_sampler_sample(s->inner, ctx->inner, index);
+    } catch (...) {
+        return -1;
+    }
+}
+
+} // extern "C"

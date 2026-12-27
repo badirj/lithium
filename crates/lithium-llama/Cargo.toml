@@ -1,0 +1,34 @@
+[package]
+name = "lithium-llama"
+description = "llama.cpp backend for Lithium"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thiserror.workspace = true
+tracing.workspace = true
+lithium-backend.workspace = true
+lithium-storage.workspace = true
+lithium-moe.workspace = true
+
+[build-dependencies]
+cmake.workspace = true
+
+[features]
+default = []
+# Compile the ggml Vulkan backend (needs Vulkan headers and glslc).
+vulkan = []
+# Metal is enabled automatically on Apple targets; this turns it off.
+no-metal = []
+# Tune ggml for the build machine. Do not use for binaries you distribute.
+native = []
+
+[dev-dependencies]
+lithium-memory.workspace = true

@@ -12,6 +12,6 @@ issues. Only the latest release gets fixes.
 - **Downloads** use HTTPS and are checked against the SHA-256 that the hub publishes, or that the
   catalog pins. This proves that the file is the published one, not that its author is honest.
 - **The server** listens on localhost, sends no CORS headers and accepts only JSON, so web pages cannot
-  use it. If you bind it to another address, set `LITHIUM_API_KEY` and put TLS in front.
+  use it. Without an API key it also rejects requests whose `Host` is not local. If you bind it to another address, set `LITHIUM_API_KEY` and put TLS in front.
 - **Privacy.** Prompts and answers stay on the device and are not logged. Lithium connects to the network
   only for the model commands, and sends no telemetry.

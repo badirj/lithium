@@ -547,6 +547,7 @@ impl App {
         let api_key = std::env::var("LITHIUM_API_KEY")
             .ok()
             .filter(|k| !k.is_empty());
+        let with_page = api_key.is_none();
         let local = a.address.starts_with("127.") || a.address.starts_with("localhost");
         if !local && api_key.is_none() {
             eprintln!(
@@ -563,7 +564,10 @@ impl App {
                 workers: 4,
             },
         )?;
-        println!("Listening on http://{}/v1", server.address());
+        println!("API   http://{}/v1", server.address());
+        if with_page {
+            println!("Demo  http://{}/", server.address());
+        }
         server.run();
         Ok(())
     }

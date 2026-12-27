@@ -16,7 +16,7 @@ First release. Experimental.
   simulator.
 - Model manager: catalog, search, header-only inspection of remote models, resumable downloads,
   checksums, import.
-- Command line tool, OpenAI-compatible local server, benchmark runner and thread tuner.
+- Command line tool, OpenAI-compatible local server with a demo page, benchmark runner and thread tuner.
 - C ABI; experimental SDKs for Kotlin, Swift and Dart.
 - Research survey, benchmarks with raw data, architecture decisions.
 

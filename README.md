@@ -39,7 +39,7 @@ cargo build --release -p lithium-cli --features native
 | `lithium run MODEL [--profile low-memory]` | Chat, or one answer with `-p` |
 | `lithium optimize MODEL` | Measures thread counts and remembers the best |
 | `lithium bench MODEL`, `lithium bench compare A B` | Reproducible benchmarks as JSON and Markdown |
-| `lithium serve MODEL` | OpenAI-compatible server on localhost, with streaming |
+| `lithium serve MODEL` | OpenAI-compatible server on localhost, with streaming, and a demo page with chat and live memory use |
 | `lithium moe trace`, `simulate` | Records expert routing and compares cache policies |
 
 All commands take `--json`, `--memory 900M` (a limit for everything models use) and `--log debug`.
@@ -89,7 +89,7 @@ over the default comes from choosing flags that llama.cpp also has. Lithium pick
 | | Status | Evidence |
 |---|---|---|
 | Linux x86-64 and ARM64, macOS ARM64 (CPU) | Working | CI generates text with real models |
-| Windows x86-64 (CPU) | Working | Developed here; CI builds and tests without models |
+| Windows x86-64 (CPU) | Working | Developed here; CI generates text with real models |
 | Android ARM64 | Experimental | Cross-compiled in CI. x86-64 build runs a model in an emulator. No phone tested |
 | iOS ARM64 | Experimental | Library builds in CI. Never run |
 | Metal, Vulkan | Experimental | Provided by llama.cpp; not benchmarked here |

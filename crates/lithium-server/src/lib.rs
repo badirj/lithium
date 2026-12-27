@@ -2,6 +2,8 @@
 //!
 //! Security defaults: it listens on loopback only, sends no CORS headers, and requires a JSON
 //! content type, so a web page in the user's browser can neither read answers nor trigger work.
+//! Without an API key it also insists on a local `Host`, which stops pages that point their own
+//! domain at 127.0.0.1 (DNS rebinding).
 
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -41,6 +43,8 @@ struct Shared {
     /// One KV cache. Requests queue here; prefix reuse makes multi-turn chats cheap.
     session: Mutex<Session>,
     api_key: Option<String>,
+    /// Accept only requests addressed to this machine by a local name.
+    local_only: bool,
     next_id: AtomicU64,
 }
 
@@ -139,6 +143,10 @@ impl ApiServer {
         let session = Mutex::new(model.session()?);
         let http = Server::http(&config.address)
             .map_err(|e| ServerError::Bind(config.address.clone(), e.to_string()))?;
+        let loopback = http
+            .server_addr()
+            .to_ip()
+            .is_some_and(|a| a.ip().is_loopback());
         Ok(Self {
             http: Arc::new(http),
             shared: Arc::new(Shared {
@@ -146,6 +154,7 @@ impl ApiServer {
                 model,
                 session,
                 api_key: config.api_key.clone(),
+                local_only: loopback && config.api_key.is_none(),
                 next_id: AtomicU64::new(1),
             }),
             workers: config.workers.max(1),
@@ -193,6 +202,36 @@ fn header<'a>(req: &'a Request, name: &'static str) -> Option<&'a str> {
         .map(|h| h.value.as_str())
 }
 
+/// Whether a `Host` header names this machine.
+fn is_local(host: &str) -> bool {
+    let name = match host.rfind(':') {
+        Some(i) if !host.ends_with(']') => &host[..i],
+        _ => host,
+    };
+    name == "localhost"
+        || name
+            .trim_matches(['[', ']'])
+            .parse::<std::net::IpAddr>()
+            .is_ok_and(|a| a.is_loopback())
+}
+
+/// A page to try the model and watch its memory. It holds no data itself.
+fn demo(req: Request) {
+    let mut r = Response::from_string(include_str!("demo.html"));
+    for (k, v) in [
+        ("Content-Type", "text/html; charset=utf-8"),
+        (
+            "Content-Security-Policy",
+            "default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+        ),
+    ] {
+        r.add_header(Header::from_bytes(k, v).expect("valid header"));
+    }
+    if let Err(e) = req.respond(r) {
+        tracing::debug!("client went away: {e}");
+    }
+}
+
 /// Compare without revealing through timing how much of the key matched.
 fn same_key(a: &str, b: &str) -> bool {
     a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0, |x, (a, b)| x | (a ^ b)) == 0
@@ -200,6 +239,9 @@ fn same_key(a: &str, b: &str) -> bool {
 
 impl Shared {
     fn handle(&self, mut req: Request) {
+        if req.method() == &Method::Get && req.url() == "/" && self.api_key.is_none() {
+            return demo(req);
+        }
         let path = req.url().split('?').next().unwrap_or("").to_owned();
         tracing::debug!("{} {path}", req.method());
         let result = self.check(&req, &path).and_then(|()| {
@@ -244,6 +286,13 @@ impl Shared {
     }
 
     fn check(&self, req: &Request, path: &str) -> Result<(), ApiError> {
+        if self.local_only && !header(req, "Host").is_some_and(is_local) {
+            return Err(ApiError(
+                403,
+                "forbidden",
+                "this server only answers to localhost".into(),
+            ));
+        }
         if let Some(key) = &self.api_key
             && path != "/health"
         {
@@ -299,6 +348,7 @@ impl Shared {
     fn status(&self) -> Value {
         json!({
             "version": env!("CARGO_PKG_VERSION"),
+            "model": self.name(),
             "plan": self.model.plan(),
             "memory": self.engine.budget(),
             "process": lithium_core::memory::process_memory(),
@@ -461,5 +511,30 @@ impl Shared {
             }
         }
         Ok(None)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn local_hosts() {
+        for h in [
+            "localhost",
+            "localhost:8088",
+            "127.0.0.1:1",
+            "[::1]:8088",
+            "[::1]",
+        ] {
+            assert!(super::is_local(h), "{h}");
+        }
+        for h in [
+            "evil.example",
+            "localhost.evil.example:8088",
+            "127.0.0.1.evil.example",
+            "192.168.1.2:80",
+            "",
+        ] {
+            assert!(!super::is_local(h), "{h}");
+        }
     }
 }

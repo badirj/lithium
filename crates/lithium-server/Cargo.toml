@@ -1,0 +1,23 @@
+[package]
+name = "lithium-server"
+description = "OpenAI-compatible local server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tiny_http.workspace = true
+lithium-core.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

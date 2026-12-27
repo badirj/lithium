@@ -1,0 +1,15 @@
+name: Bug
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: What did you do, what did you expect, what came instead? }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Device, description: Output of `lithium device inspect`, render: text }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Version and model, placeholder: "0.1.0, qwen3-0.6b" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Log, description: Run again with `--log debug`. Remove private text., render: text }

@@ -1,0 +1,70 @@
+name: Benchmark
+
+# Hosted runners are shared virtual machines: compare variants within one run, never across runs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: test-models
+          key: models-${{ hashFiles('scripts/fetch_test_models.sh') }}
+          enableCrossOsArchive: true
+      - run: scripts/fetch_test_models.sh test-models
+      - name: Build Lithium and unmodified llama.cpp
+        run: |
+          cargo build --release --locked -p lithium-cli --features native
+          cmake -S third_party/llama.cpp -B llama -DCMAKE_BUILD_TYPE=Release -DGGML_OPENMP=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF
+          cmake --build llama --target llama-bench -j 4
+      - name: Compare
+        run: |
+          mkdir results
+          l=target/release/lithium
+          $l device inspect | tee results/device.txt
+          $l --json device benchmark --file test-models/granite-3.1-1b-a400m-instruct-Q4_K_M.gguf > results/device.json
+          n=$(python3 -c "import json; print(json.load(open('results/device.json'))['profile']['hardware']['cpu']['physical'])" || nproc)
+          for m in Qwen3-0.6B-Q4_K_M granite-3.1-1b-a400m-instruct-Q4_K_M; do
+            python3 scripts/compare_llama.py --llama-bench llama/bin/llama-bench --lithium $l --model test-models/$m.gguf --threads "$n" --rounds 4 --repetitions 2 -o results/$m.json | tee -a results/compare.md
+            echo >> results/compare.md
+          done
+          cat results/compare.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "compare-${{ matrix.os }}", path: results }
+
+  memory-limit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: test-models
+          key: models-${{ hashFiles('scripts/fetch_test_models.sh') }}
+          enableCrossOsArchive: true
+      - run: scripts/fetch_test_models.sh test-models
+      - run: cargo build --release --locked -p lithium-cli --features native
+      - run: |
+          mkdir results
+          target/release/lithium --json device benchmark --file test-models/granite-3.1-1b-a400m-instruct-Q4_K_M.gguf | tee results/device.json
+          python3 scripts/memory_limit.py --lithium target/release/lithium --model test-models/granite-3.1-1b-a400m-instruct-Q4_K_M.gguf -o results/memory-limit.json | tee results/memory-limit.md
+          cat results/memory-limit.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "memory-limit-${{ matrix.os }}", path: results }

@@ -1,0 +1,13 @@
+name: Benchmark result
+description: Share a measurement from a real device
+labels: [benchmark]
+body:
+  - type: input
+    attributes: { label: Device, placeholder: "Pixel 8, Android 15, on battery, 22 °C room" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Command }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: JSON, description: Paste or attach the output of `lithium --json bench`, render: json }
+    validations: { required: true }

@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo doc --workspace --no-deps --locked
+        env: { RUSTDOCFLAGS: -D warnings }
+      - name: The Swift package has the current C header
+        run: cmp crates/lithium-ffi/include/lithium.h sdk/swift/Sources/CLithium/include/lithium.h
+
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - name: Licences, advisories and sources of dependencies
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+      - name: Secrets in the history
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.2 git /repo --no-banner --redact
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, models: true }
+          - { os: ubuntu-24.04-arm, models: true }
+          - { os: macos-15, models: true }
+          - { os: windows-2025, models: false }
+    runs-on: ${{ matrix.os }}
+    env:
+      LITHIUM_TEST_MODELS: ${{ matrix.models && format('{0}/test-models', github.workspace) || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.models
+        with:
+          path: test-models
+          key: models-${{ hashFiles('scripts/fetch_test_models.sh') }}
+          enableCrossOsArchive: true
+      - if: matrix.models
+        run: scripts/fetch_test_models.sh test-models
+      - run: cargo test --workspace --release --locked --features lithium-cli/native
+      - run: cargo build --workspace --release --locked --features lithium-cli/native
+      - name: Try the command line tool
+        shell: bash
+        run: |
+          l=target/release/lithium
+          $l device inspect
+          $l --json device inspect | python3 -m json.tool > /dev/null
+          if [ -n "$LITHIUM_TEST_MODELS" ]; then
+            $l models import "$LITHIUM_TEST_MODELS/Qwen3-0.6B-Q4_K_M.gguf" --name qwen3-0.6b
+            $l models verify qwen3-0.6b
+            $l run qwen3-0.6b -p "What is the capital of France? /no_think" --temperature 0 --stats | tee answer.txt
+            grep -q Paris answer.txt
+          fi
+      - name: JNI layer on a desktop JVM
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          javac -d smoke sdk/android/smoke/io/github/badirj/lithium/*.java
+          java -cp smoke io.github.badirj.lithium.Smoke "$PWD/target/release/liblithium_jni.so" "$LITHIUM_TEST_MODELS/Qwen3-0.6B-Q4_K_M.gguf"
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        if: matrix.os == 'ubuntu-24.04'
+      - name: Dart SDK
+        if: matrix.os == 'ubuntu-24.04'
+        working-directory: sdk/flutter
+        env: { LITHIUM_LIBRARY: "${{ github.workspace }}/target/release/liblithium.so" }
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+          dart test
+      - name: Swift SDK
+        if: startsWith(matrix.os, 'macos')
+        working-directory: sdk/swift
+        run: |
+          # Only the static library: the linker would prefer the dynamic one.
+          mkdir lib && cp ../../target/release/liblithium.a lib/
+          swift test -Xlinker -Llib
+        env: { MACOSX_DEPLOYMENT_TARGET: "13.0" }
+
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - run: |
+          export ANDROID_NDK_HOME=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}
+          scripts/build_android.sh aarch64
+          scripts/build_android.sh x86_64
+          file target/aarch64-linux-android/release/lithium
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 17 }
+      - name: Kotlin SDK
+        working-directory: sdk/android
+        run: gradle --no-daemon :lithium:assembleRelease
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: test-models
+          key: models-${{ hashFiles('scripts/fetch_test_models.sh') }}
+          enableCrossOsArchive: true
+      - run: scripts/fetch_test_models.sh test-models dense
+      - name: Run on an x86-64 emulator
+        run: scripts/test_android_emulator.sh test-models/Qwen3-0.6B-Q4_K_M.gguf
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android
+          path: |
+            target/aarch64-linux-android/release/lithium
+            sdk/android/lithium/build/outputs/aar/*.aar
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - run: scripts/build_apple.sh

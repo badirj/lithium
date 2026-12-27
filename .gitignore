@@ -13,3 +13,4 @@ local.properties
 /sdk/kotlin/**/jniLibs/
 __pycache__/
 /.claude/
+emulator.log

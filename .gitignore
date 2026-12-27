@@ -1,0 +1,14 @@
+/target/
+*.gguf
+*.log
+.DS_Store
+.idea/
+.vscode/
+local.properties
+.gradle/
+.dart_tool/
+.build/
+/sdk/kotlin/**/build/
+/sdk/flutter/**/build/
+/sdk/kotlin/**/jniLibs/
+__pycache__/

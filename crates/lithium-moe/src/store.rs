@@ -1,0 +1,525 @@
+use std::collections::{HashMap, HashSet};
+use std::io;
+use std::path::Path;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::Instant;
+
+use lithium_storage::{DirectFile, ExpertTensor, ReadPool};
+use serde::{Deserialize, Serialize};
+
+use crate::arena::{Arena, PAGE};
+use crate::policy::{ExpertKey, Policy, PolicyKind};
+use crate::sim::{Trace, Visit};
+
+/// Longest single read. Longer runs are split so that they use several I/O threads.
+const MAX_READ: usize = 1 << 20;
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ExpertStoreConfig {
+    /// Upper bound for expert weights in RAM, in bytes.
+    pub budget: u64,
+    pub policy: PolicyKind,
+    pub io_threads: usize,
+    /// Record routing decisions for offline analysis.
+    pub record_trace: bool,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum ExpertStoreError {
+    #[error("the model has no expert tensors that can be cached")]
+    NoExperts,
+    #[error("expert cache of {budget} bytes is too small: one layer needs up to {minimum} bytes")]
+    BudgetTooSmall { budget: u64, minimum: u64 },
+    #[error("router selected expert {expert} in layer {layer}, which does not exist")]
+    BadExpert { layer: i32, expert: i32 },
+    #[error("expert I/O failed: {0}")]
+    Io(#[from] io::Error),
+}
+
+/// Counters since the model was loaded.
+#[derive(Clone, Copy, Debug, Default, Serialize)]
+pub struct MoeStats {
+    /// Distinct experts requested, summed over layer visits.
+    pub lookups: u64,
+    pub hits: u64,
+    pub evictions: u64,
+    pub bytes_read: u64,
+    pub reads: u64,
+    /// Time inference waited for storage.
+    pub io_wait_ns: u64,
+    pub resident_bytes: u64,
+    pub peak_resident_bytes: u64,
+    pub budget_bytes: u64,
+}
+
+impl MoeStats {
+    pub fn hit_rate(&self) -> f64 {
+        self.hits as f64 / self.lookups.max(1) as f64
+    }
+    /// Counters accumulated since `earlier`; gauges keep their current value.
+    pub fn since(&self, earlier: &Self) -> Self {
+        Self {
+            lookups: self.lookups - earlier.lookups,
+            hits: self.hits - earlier.hits,
+            evictions: self.evictions - earlier.evictions,
+            bytes_read: self.bytes_read - earlier.bytes_read,
+            reads: self.reads - earlier.reads,
+            io_wait_ns: self.io_wait_ns - earlier.io_wait_ns,
+            ..*self
+        }
+    }
+}
+
+struct Slab {
+    info: ExpertTensor,
+    arena: Arena,
+    /// Offset of the first expert in the arena. Equal to the file offset modulo the page size, so
+    /// whole pages can be read from the file straight into place.
+    shift: usize,
+}
+
+impl Slab {
+    fn new(info: ExpertTensor) -> io::Result<Self> {
+        let shift = (info.offset % PAGE as u64) as usize;
+        let len = info.stride as usize * info.experts as usize;
+        Ok(Self {
+            arena: Arena::reserve(shift + len)?,
+            shift,
+            info,
+        })
+    }
+    fn start(&self, expert: u16) -> usize {
+        self.shift + usize::from(expert) * self.info.stride as usize
+    }
+    /// Page-aligned arena range that covers the expert.
+    fn pages(&self, expert: u16) -> (usize, usize) {
+        let s = self.start(expert);
+        let e = s + self.info.stride as usize;
+        (s - s % PAGE, e.next_multiple_of(PAGE))
+    }
+    fn file_offset(&self, arena_offset: usize) -> u64 {
+        self.info.offset - self.shift as u64 + arena_offset as u64
+    }
+}
+
+struct State {
+    policy: Policy,
+    resident: HashSet<ExpertKey>,
+    layer_use: HashMap<u16, u64>,
+    stats: MoeStats,
+    trace: Trace,
+}
+
+/// Physical memory for the experts of one model, bounded by a budget. See the crate docs.
+///
+/// Exactly one graph evaluation may use the store at a time: a second one could evict experts that
+/// the first is reading. The llama.cpp backend enforces this by allowing a single session.
+pub struct ExpertStore {
+    file: Arc<DirectFile>,
+    pool: ReadPool,
+    layers: HashMap<u16, Vec<Arc<Slab>>>,
+    /// Upper bound of the memory one expert takes, per layer. Pages shared by two neighbours are
+    /// counted twice, so real use stays at or below the budget.
+    cost: HashMap<u16, u64>,
+    minimum: u64,
+    config: ExpertStoreConfig,
+    state: Mutex<State>,
+}
+
+/// A page-aligned arena range that a pool thread fills.
+struct Target(*mut u8, usize);
+// SAFETY: targets of one batch never overlap, and `ensure` waits for all of them before returning.
+unsafe impl Send for Target {}
+
+impl ExpertStore {
+    pub fn new(
+        path: &Path,
+        tensors: Vec<ExpertTensor>,
+        config: ExpertStoreConfig,
+    ) -> Result<Self, ExpertStoreError> {
+        let mut layers: HashMap<u16, Vec<Arc<Slab>>> = HashMap::new();
+        for t in tensors {
+            let layer = u16::try_from(t.layer).map_err(|_| ExpertStoreError::NoExperts)?;
+            if t.experts > u32::from(u16::MAX) {
+                return Err(ExpertStoreError::NoExperts);
+            }
+            layers
+                .entry(layer)
+                .or_default()
+                .push(Arc::new(Slab::new(t)?));
+        }
+        if layers.is_empty() {
+            return Err(ExpertStoreError::NoExperts);
+        }
+        let cost: HashMap<u16, u64> = layers
+            .iter()
+            .map(|(&l, slabs)| (l, slabs.iter().map(|s| cost_bound(&s.info)).sum()))
+            .collect();
+        let minimum = layers
+            .iter()
+            .map(|(l, s)| cost[l] * u64::from(s[0].info.experts))
+            .max()
+            .unwrap_or(0);
+        if config.budget < minimum {
+            return Err(ExpertStoreError::BudgetTooSmall {
+                budget: config.budget,
+                minimum,
+            });
+        }
+        Ok(Self {
+            file: Arc::new(DirectFile::open(path)?),
+            pool: ReadPool::new(config.io_threads),
+            state: Mutex::new(State {
+                policy: Policy::new(config.policy),
+                resident: HashSet::new(),
+                layer_use: HashMap::new(),
+                stats: MoeStats {
+                    budget_bytes: config.budget,
+                    ..Default::default()
+                },
+                trace: Trace::default(),
+            }),
+            layers,
+            cost,
+            minimum,
+            config,
+        })
+    }
+
+    /// Smallest budget that [`Self::new`] accepts: a long prompt may use every expert of a layer.
+    pub fn minimum_budget(tensors: &[ExpertTensor]) -> u64 {
+        let mut per_layer: HashMap<u32, u64> = HashMap::new();
+        for t in tensors {
+            *per_layer.entry(t.layer).or_default() += cost_bound(t) * u64::from(t.experts);
+        }
+        per_layer.into_values().max().unwrap_or(0)
+    }
+
+    /// Budget that keeps every expert resident.
+    pub fn full_budget(tensors: &[ExpertTensor]) -> u64 {
+        tensors
+            .iter()
+            .map(|t| cost_bound(t) * u64::from(t.experts))
+            .sum()
+    }
+
+    fn lock(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Change the budget and return the value in effect, which is at least the size of one layer.
+    ///
+    /// Safe to call while an evaluation runs: a smaller budget is applied at the next routing step,
+    /// the only moment at which no expert memory is being read.
+    pub fn set_budget(&self, budget: u64) -> Result<u64, ExpertStoreError> {
+        let budget = budget.max(self.minimum);
+        self.lock().stats.budget_bytes = budget;
+        Ok(budget)
+    }
+
+    /// Address at which the backend must place the named tensor, or None if it is not cached here.
+    pub fn address_of(&self, name: &str) -> Option<*mut u8> {
+        let slab = self
+            .layers
+            .values()
+            .flatten()
+            .find(|s| s.info.name == name)?;
+        // SAFETY: shift lies inside the reserved range.
+        Some(unsafe { slab.arena.base().add(slab.shift) })
+    }
+
+    pub fn is_direct_io(&self) -> bool {
+        self.file.is_direct()
+    }
+
+    /// Make the experts resident. When this returns Ok, their weights can be read until the next
+    /// call.
+    pub fn ensure(&self, layer: i32, ids: &[i32]) -> Result<(), ExpertStoreError> {
+        let key_layer = u16::try_from(layer).unwrap_or(u16::MAX);
+        let Some(slabs) = self.layers.get(&key_layer) else {
+            // A layer without cached tensors keeps its experts in ordinary memory.
+            return Ok(());
+        };
+        let n = slabs[0].info.experts as usize;
+        let mut wanted = vec![false; n];
+        for &expert in ids {
+            match usize::try_from(expert).ok().and_then(|e| wanted.get_mut(e)) {
+                Some(w) => *w = true,
+                None => return Err(ExpertStoreError::BadExpert { layer, expert }),
+            }
+        }
+        let experts: Vec<u16> = (0..n).filter(|&e| wanted[e]).map(|e| e as u16).collect();
+        let key = |expert| ExpertKey {
+            layer: key_layer,
+            expert,
+        };
+
+        let mut guard = self.lock();
+        let s = &mut *guard;
+        s.policy.visit(key_layer, &experts);
+        if self.config.record_trace {
+            s.trace.visits.push(Visit {
+                layer: key_layer,
+                experts: experts.clone(),
+            });
+        }
+        let missing: Vec<u16> = experts
+            .iter()
+            .copied()
+            .filter(|&e| !s.resident.contains(&key(e)))
+            .collect();
+        s.stats.lookups += experts.len() as u64;
+        s.stats.hits += (experts.len() - missing.len()) as u64;
+        let shrink = s.stats.resident_bytes > s.stats.budget_bytes;
+        if missing.is_empty() && !shrink {
+            return Ok(());
+        }
+
+        let started = Instant::now();
+        let cost = self.cost[&key_layer];
+        let need = missing.len() as u64 * cost;
+        let over = (s.stats.resident_bytes + need).saturating_sub(s.stats.budget_bytes);
+        let candidates = s
+            .resident
+            .iter()
+            .filter(|k| k.layer != key_layer || !wanted[usize::from(k.expert)])
+            .map(|&k| (k, self.cost[&k.layer]));
+        for (k, bytes) in s.policy.victims(candidates, &s.layer_use, over) {
+            self.evict(&mut s.resident, k)?;
+            *s.layer_use.entry(k.layer).or_default() -= bytes;
+            s.stats.resident_bytes -= bytes;
+            s.stats.evictions += 1;
+        }
+
+        let (bytes, reads) = self.load(slabs, &missing)?;
+        for &e in &missing {
+            s.resident.insert(key(e));
+        }
+        *s.layer_use.entry(key_layer).or_default() += need;
+        s.stats.resident_bytes += need;
+        s.stats.peak_resident_bytes = s.stats.peak_resident_bytes.max(s.stats.resident_bytes);
+        s.stats.bytes_read += bytes;
+        s.stats.reads += reads;
+        s.stats.io_wait_ns += started.elapsed().as_nanos() as u64;
+        Ok(())
+    }
+
+    /// Release the pages of an expert, except boundary pages that a resident neighbour also uses.
+    fn evict(&self, resident: &mut HashSet<ExpertKey>, k: ExpertKey) -> io::Result<()> {
+        resident.remove(&k);
+        let neighbour = |e: Option<u16>| {
+            e.is_some_and(|expert| {
+                resident.contains(&ExpertKey {
+                    layer: k.layer,
+                    expert,
+                })
+            })
+        };
+        let before = neighbour(k.expert.checked_sub(1));
+        let after = neighbour(k.expert.checked_add(1));
+        for slab in &self.layers[&k.layer] {
+            let (mut a, mut b) = slab.pages(k.expert);
+            let start = slab.start(k.expert);
+            if before && start != a {
+                a += PAGE;
+            }
+            if after && start + slab.info.stride as usize != b {
+                b -= PAGE;
+            }
+            if a < b {
+                slab.arena.decommit(a, b - a)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Read `experts` (sorted) of every tensor in `slabs`. Neighbours are merged into one run.
+    fn load(&self, slabs: &[Arc<Slab>], experts: &[u16]) -> io::Result<(u64, u64)> {
+        let mut jobs = Vec::new();
+        let mut bytes = 0;
+        for slab in slabs {
+            let mut runs: Vec<(usize, usize)> = Vec::new();
+            for &e in experts {
+                let (a, b) = slab.pages(e);
+                match runs.last_mut() {
+                    Some(last) if a <= last.1 => last.1 = b,
+                    _ => runs.push((a, b)),
+                }
+            }
+            for (a, b) in runs {
+                slab.arena.commit(a, b - a)?;
+                for at in (a..b).step_by(MAX_READ) {
+                    let len = MAX_READ.min(b - at);
+                    bytes += len as u64;
+                    // SAFETY: a..b was committed above and lies inside the arena.
+                    let target = Target(unsafe { slab.arena.base().add(at) }, len);
+                    let (file, offset) = (self.file.clone(), slab.file_offset(at));
+                    jobs.push(move || {
+                        let t = target;
+                        // SAFETY: committed memory that no other job writes. No evaluation reads
+                        // it now (see the type docs), and `run_all` outlives the borrow.
+                        let buf = unsafe { std::slice::from_raw_parts_mut(t.0, t.1) };
+                        file.read_aligned(buf, offset)
+                    });
+                }
+            }
+        }
+        let reads = jobs.len() as u64;
+        self.pool
+            .run_all(jobs)
+            .into_iter()
+            .collect::<io::Result<()>>()?;
+        Ok((bytes, reads))
+    }
+
+    pub fn stats(&self) -> MoeStats {
+        self.lock().stats
+    }
+
+    /// Routing decisions recorded so far; empty unless `record_trace` is set.
+    pub fn trace(&self) -> Trace {
+        self.lock().trace.clone()
+    }
+}
+
+/// Bytes of whole pages that one expert of `t` can touch, wherever it starts.
+fn cost_bound(t: &ExpertTensor) -> u64 {
+    let page = PAGE as u64;
+    if t.stride.is_multiple_of(page) && t.offset.is_multiple_of(page) {
+        t.stride
+    } else {
+        (t.stride + page - 1).next_multiple_of(page)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    const STRIDE: usize = 40_000; // not a multiple of the page size, so neighbours share pages
+    const EXPERTS: usize = 8;
+
+    fn byte(layer: usize, tensor: usize, i: usize) -> u8 {
+        (layer * 91 + tensor * 37 + i / 251 + i) as u8
+    }
+
+    fn fixture(budget_experts: u64, policy: PolicyKind) -> (tempfile::TempDir, ExpertStore) {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("m");
+        let mut f = std::fs::File::create(&path).unwrap();
+        let mut tensors = Vec::new();
+        let mut offset = 96;
+        f.write_all(&[0; 96]).unwrap();
+        for layer in 0..3 {
+            for t in 0..2 {
+                let data: Vec<u8> = (0..STRIDE * EXPERTS).map(|i| byte(layer, t, i)).collect();
+                f.write_all(&data).unwrap();
+                tensors.push(ExpertTensor {
+                    name: format!("blk.{layer}.{t}"),
+                    layer: layer as u32,
+                    offset,
+                    stride: STRIDE as u64,
+                    experts: EXPERTS as u32,
+                });
+                offset += data.len() as u64;
+            }
+        }
+        f.sync_all().unwrap();
+        drop(f);
+        let budget = cost_bound(&tensors[0]) * 2 * budget_experts;
+        let store = ExpertStore::new(
+            &path,
+            tensors,
+            ExpertStoreConfig {
+                budget,
+                policy,
+                io_threads: 3,
+                record_trace: true,
+            },
+        )
+        .unwrap();
+        (dir, store)
+    }
+
+    fn check(store: &ExpertStore, layer: usize, expert: usize) {
+        for t in 0..2 {
+            let p = store.address_of(&format!("blk.{layer}.{t}")).unwrap();
+            // SAFETY: the caller made this expert resident.
+            let got = unsafe { std::slice::from_raw_parts(p.add(expert * STRIDE), STRIDE) };
+            for (i, &g) in got.iter().enumerate() {
+                assert_eq!(
+                    g,
+                    byte(layer, t, expert * STRIDE + i),
+                    "l{layer} t{t} e{expert}"
+                );
+            }
+        }
+    }
+
+    /// Random routing under every policy: each requested expert must hold the file's exact bytes
+    /// and the budget must never be exceeded.
+    #[test]
+    fn requested_experts_always_match_the_file() {
+        for policy in PolicyKind::ALL {
+            let (_dir, store) = fixture(9, policy);
+            let mut x = 1u64;
+            for step in 0..400 {
+                let layer = step % 3;
+                let mut ids = Vec::new();
+                for _ in 0..3 {
+                    x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+                    ids.push((x >> 40) as i32 % EXPERTS as i32);
+                }
+                store.ensure(layer, &ids).unwrap();
+                for &e in &ids {
+                    check(&store, layer as usize, e as usize);
+                }
+                let s = store.stats();
+                assert!(s.resident_bytes <= s.budget_bytes);
+            }
+            let s = store.stats();
+            assert!(s.hits > 0 && s.evictions > 0, "{s:?}");
+            assert_eq!(store.trace().visits.len(), 400);
+        }
+    }
+
+    #[test]
+    fn a_whole_layer_fits_the_minimum_budget() {
+        let (_dir, store) = fixture(8, PolicyKind::Lru);
+        let all: Vec<i32> = (0..8).collect();
+        for layer in [0, 1, 2, 0] {
+            store.ensure(layer, &all).unwrap();
+            (0..8).for_each(|e| check(&store, layer as usize, e));
+        }
+        assert_eq!(store.stats().hits, 0);
+    }
+
+    #[test]
+    fn a_smaller_budget_applies_at_the_next_step() {
+        let (_dir, store) = fixture(24, PolicyKind::Lfru);
+        let all: Vec<i32> = (0..8).collect();
+        (0..3).for_each(|l| store.ensure(l, &all).unwrap());
+        let full = store.stats().resident_bytes;
+        let limit = store.set_budget(full / 2).unwrap();
+        assert_eq!(limit, full / 2);
+        store.ensure(2, &[1]).unwrap();
+        check(&store, 2, 1);
+        assert!(store.stats().resident_bytes <= limit);
+        assert_eq!(
+            store.set_budget(0).unwrap(),
+            full / 3,
+            "one layer always fits"
+        );
+    }
+
+    #[test]
+    fn rejects_bad_input() {
+        let (_dir, store) = fixture(8, PolicyKind::Lru);
+        assert!(matches!(
+            store.ensure(0, &[8]),
+            Err(ExpertStoreError::BadExpert { expert: 8, .. })
+        ));
+        assert!(store.ensure(99, &[0]).is_ok(), "unknown layers are ignored");
+    }
+}

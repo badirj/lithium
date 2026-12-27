@@ -12,6 +12,7 @@ authors = ["The Lithium Authors"]
 
 [workspace.dependencies]
 lithium-core = { path = "crates/lithium-core" }
+lithium-ffi = { path = "crates/lithium-ffi", version = "0.1.0" }
 lithium-hardware = { path = "crates/lithium-hardware" }
 lithium-memory = { path = "crates/lithium-memory" }
 lithium-storage = { path = "crates/lithium-storage" }

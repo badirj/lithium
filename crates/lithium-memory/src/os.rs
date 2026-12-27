@@ -100,22 +100,69 @@ mod imp {
             total: field(&t, "MemTotal")?,
             available: field(&t, "MemAvailable")?,
         };
-        let cgroup = |f: &str| -> Option<u64> {
-            read_to_string(format!("/sys/fs/cgroup/{f}"))
-                .ok()?
-                .trim()
-                .parse()
-                .ok()
-        };
-        if let (Some(max), Some(cur)) = (cgroup("memory.max"), cgroup("memory.current")) {
-            m.total = m.total.min(max);
-            m.available = m.available.min(max.saturating_sub(cur));
-        }
+        let own = read_to_string("/proc/self/cgroup").unwrap_or_default();
+        apply_cgroup(&mut m, &own, |f| {
+            read_to_string(format!("/sys/fs/cgroup{f}")).ok()
+        });
         Some(m)
+    }
+
+    /// Lower `m` to the tightest limit of the process's cgroup (version 2) and its parents. `own` is
+    /// the content of /proc/self/cgroup.
+    fn apply_cgroup(m: &mut SystemMemory, own: &str, read: impl Fn(&str) -> Option<String>) {
+        let mut path = own
+            .lines()
+            .find_map(|l| l.strip_prefix("0::"))
+            .unwrap_or("/")
+            .trim_end_matches('/');
+        loop {
+            let number = |f: &str| read(&format!("{path}/{f}"))?.trim().parse::<u64>().ok();
+            if let (Some(max), Some(current)) = (number("memory.max"), number("memory.current")) {
+                // Clean file pages count as used but are given up on demand.
+                let stat = read(&format!("{path}/memory.stat")).unwrap_or_default();
+                let cache: u64 = stat
+                    .lines()
+                    .filter_map(|l| l.split_once(' '))
+                    .filter(|(k, _)| matches!(*k, "active_file" | "inactive_file"))
+                    .filter_map(|(_, v)| v.trim().parse::<u64>().ok())
+                    .sum();
+                m.total = m.total.min(max);
+                m.available = m
+                    .available
+                    .min(max.saturating_sub(current.saturating_sub(cache)));
+            }
+            match path.rfind('/') {
+                Some(i) => path = &path[..i],
+                None => return,
+            }
+        }
     }
 
     #[cfg(test)]
     mod tests {
+        use super::super::SystemMemory;
+
+        #[test]
+        fn takes_the_tightest_cgroup_limit() {
+            let mut m = SystemMemory {
+                total: 1000,
+                available: 900,
+            };
+            super::apply_cgroup(&mut m, "0::/a/b\n", |f| {
+                Some(
+                    match f {
+                        "/a/b/memory.max" => "max",
+                        "/a/memory.max" => "500",
+                        "/a/memory.current" => "300",
+                        "/a/memory.stat" => "anon 100\nactive_file 50\ninactive_file 150\n",
+                        _ => return None,
+                    }
+                    .into(),
+                )
+            });
+            assert_eq!((m.total, m.available), (500, 400));
+        }
+
         #[test]
         fn parses_proc_fields() {
             let t = "VmPeak:\t  10 kB\nVmRSS:\t   2 kB\n";

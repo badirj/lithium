@@ -1,4 +1,5 @@
 //! Calls the C ABI as a foreign caller would. The generation part needs LITHIUM_TEST_MODELS.
+#![allow(clippy::undocumented_unsafe_blocks)] // Every block calls the C ABI with live handles.
 
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::ptr::null;

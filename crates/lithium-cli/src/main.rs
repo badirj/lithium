@@ -79,7 +79,7 @@ enum ModelsCmd {
     },
     /// List the built-in catalog.
     Catalog,
-    /// Download a model: a catalog alias or org/repo[:quantization].
+    /// Download a model: a catalog alias, org/repo or org/repo:quantization.
     Download { model: String },
     /// Show a model's facts and how it would run here. Reads only the header of remote models.
     Inspect { model: String },

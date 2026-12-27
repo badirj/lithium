@@ -111,8 +111,8 @@ pub unsafe extern "C" fn lithium_string_free(s: *mut c_char) {
 /// `config` is null or a NUL-terminated string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn lithium_engine_new(config: *const c_char) -> *mut ApiEngine {
-    // SAFETY: promised by the caller.
     guard(ptr::null_mut(), || {
+        // SAFETY: promised by the caller.
         ApiEngine::new(unsafe { string(config) }?).map(boxed)
     })
 }
@@ -177,8 +177,8 @@ pub unsafe extern "C" fn lithium_model_load(
 /// `model` is a live handle.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn lithium_model_plan(model: *const ApiModel) -> *mut c_char {
-    // SAFETY: promised by the caller.
     guard(ptr::null_mut(), || {
+        // SAFETY: promised by the caller.
         Ok(json_out(&unsafe { handle(model) }?.plan()))
     })
 }
@@ -195,8 +195,8 @@ pub unsafe extern "C" fn lithium_model_free(model: *mut ApiModel) {
 /// `model` is a live handle.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn lithium_session_new(model: *const ApiModel) -> *mut ApiSession {
-    // SAFETY: promised by the caller.
     guard(ptr::null_mut(), || {
+        // SAFETY: promised by the caller.
         unsafe { handle(model) }?.session().map(boxed)
     })
 }
@@ -235,8 +235,8 @@ pub unsafe extern "C" fn lithium_session_embed(
 /// `session` is a live handle. May be called while another thread generates.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn lithium_session_cancel(session: *const ApiSession) -> c_int {
-    // SAFETY: promised by the caller.
     guard(-1, || {
+        // SAFETY: promised by the caller.
         unsafe { handle(session) }?.cancel();
         Ok(0)
     })
@@ -246,8 +246,8 @@ pub unsafe extern "C" fn lithium_session_cancel(session: *const ApiSession) -> c
 /// `session` is a live handle.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn lithium_session_reset(session: *const ApiSession) -> c_int {
-    // SAFETY: promised by the caller.
     guard(-1, || {
+        // SAFETY: promised by the caller.
         unsafe { handle(session) }?.reset();
         Ok(0)
     })

@@ -57,14 +57,12 @@ fn generate(m: &Arc<dyn Model>, prompt: &str, n: usize) -> (Vec<Token>, Vec<Vec<
     s.set_sampling(&SamplingParams::greedy()).unwrap();
     let tokens = m.tokenize(prompt, true).unwrap();
     s.decode(&tokens, 0, false).unwrap();
-    let mut pos = tokens.len() as u32;
     let (mut out, mut logits) = (Vec::new(), Vec::new());
-    for _ in 0..n {
+    for pos in (tokens.len() as u32..).take(n) {
         logits.push(s.logits(0).or(s.logits(tokens.len() - 1)).unwrap().to_vec());
         let t = s.sample().unwrap();
         out.push(t);
         s.decode(&[t], pos, false).unwrap();
-        pos += 1;
     }
     (out, logits)
 }

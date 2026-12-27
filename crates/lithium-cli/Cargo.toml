@@ -29,4 +29,6 @@ vulkan = ["lithium-core/vulkan"]
 
 [[bin]]
 name = "lithium"
+# The command line tool has the same name and would overwrite the page.
+doc = false
 path = "src/main.rs"

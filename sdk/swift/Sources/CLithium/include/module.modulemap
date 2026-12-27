@@ -1,0 +1,4 @@
+module CLithium {
+    header "lithium.h"
+    export *
+}

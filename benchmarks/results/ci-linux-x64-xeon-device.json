@@ -1,0 +1,46 @@
+{
+  "profile": {
+    "created_unix": 1798407776,
+    "fingerprint": "0.1.0|linux|x86_64|Intel(R) Xeon(R) 6973P-C|4|62",
+    "info": {
+      "arch": "x86_64",
+      "cpu": {
+        "clusters": [
+          {
+            "cores": 2,
+            "max_mhz": 2600
+          }
+        ],
+        "features": [
+          "sse4.2",
+          "avx",
+          "f16c",
+          "fma",
+          "bmi2",
+          "avx2",
+          "avxvnni",
+          "avx512f",
+          "avx512vnni"
+        ],
+        "logical": 4,
+        "name": "Intel(R) Xeon(R) 6973P-C",
+        "physical": 2
+      },
+      "memory_total": 16759283712,
+      "os": "linux"
+    },
+    "memory": {
+      "peak_gb_s": 34.44984372565633,
+      "saturating_threads": 2,
+      "single_thread_gb_s": 17.645337953645168
+    }
+  },
+  "storage": {
+    "direct": true,
+    "queue_depth": 4,
+    "random_256k_parallel_mb_s": 563.0435665291723,
+    "random_256k_qd1_mb_s": 557.3327091588546,
+    "random_4k_latency_us": 199.067515625,
+    "sequential_mb_s": 584.5928321270945
+  }
+}

@@ -66,7 +66,8 @@ for the whole process (cgroup, page cache included, 4-thread Linux VM), generati
 | 650 MiB | 11.4 tok/s | **16.3 tok/s** | 1.4 × |
 | 800 MiB | 54.1 tok/s | 54.7 tok/s | 1.0 × |
 
-That is one model on one machine; [conditions, ranges and limits](docs/benchmarks/README.md#expert-streaming-against-the-page-cache).
+Two more machines, one of them ARM64, gave 3.2, 2.5 to 2.8, 2.0, 1.4 to 1.5 and 0.9 to 1.0 times. That is one
+model and one text; [conditions, ranges and limits](docs/benchmarks/README.md#expert-streaming-against-the-page-cache).
 
 Streaming is a way to run a model at all, not a way to run it fast. If it fits, keep it in RAM.
 

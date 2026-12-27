@@ -29,7 +29,11 @@ What was done, in order, and what comes next. Details are in the commits; result
   exist, which aborts the process only without `NDEBUG`. `build.rs` now sets the flags and `shim.cpp`
   refuses to compile without them. We develop with a GNU toolchain, so only CI could find this.
 - **H6 confirmed on Linux.** Under a hard cgroup limit the expert cache beats the page cache by 3.2 times
-  at 350 MiB, down to 1.4 times at 650 MiB, and ties from 800 MiB. With LRU it would have lost at 650 MiB.
+  at 350 MiB, down to 1.4 times at 650 MiB, and ties from 800 MiB (10 % slower on ARM). With LRU it would have lost at 650 MiB.
+- **Exit is part of the lifecycle.** The Swift tests passed and then crashed. ggml destroys its
+  devices at process exit, while our generation thread still used them; with Metal it even aborts on
+  purpose if a model is still loaded. Every application that is closed does this. `shim.cpp` now
+  stops calls and frees what is left in an exit handler, and `tests/exit.rs` exits in mid-generation.
 
 ## Next
 

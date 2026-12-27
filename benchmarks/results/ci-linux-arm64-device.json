@@ -1,0 +1,44 @@
+{
+  "profile": {
+    "created_unix": 1798407766,
+    "fingerprint": "0.1.0|linux|aarch64|unknown CPU|4|62",
+    "info": {
+      "arch": "aarch64",
+      "cpu": {
+        "clusters": [
+          {
+            "cores": 4,
+            "max_mhz": 0
+          }
+        ],
+        "features": [
+          "neon",
+          "fp16",
+          "dotprod",
+          "i8mm",
+          "bf16",
+          "sve",
+          "sve2"
+        ],
+        "logical": 4,
+        "name": "unknown CPU",
+        "physical": 4
+      },
+      "memory_total": 16715812864,
+      "os": "linux"
+    },
+    "memory": {
+      "peak_gb_s": 85.78046106340301,
+      "saturating_threads": 4,
+      "single_thread_gb_s": 22.15043356387151
+    }
+  },
+  "storage": {
+    "direct": true,
+    "queue_depth": 4,
+    "random_256k_parallel_mb_s": 433.1283912708675,
+    "random_256k_qd1_mb_s": 580.0497153632912,
+    "random_4k_latency_us": 213.89375,
+    "sequential_mb_s": 736.1975406812159
+  }
+}

@@ -1,6 +1,8 @@
 #include "shim.h"
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -8,6 +10,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "ggml-backend-impl.h"
@@ -43,6 +46,8 @@ struct lth_ctx {
     uint32_t poll = 0;
     llama_batch_ext * batch = nullptr;
     lth_expert_host host = {};
+    lth_abort_fn abort = nullptr;
+    void * abort_user = nullptr;
     std::vector<int32_t> ids;
 };
 
@@ -57,6 +62,87 @@ void set_error(char * err, size_t cap, const char * text) {
     if (err && cap) {
         std::snprintf(err, cap, "%s", text);
     }
+}
+
+// ggml destroys its devices when the process exits. A model that is still loaded then makes Metal
+// abort, and a generation on another thread would use freed objects. Applications do both when the
+// user closes them, so an exit handler stops running calls and frees what is left before ggml does.
+std::atomic<bool> g_exiting{false};
+std::atomic<int> g_active{0};
+std::mutex g_live_mutex;
+std::vector<lth_model *> g_models;
+std::vector<lth_ctx *> g_ctxs;
+
+// Every function that touches llama.cpp holds one of these and gives up if `ok` is false.
+struct call {
+    const bool ok;
+    call() : ok((g_active.fetch_add(1), !g_exiting.load())) {}
+    ~call() { g_active.fetch_sub(1); }
+    call(const call &) = delete;
+    call & operator=(const call &) = delete;
+};
+
+void release(lth_model * m) {
+    llama_model_free(m->inner);
+    m->inner = nullptr;
+}
+
+void release(lth_ctx * ctx) {
+    if (ctx->batch) {
+        llama_batch_ext_free(ctx->batch);
+    }
+    if (ctx->inner) {
+        llama_free(ctx->inner);
+    }
+    if (ctx->pool) {
+        ggml_threadpool_free(ctx->pool);
+    }
+    ctx->batch = nullptr;
+    ctx->inner = nullptr;
+    ctx->pool = nullptr;
+}
+
+void on_exit() {
+    g_exiting = true;
+    for (int i = 0; g_active.load() > 0; ++i) {
+        if (i == 5000) {
+            return; // probably exit() inside one of our callbacks
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    const std::lock_guard<std::mutex> lock(g_live_mutex);
+    for (lth_ctx * c : g_ctxs) {
+        release(c);
+    }
+    for (lth_model * m : g_models) {
+        release(m);
+    }
+    g_ctxs.clear();
+    g_models.clear();
+}
+
+template <typename T> void add_live(std::vector<T *> & live, T * x) {
+    const std::lock_guard<std::mutex> lock(g_live_mutex);
+    live.push_back(x);
+#ifndef _WIN32
+    // Handlers run in reverse order, mixed with the destructors of static objects. ggml creates some
+    // of those on first use, so one registration at the start would run too late. Windows has ended
+    // all other threads when the handlers of a DLL run, and waiting for them would hang.
+    static int registered = 0;
+    if (registered < 16 && std::atexit(on_exit) == 0) {
+        ++registered;
+    }
+#endif
+}
+
+template <typename T> void remove_live(std::vector<T *> & live, T * x) {
+    const std::lock_guard<std::mutex> lock(g_live_mutex);
+    live.erase(std::remove(live.begin(), live.end(), x), live.end());
+}
+
+bool on_abort(void * user) {
+    const auto * ctx = static_cast<const lth_ctx *>(user);
+    return g_exiting.load() || (ctx->abort && ctx->abort(ctx->abort_user));
 }
 
 lth_log_fn g_log = nullptr;
@@ -178,6 +264,10 @@ void lth_init(lth_log_fn log, void * user) {
 const char * lth_system_info(void) { return llama_print_system_info(); }
 
 size_t lth_devices(lth_device * out, size_t cap) {
+    const call c;
+    if (!c.ok) {
+        return 0;
+    }
     const size_t n = ggml_backend_dev_count();
     for (size_t i = 0; i < n && i < cap; ++i) {
         ggml_backend_dev_t dev = ggml_backend_dev_get(i);
@@ -200,6 +290,11 @@ size_t lth_devices(lth_device * out, size_t cap) {
 }
 
 lth_model * lth_model_load(const char * path, const lth_model_params * p, char * err, size_t err_cap) {
+    const call c;
+    if (!c.ok) {
+        set_error(err, err_cap, "the process is exiting");
+        return nullptr;
+    }
     try {
         llama_model_params mp = llama_model_default_params();
         mp.n_gpu_layers = p->n_gpu_layers;
@@ -226,6 +321,7 @@ lth_model * lth_model_load(const char * path, const lth_model_params * p, char *
             model->experts->loading = false;
         }
         model->vocab = llama_model_get_vocab(model->inner);
+        add_live(g_models, model.get());
         return model.release();
     } catch (const std::exception & e) {
         set_error(err, err_cap, e.what());
@@ -236,13 +332,20 @@ lth_model * lth_model_load(const char * path, const lth_model_params * p, char *
 }
 
 void lth_model_free(lth_model * m) {
-    if (m) {
-        llama_model_free(m->inner);
+    const call c;
+    if (m && c.ok) {
+        remove_live(g_models, m);
+        release(m);
         delete m;
     }
 }
 
 void lth_model_get_info(const lth_model * m, lth_model_info * out) {
+    *out = {};
+    const call c;
+    if (!c.ok) {
+        return;
+    }
     out->n_ctx_train = llama_model_n_ctx_train(m->inner);
     out->n_embd = llama_model_n_embd(m->inner);
     out->n_layer = llama_model_n_layer(m->inner);
@@ -262,17 +365,23 @@ void lth_model_get_info(const lth_model * m, lth_model_info * out) {
 }
 
 int32_t lth_tokenize(const lth_model * m, const char * text, int32_t len, int32_t * out, int32_t cap, bool special) {
-    return llama_tokenize(m->vocab, text, len, out, cap, special, true);
+    const call c;
+    return !c.ok ? 0 : llama_tokenize(m->vocab, text, len, out, cap, special, true);
 }
 
 int32_t lth_token_piece(const lth_model * m, int32_t token, char * out, int32_t cap, bool special) {
-    return llama_token_to_piece(m->vocab, token, out, cap, 0, special);
+    const call c;
+    return !c.ok ? 0 : llama_token_to_piece(m->vocab, token, out, cap, 0, special);
 }
 
-bool lth_token_is_eog(const lth_model * m, int32_t token) { return llama_vocab_is_eog(m->vocab, token); }
+bool lth_token_is_eog(const lth_model * m, int32_t token) {
+    const call c;
+    return !c.ok || llama_vocab_is_eog(m->vocab, token);
+}
 
 int32_t lth_chat_format(const lth_model * m, const char * const * roles, const char * const * contents, size_t n, bool add_assistant, char * out, int32_t cap) {
-    const char * tmpl = llama_model_chat_template(m->inner, nullptr);
+    const call c;
+    const char * tmpl = c.ok ? llama_model_chat_template(m->inner, nullptr) : nullptr;
     if (!tmpl) {
         return -1;
     }
@@ -288,6 +397,11 @@ int32_t lth_chat_format(const lth_model * m, const char * const * roles, const c
 }
 
 lth_ctx * lth_ctx_new(lth_model * m, const lth_ctx_params * p, char * err, size_t err_cap) {
+    const call c;
+    if (!c.ok) {
+        set_error(err, err_cap, "the process is exiting");
+        return nullptr;
+    }
     lth_ctx * ctx = nullptr;
     try {
         ctx = new lth_ctx();
@@ -304,8 +418,10 @@ lth_ctx * lth_ctx_new(lth_model * m, const lth_ctx_params * p, char * err, size_
         cp.flash_attn_type = static_cast<llama_flash_attn_type>(p->flash_attn);
         cp.embeddings = p->embeddings;
         cp.offload_kqv = p->offload_kqv;
-        cp.abort_callback = p->abort;
-        cp.abort_callback_data = p->abort_user;
+        ctx->abort = p->abort;
+        ctx->abort_user = p->abort_user;
+        cp.abort_callback = on_abort;
+        cp.abort_callback_data = ctx;
         cp.no_perf = true;
         if (m->experts) {
             ctx->host = m->experts->host;
@@ -321,6 +437,7 @@ lth_ctx * lth_ctx_new(lth_model * m, const lth_ctx_params * p, char * err, size_
         ctx->poll = p->poll;
         attach_pool(ctx, std::max(p->n_threads, p->n_threads_batch));
         ctx->batch = llama_batch_ext_init(ctx->inner);
+        add_live(g_ctxs, ctx);
         return ctx;
     } catch (const std::exception & e) {
         set_error(err, err_cap, e.what());
@@ -332,23 +449,24 @@ lth_ctx * lth_ctx_new(lth_model * m, const lth_ctx_params * p, char * err, size_
 }
 
 void lth_ctx_free(lth_ctx * ctx) {
-    if (ctx) {
-        if (ctx->batch) {
-            llama_batch_ext_free(ctx->batch);
-        }
-        if (ctx->inner) {
-            llama_free(ctx->inner);
-        }
-        if (ctx->pool) {
-            ggml_threadpool_free(ctx->pool);
-        }
+    const call c;
+    if (ctx && c.ok) {
+        remove_live(g_ctxs, ctx);
+        release(ctx);
         delete ctx;
     }
 }
 
-uint32_t lth_ctx_size(const lth_ctx * ctx) { return llama_n_ctx(ctx->inner); }
+uint32_t lth_ctx_size(const lth_ctx * ctx) {
+    const call c;
+    return c.ok ? llama_n_ctx(ctx->inner) : 0;
+}
 
 void lth_ctx_set_threads(lth_ctx * ctx, int32_t n, int32_t n_batch) {
+    const call c;
+    if (!c.ok) {
+        return;
+    }
     if (std::max(n, n_batch) > ctx->pool_threads) {
         attach_pool(ctx, std::max(n, n_batch));
     }
@@ -356,6 +474,10 @@ void lth_ctx_set_threads(lth_ctx * ctx, int32_t n, int32_t n_batch) {
 }
 
 int32_t lth_decode(lth_ctx * ctx, const int32_t * tokens, int32_t n, int32_t pos0, bool all_logits) {
+    const call c;
+    if (!c.ok) {
+        return 2;
+    }
     try {
         llama_batch_ext_clear(ctx->batch);
         for (int32_t i = 0; i < n; ++i) {
@@ -373,15 +495,23 @@ int32_t lth_decode(lth_ctx * ctx, const int32_t * tokens, int32_t n, int32_t pos
     }
 }
 
-const float * lth_logits(lth_ctx * ctx, int32_t index) { return llama_get_logits_ith(ctx->inner, index); }
+const float * lth_logits(lth_ctx * ctx, int32_t index) {
+    const call c;
+    return c.ok ? llama_get_logits_ith(ctx->inner, index) : nullptr;
+}
 
 const float * lth_embeddings(lth_ctx * ctx) {
+    const call c;
+    if (!c.ok) {
+        return nullptr;
+    }
     const float * pooled = llama_get_embeddings_seq(ctx->inner, 0);
     return pooled ? pooled : llama_get_embeddings_ith(ctx->inner, -1);
 }
 
 bool lth_memory_truncate(lth_ctx * ctx, int32_t from_pos) {
-    llama_memory_t mem = llama_get_memory(ctx->inner);
+    const call c;
+    llama_memory_t mem = c.ok ? llama_get_memory(ctx->inner) : nullptr;
     if (!mem) {
         return true;
     }
@@ -394,6 +524,10 @@ bool lth_memory_truncate(lth_ctx * ctx, int32_t from_pos) {
 
 void lth_ctx_memory(const lth_ctx * ctx, lth_memory * out) {
     *out = {};
+    const call c;
+    if (!c.ok) {
+        return;
+    }
     try {
         for (const auto & [buft, mb] : llama_get_memory_breakdown(ctx->inner)) {
             if (buft->iface.get_name == expert_buft_name) {
@@ -411,6 +545,10 @@ void lth_ctx_memory(const lth_ctx * ctx, lth_memory * out) {
 }
 
 lth_sampler * lth_sampler_new(const lth_model * m, const lth_sampler_params * p) {
+    const call c;
+    if (!c.ok) {
+        return nullptr;
+    }
     try {
         const bool penalties = p->repeat_penalty > 0.0f && p->repeat_penalty != 1.0f;
         if (p->temperature <= 0.0f && !p->grammar && !penalties) {
@@ -453,6 +591,10 @@ void lth_sampler_free(lth_sampler * s) {
 }
 
 int32_t lth_sample(lth_sampler * s, lth_ctx * ctx, int32_t index) {
+    const call c;
+    if (!c.ok) {
+        return -1;
+    }
     try {
         if (!s->inner) {
             const float * logits = llama_get_logits_ith(ctx->inner, index);

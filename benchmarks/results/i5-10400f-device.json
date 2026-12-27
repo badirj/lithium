@@ -1,0 +1,43 @@
+{
+  "profile": {
+    "created_unix": 1798404733,
+    "fingerprint": "0.1.0|windows|x86_64|Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz|12|63",
+    "info": {
+      "arch": "x86_64",
+      "cpu": {
+        "clusters": [
+          {
+            "cores": 6,
+            "max_mhz": 2904
+          }
+        ],
+        "features": [
+          "sse4.2",
+          "avx",
+          "f16c",
+          "fma",
+          "bmi2",
+          "avx2"
+        ],
+        "logical": 12,
+        "name": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+        "physical": 6
+      },
+      "memory_total": 17106108416,
+      "os": "windows"
+    },
+    "memory": {
+      "peak_gb_s": 12.658885090048244,
+      "saturating_threads": 4,
+      "single_thread_gb_s": 8.849530252231046
+    }
+  },
+  "storage": {
+    "direct": true,
+    "queue_depth": 4,
+    "random_256k_parallel_mb_s": 162.0058063323109,
+    "random_256k_qd1_mb_s": 144.29841529232158,
+    "random_4k_latency_us": 260.45195312500005,
+    "sequential_mb_s": 164.11370982822427
+  }
+}

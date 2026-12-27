@@ -10,6 +10,8 @@ work yet.
 3. **Faster loading** of streamed models: do not read expert data at all.
 4. **Read ahead**: start reading a layer's experts while the previous layer computes, where storage has
    spare bandwidth. Measure bytes as well as speed.
+5. **Choose between streaming and `mmap` when a model almost fits.** At 800 MiB `mmap` was up to 15 % faster on
+   ARM, but the planner still streams.
 
 ## Later
 

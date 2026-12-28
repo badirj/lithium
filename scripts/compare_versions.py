@@ -44,6 +44,10 @@ def run(cmd):
     return out, peak
 
 
+def mib(size):
+    return float(size[:-1]) * {"M": 1, "G": 1024}[size[-1]]
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument("--old", required=True)
@@ -51,7 +55,7 @@ def main():
     a.add_argument("--model", required=True)
     a.add_argument("--memory", required=True, help="limits, for example 1500M,2G")
     a.add_argument("--contexts", default="2048,8192")
-    a.add_argument("--prompt", type=int, default=1900, help="tokens of the long prompt")
+    a.add_argument("--prompt", type=int, default=1900, help="tokens of the long prompt, 0 to skip that test")
     a.add_argument("--chats", help="chats from scripts/fetch_chats.py")
     a.add_argument("--count", type=int, default=6, help="chats to hold")
     a.add_argument("--skip", type=int, default=2, help="chats that only fill the cache")
@@ -77,7 +81,7 @@ def main():
         for context in a.contexts.split(","):
             options, limit = common(memory, context)
             order = [b for r in range(a.rounds) for b in (["old", "new"], ["new", "old"])[r % 2]]
-            for build in order:
+            for build in order if a.prompt else []:
                 run([builds[build], "--json", *limit, "bench", a.model, *options, "--prompt-tokens", str(a.prompt),
                      "--generate-tokens", "48", "--repetitions", "1", "--warmup", "0", "-o", part])
                 with open(part, encoding="utf-8") as f:
@@ -109,6 +113,10 @@ def main():
     texts = {(r["memory"], r["context"], r["text_sha256"]) for r in rows if "text_sha256" in r}
     cells = {t[:2] for t in texts}
     print("all texts are equal" if len(texts) == len(cells) else "some texts differ")
+    for r in rows:
+        over = (r["peak_mib"] or 0) - mib(r["memory"])
+        if over > 0:
+            print(f"{r['build']} used {over:.1f} MiB more than {r['memory']} in {r['test']}, context {r['context']}")
 
 
 if __name__ == "__main__":

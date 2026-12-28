@@ -151,6 +151,7 @@ jobs:
         os: [ubuntu-24.04, ubuntu-24.04-arm]
         memory: [1500M, 2500M]
         context: [2048, 8192]
+        load: [prompt, chats]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -163,7 +164,7 @@ jobs:
         env: { BASE: "${{ inputs.base }}" }
       - run: cargo build --release --locked -p lithium-cli --features native && cp target/release/lithium old
       - run: mkdir results && ./new --json device benchmark --file models/*.gguf > results/device.json
-      - run: python3 compare.py --old ./old --new ./new --model models/*.gguf --memory ${{ matrix.memory }} --contexts ${{ matrix.context }} --chats chats/mixed-test.jsonl -o results/versions.json
+      - run: python3 compare.py --old ./old --new ./new --model models/*.gguf --memory ${{ matrix.memory }} --contexts ${{ matrix.context }} ${{ matrix.load == 'chats' && '--prompt 0 --count 4 --skip 1 --chats chats/mixed-test.jsonl' || '' }} -o results/versions.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        with: { name: "versions-${{ matrix.os }}-${{ matrix.memory }}-${{ matrix.context }}", path: results }
+        with: { name: "versions-${{ matrix.os }}-${{ matrix.memory }}-${{ matrix.context }}-${{ matrix.load }}", path: results }

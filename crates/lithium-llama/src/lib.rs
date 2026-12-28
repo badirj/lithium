@@ -137,6 +137,7 @@ impl Backend for LlamaBackend {
                     ExpertStore::new(path, tensors, cfg.clone()).map_err(|e| load_err(&e))?;
                 Some(Box::new(ExpertBridge {
                     store,
+                    work: gguf.expert_work_bytes(),
                     error: Mutex::new(None),
                 }))
             }
@@ -205,6 +206,8 @@ fn path_string(path: &Path) -> std::result::Result<CString, String> {
 /// first one is kept here until the evaluation has stopped.
 struct ExpertBridge {
     store: ExpertStore,
+    /// See [`Gguf::expert_work_bytes`].
+    work: u64,
     error: Mutex<Option<String>>,
 }
 
@@ -429,7 +432,9 @@ impl Model for LlamaModel {
             last_batch: 0,
             max_outputs: config.max_outputs as usize,
             last_all: false,
-            spare: lease.0.experts.is_some().then(|| Spare {
+            spare: lease.0.experts.as_ref().map(|b| Spare {
+                work: b.work,
+                longest: 0,
                 kv: Vec::new(),
                 cells: 0,
                 scratch: 0,
@@ -483,6 +488,9 @@ struct Spare {
     tokens: u64,
     /// Memory that was set aside for the session and not allocated.
     extra: u64,
+    /// Bytes per token that ggml's threads need, and the longest batch so far. They keep that memory.
+    work: u64,
+    longest: u64,
 }
 
 impl Spare {
@@ -507,7 +515,8 @@ impl Spare {
             lithium_moe::whole_pages(start, len).1 as u64
         });
         let scratch = self.scratch * self.tokens.min(self.micro_batch) / self.micro_batch;
-        cells.sum::<u64>() + self.scratch.saturating_sub(scratch + self.logits) + self.extra
+        let unused = cells.sum::<u64>() + self.scratch.saturating_sub(scratch + self.logits);
+        (unused + self.extra).saturating_sub(self.work.saturating_mul(self.longest))
     }
 
     /// Give the memory of unused cells back to the system.
@@ -558,6 +567,7 @@ impl LlamaSession {
             }
         }
         spare.tokens = tokens;
+        spare.longest = spare.longest.max(tokens);
         let loan = if spare.kv.is_empty() {
             0
         } else {

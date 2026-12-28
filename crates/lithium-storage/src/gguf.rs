@@ -444,6 +444,25 @@ impl Gguf {
             .collect()
     }
 
+    /// Memory per token of a batch that ggml's threads need to multiply with experts, apart from the
+    /// buffers that llama.cpp reports: a list of rows for each expert, and the input in 8 bits.
+    pub fn expert_work_bytes(&self) -> u64 {
+        let used = u64::from(self.summary().experts_used);
+        let input = self.tensors.iter().filter(|t| t.name.contains("_exps."));
+        let bytes = |t: &TensorInfo| {
+            let row = t.dims.first().copied().unwrap_or(0);
+            let all = t.dims.iter().product::<u64>().max(1);
+            // The output matrix works on the result of each chosen expert.
+            let rows = if t.name.contains("ffn_down") { used } else { 1 };
+            let experts = t.dims.last().copied().unwrap_or(0);
+            // Blocks of 256 values have 292 bytes. Weights that are not quantized keep their type.
+            let row = (row.saturating_mul(292) / 256).max(row.saturating_mul(t.size / all));
+            let list = experts.saturating_mul(used).saturating_mul(8);
+            rows.saturating_mul(row).saturating_add(list)
+        };
+        input.map(bytes).max().unwrap_or(0)
+    }
+
     /// State of one linear-attention layer: a matrix per head and the tail of a convolution.
     fn state_bytes(&self) -> u64 {
         let ssm = |k: &str| u64::from(self.arch_u32(&format!("ssm.{k}")).unwrap_or(0));
@@ -614,6 +633,7 @@ mod tests {
             if let Ok(g) = parse(&b) {
                 accepted += 1;
                 g.expert_tensors();
+                g.expert_work_bytes();
                 let s = g.summary();
                 s.kv_elements(4096);
             }
@@ -633,6 +653,8 @@ mod tests {
         assert_eq!((m.weight_bytes, m.expert_bytes), (320, 256));
         assert_eq!(m.bytes_per_token(), 64 + 128);
         assert!(m.is_moe());
+        // An input row of 8 floats, and a list for 4 experts, 2 of which are used.
+        assert_eq!(g.expert_work_bytes(), 8 * 4 + 4 * 2 * 8);
     }
 
     #[test]

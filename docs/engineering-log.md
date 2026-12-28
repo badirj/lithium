@@ -84,9 +84,14 @@ Seven surveys by region, then the best ideas in the order of what they could win
   counting the bytes that the process asked for showed it.
 - **Skipping expert data was "not possible without a patch"**, we wrote before. That was wrong: llama.cpp cannot read a tensor whose name it does not find. We had looked for a switch and not
   asked what the loader needs.
-- **An estimate must not be spent to the last byte.** Lending all of it put the peak 20 MiB over the limit, because allocators and thread stacks belong to nobody. 24 MiB now stay back.
+- **An estimate must not be spent to the last byte.** Lending all of it put the peak 20 MiB over the limit, because allocators and thread stacks belong to nobody. We kept 24 MiB back, which was enough
+  for Granite and 8 MiB too little for OLMoE; now it is 36.
 - **A larger model broke the limit by 8 MiB.** ggml's threads keep a list of rows per expert and an 8-bit copy of the input. Nothing reports that memory, it grows with the
   prompt, and Granite was too small to show it. We found it because the comparison on hosted machines records the peak, and now count it.
+- **One test run crashed, once.** The same tests then passed five times under a debugger. Without it the fourth repetition failed again, and the memory dump of
+  Windows named the line: llama.cpp describes its build in one shared string that it rewrites at every call. Our new check of saved conversations asked for it
+  at every load, so two models that loaded at the same time corrupted the heap. A test with eight threads failed three times out of three without the fix. Two lessons: a crash
+  that does not repeat is still a bug, and a shell can switch off the crash dumps of the programs that it starts (`CREATE_DEFAULT_ERROR_MODE` switches them on again).
 - **Our first rule for prompt steps was too careful.** It allowed the compute memory a third of the cache. Measured with equal total memory, equal shares were better.
 - **We compared two changes at once without noticing.** The older program had another default cache policy, which made the new one look much better than it was. All comparisons were repeated with the same policy.
 - **One text edit silently failed** and we measured an unchanged program. The identical byte counts gave it away. Now each build is checked for the new behaviour first.

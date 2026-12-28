@@ -37,6 +37,7 @@ before 1.0, minor versions may break APIs.
 
 ### Fixed
 
+- Asking for the backend's capabilities from two threads at once could corrupt the heap and crash the program.
 - The GGUF reader threw its buffer away after every string, so a short answer from a model of 0.8 GB asked the system for 14.6 GB in
   198,000 calls. Now it is 0.9 GB in 2,200.
 - Models with `IQ3_XXS` tensors, which includes many 2 and 3-bit files, were refused as corrupt. A test now compares all

@@ -60,6 +60,8 @@ jobs:
       - run: scripts/fetch_test_models.sh test-models
       - run: cargo test --workspace --release --locked --features lithium-cli/native
       - run: cargo build --workspace --release --locked --features lithium-cli/native
+      - name: The lab's simulator agrees with Lithium's
+        run: python3 lab/test_lab.py --lithium target/release/lithium
       - name: Try the command line tool
         run: |
           l=target/release/lithium

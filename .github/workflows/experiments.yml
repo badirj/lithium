@@ -1,0 +1,61 @@
+name: Experiments
+
+# Long measurements that are too large for a developer's machine. Hosted runners are shared virtual
+# machines: compare variants within one job, never across jobs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Is a large ternary model better than a small 4-bit model of the same file size?
+  ternary:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps: &setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - run: cargo build --release --locked -p lithium-cli --features native
+      - run: mkdir results && target/release/lithium device inspect | tee results/device.txt
+      - run: scripts/fetch_test_models.sh models ${{ github.job }}
+      - name: Speed, taking turns
+        if: github.job == 'ternary'
+        run: |
+          for round in 1 2 3; do for m in models/*.gguf; do
+            target/release/lithium --json bench "$m" --threads "$(nproc)" --context 512 --kv f16 --prompt-tokens 128 --generate-tokens 32 --repetitions 2 --no-tuned > "results/speed-$(basename "$m" .gguf)-$round.json"
+          done; done
+      - name: Reading questions
+        if: github.job == 'ternary'
+        run: |
+          python3 scripts/fetch_questions.py eng_Latn -o questions
+          for m in models/*.gguf; do
+            target/release/lithium --json eval "$m" --context 2048 --kv f16 --questions questions/belebele-eng_Latn.jsonl > "results/eval-$(basename "$m" .gguf).json"
+          done
+      - name: Routing, cache policies and memory limits
+        if: github.job == 'olmoe'
+        run: |
+          m=$(echo models/*.gguf)
+          target/release/lithium --json device benchmark --file "$m" | tee results/device.json
+          for t in docs/architecture.md crates/lithium-core/src/session.rs; do
+            target/release/lithium moe trace "$m" -o "results/$(basename "$t").trace" --text "$t"
+            python3 lab/cache.py "results/$(basename "$t").trace" | tee -a results/policies.md
+          done
+          python3 scripts/memory_limit.py --lithium target/release/lithium --model "$m" --limits 1500,2250,3000 --rounds 1 --timeout 600 -o results/memory-limit.json | tee results/memory-limit.md
+          python3 scripts/speculation.py --lithium target/release/lithium --model "$m" --expert-cache 2000M --tokens 64 --rounds 1 --drafts 0,4,8 -o results/speculation.json | tee results/speculation.md
+          cat results/*.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "${{ github.job }}-${{ matrix.os }}", path: results }
+
+  # Expert streaming with a model of 64 experts per layer.
+  olmoe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps: *setup

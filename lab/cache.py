@@ -1,0 +1,166 @@
+"""A small simulator for expert caches, made to be read and changed. Python standard library only.
+
+    lithium moe trace granite-1b-moe -o trace.txt --text FILE
+    python lab/cache.py trace.txt --sizes 20,35,50
+
+A trace has one line per layer and evaluation: which experts the router chose, and optionally the
+router's score of every expert. `Lru`, `Lfu` and `Lfru` do what `lithium moe simulate` does and are
+checked against it, so a policy of your own is compared with numbers that you can trust.
+
+Your own policy: copy a class, change `score`, and pass it with --policy lab/my_policy.py:MyPolicy.
+"""
+
+import argparse
+import bisect
+import importlib.util
+from collections import defaultdict
+from typing import NamedTuple
+
+
+class Visit(NamedTuple):
+    layer: int
+    experts: list
+    scores: list
+
+
+def read_trace(path):
+    visits = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            layer, rest = line.strip().split(":", 1)
+            experts, _, scores = rest.partition("|")
+            visits.append(Visit(int(layer), [int(e) for e in experts.split(",")],
+                                [float(s) for s in scores.split(",") if s]))
+    return visits
+
+
+class Policy:
+    """The cache evicts the expert with the lowest score. A key is (layer, expert)."""
+
+    def visit(self, visit):
+        """Learn from a visit. Called before the experts of the visit are looked up."""
+
+    def score(self, key):
+        raise NotImplementedError
+
+
+class Lru(Policy):
+    """Least recently used."""
+
+    def __init__(self):
+        self.clock, self.last = 0, {}
+
+    def visit(self, v):
+        for e in v.experts:
+            self.clock += 1
+            self.last[v.layer, e] = self.clock
+
+    def score(self, key):
+        return self.last[key]
+
+
+class Lfu(Policy):
+    """Least frequently used since the start."""
+
+    def __init__(self):
+        self.count = defaultdict(int)
+
+    def visit(self, v):
+        for e in v.experts:
+            self.count[v.layer, e] += 1
+
+    def score(self, key):
+        return self.count[key]
+
+
+class Lfru(Policy):
+    """Use rate that halves after 16 visits of the layer: frequency that forgets."""
+
+    half_life = 16
+
+    def __init__(self):
+        self.decay = 0.5 ** (1 / self.half_life)
+        self.rate, self.seen, self.visits = defaultdict(float), {}, defaultdict(int)
+
+    def visit(self, v):
+        self.visits[v.layer] += 1
+        now = self.visits[v.layer]
+        for e in v.experts:
+            key = v.layer, e
+            self.rate[key] = self.rate[key] * self.decay ** (now - self.seen.get(key, 0)) + 1
+            self.seen[key] = now
+
+    def score(self, key):
+        return self.rate[key] * self.decay ** (self.visits[key[0]] - self.seen[key])
+
+
+class Optimal(Policy):
+    """Belady's policy: evict what is needed last. It knows the future, so it is a bound."""
+
+    def __init__(self, visits):
+        self.now, self.uses = -1, defaultdict(list)
+        for i, v in enumerate(visits):
+            for e in v.experts:
+                self.uses[v.layer, e].append(i)
+
+    def visit(self, v):
+        self.now += 1
+
+    def score(self, key):
+        uses = self.uses[key]
+        i = bisect.bisect_right(uses, self.now)
+        return -uses[i] if i < len(uses) else float("-inf")
+
+
+def simulate(visits, policy, slots, warmup=None):
+    """Hit rate with room for `slots` experts. The first fifth of the visits is not counted.
+
+    All experts of a visit are needed at once, so none of them can be evicted for another one.
+    Checking them one after the other instead would give wrong hit rates.
+    """
+    warmup = len(visits) // 5 if warmup is None else warmup
+    cache, hits, lookups = set(), 0, 0
+    for i, v in enumerate(visits):
+        policy.visit(v)
+        need = {(v.layer, e) for e in v.experts}
+        missing = need - cache
+        if i >= warmup:
+            lookups += len(need)
+            hits += len(need) - len(missing)
+        over = len(cache) + len(missing) - slots
+        if over > 0:
+            victims = sorted(cache - need, key=lambda k: (policy.score(k), k))
+            cache.difference_update(victims[:over])
+        cache |= missing
+    return hits / max(lookups, 1)
+
+
+def load_policy(spec):
+    path, _, name = spec.rpartition(":")
+    module = importlib.util.spec_from_file_location("own_policy", path)
+    m = importlib.util.module_from_spec(module)
+    module.loader.exec_module(m)
+    return getattr(m, name)
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    a.add_argument("traces", nargs="+")
+    a.add_argument("--sizes", default="20,35,50,65,80", help="cache sizes in percent of all experts")
+    a.add_argument("--policy", action="append", default=[], metavar="FILE:CLASS")
+    a = a.parse_args()
+    policies = [Lru, Lfu, Lfru] + [load_policy(p) for p in a.policy]
+    print("| Trace | Cache | " + " | ".join(p.__name__ for p in policies) + " | Optimal |")
+    print("|---|---:|" + "---:|" * (len(policies) + 1))
+    for path in a.traces:
+        visits = read_trace(path)
+        experts = len({(v.layer, e) for v in visits for e in v.experts})
+        widest = max(len(v.experts) for v in visits)
+        for size in map(int, a.sizes.split(",")):
+            slots = max(experts * size // 100, widest)
+            rates = [simulate(visits, p(), slots) for p in policies] + [simulate(visits, Optimal(visits), slots)]
+            print(f"| {path} | {size} % | " + " | ".join(f"{100 * r:.1f}" for r in rates) + " |")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,20 +1,20 @@
-use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 
 type Job = Box<dyn FnOnce() + Send>;
 
 /// A few threads that issue blocking reads in parallel. Storage needs a queue depth above one to
-/// reach its bandwidth; the queue is bounded so that a burst cannot pile up unbounded work.
+/// reach its bandwidth. Jobs start in the order in which they were submitted.
 pub struct ReadPool {
-    tx: Option<SyncSender<Job>>,
+    tx: Option<Sender<Job>>,
     threads: Vec<JoinHandle<()>>,
 }
 
 impl ReadPool {
     pub fn new(threads: usize) -> Self {
         let threads = threads.max(1);
-        let (tx, rx) = sync_channel::<Job>(threads * 4);
+        let (tx, rx) = channel::<Job>();
         let rx: Arc<Mutex<Receiver<Job>>> = Arc::new(Mutex::new(rx));
         let threads = (0..threads)
             .map(|i| {
@@ -43,6 +43,12 @@ impl ReadPool {
         self.threads.len()
     }
 
+    /// Queue a job and return at once. Dropping the pool runs what is still queued.
+    pub fn submit(&self, job: impl FnOnce() + Send + 'static) {
+        let tx = self.tx.as_ref().expect("pool is running");
+        tx.send(Box::new(job)).expect("I/O threads are alive");
+    }
+
     /// Run all jobs on the pool and wait for them. Results keep the order of `jobs`.
     pub fn run_all<T, F>(&self, jobs: Vec<F>) -> Vec<T>
     where
@@ -50,14 +56,12 @@ impl ReadPool {
         F: FnOnce() -> T + Send + 'static,
     {
         let n = jobs.len();
-        let (done_tx, done_rx) = std::sync::mpsc::channel();
-        let tx = self.tx.as_ref().expect("pool is running");
+        let (done_tx, done_rx) = channel();
         for (i, job) in jobs.into_iter().enumerate() {
             let done = done_tx.clone();
-            let boxed: Job = Box::new(move || {
+            self.submit(move || {
                 let _ = done.send((i, job()));
             });
-            tx.send(boxed).expect("I/O threads are alive");
         }
         drop(done_tx);
         let mut out: Vec<Option<T>> = (0..n).map(|_| None).collect();
@@ -84,7 +88,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn keeps_order_beyond_the_queue_bound() {
+    fn results_keep_the_order_of_the_jobs() {
         let p = ReadPool::new(3);
         let out = p.run_all((0..100).map(|i| move || i * 2).collect());
         assert_eq!(out, (0..100).map(|i| i * 2).collect::<Vec<_>>());

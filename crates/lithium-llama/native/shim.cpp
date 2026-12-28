@@ -9,8 +9,10 @@
 #include <exception>
 #include <memory>
 #include <mutex>
+#include <stdexcept>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "ggml-backend-impl.h"
@@ -27,9 +29,13 @@
 // Buffer type for expert weights. It owns no memory: tensors are placed where the host says.
 struct expert_buft {
     lth_expert_host host;
-    // While loading, the type claims not to be host memory. llama.cpp then hands the data to
-    // set_tensor, which drops it, instead of writing to addresses that have no memory yet.
+    // While loading, the type claims not to be host memory, so that llama.cpp never writes to
+    // addresses that have no memory yet.
     bool loading = true;
+    // Tensors and their names, which are hidden until the model is loaded: llama.cpp looks up by name
+    // where the data of a tensor is in the file, and skips tensors that it does not find. So the experts
+    // are not read at all.
+    std::vector<std::pair<ggml_tensor *, std::string>> hidden;
     ggml_backend_buffer_type type;
 };
 
@@ -46,6 +52,8 @@ struct lth_ctx {
     uint32_t poll = 0;
     llama_batch_ext * batch = nullptr;
     lth_expert_host host = {};
+    ggml_backend_buffer_type_t experts = nullptr;
+    bool read_failed = false;
     lth_abort_fn abort = nullptr;
     void * abort_user = nullptr;
     std::vector<int32_t> ids;
@@ -201,13 +209,36 @@ bool read_scores(lth_ctx * ctx, const ggml_tensor * topk) {
     return true;
 }
 
-// The scheduler asks about every node before computing it. Stopping at the top-k node of a layer
-// tells us which experts are about to be read.
+// Wait until the experts that this node reads are in memory. True if the node should be computed on its
+// own, because other experts are still on their way.
+bool wait_for_experts(lth_ctx * ctx, const ggml_tensor * t) {
+    bool stop = false;
+    for (const ggml_tensor * s : t->src) {
+        if (!s) {
+            continue;
+        }
+        const ggml_tensor * w = s->view_src ? s->view_src : s;
+        if (w->buffer && ggml_backend_buffer_get_type(w->buffer) == ctx->experts) {
+            const int32_t r = ctx->host.wait(w->data, ctx->host.user);
+            ctx->read_failed |= r < 0;
+            stop |= r != 0;
+        }
+    }
+    return stop;
+}
+
+// The scheduler asks about every node before computing it, and computes all nodes up to the first one
+// for which we say yes. Stopping at the top-k node of a layer tells us which experts are needed. A node
+// that uses experts waits for its own tensor only, so the others are read while it computes.
 bool on_eval(ggml_tensor * t, bool ask, void * user) {
     auto * ctx = static_cast<lth_ctx *>(user);
     const int layer = layer_of(t->name, "ffn_moe_topk");
     if (ask) {
-        return layer >= 0;
+        return layer >= 0 || wait_for_experts(ctx, t);
+    }
+    if (ctx->read_failed) {
+        ctx->read_failed = false;
+        return false;
     }
     if (layer < 0) {
         return true;
@@ -238,12 +269,23 @@ ggml_status expert_buf_init(ggml_backend_buffer_t buf, ggml_tensor * t) {
     if (t->view_src) {
         return GGML_STATUS_SUCCESS;
     }
-    const auto & host = static_cast<expert_buft *>(buf->context)->host;
-    t->data = host.place(t->name, ggml_nbytes(t), host.user);
-    return t->data ? GGML_STATUS_SUCCESS : GGML_STATUS_FAILED;
+    auto * type = static_cast<expert_buft *>(buf->context);
+    t->data = type->host.place(t->name, ggml_nbytes(t), type->host.user);
+    if (!t->data) {
+        return GGML_STATUS_FAILED;
+    }
+    if (type->loading) {
+        type->hidden.emplace_back(t, t->name);
+        ggml_set_name(t, "streamed");
+    }
+    return GGML_STATUS_SUCCESS;
 }
 
-void expert_buf_set(ggml_backend_buffer_t, ggml_tensor *, const void *, size_t, size_t) {}
+// Never called, unless an update of llama.cpp reads the experts after all. Every streamed model fails
+// to load then, so that the tests notice.
+void expert_buf_set(ggml_backend_buffer_t, ggml_tensor *, const void *, size_t, size_t) {
+    throw std::logic_error("llama.cpp has read an expert tensor that should be streamed");
+}
 void expert_buf_get(ggml_backend_buffer_t, const ggml_tensor * t, void * data, size_t offset, size_t size) {
     std::memcpy(data, static_cast<const char *>(t->data) + offset, size);
 }
@@ -344,6 +386,10 @@ lth_model * lth_model_load(const char * path, const lth_model_params * p, char *
         }
         if (model->experts) {
             model->experts->loading = false;
+            for (const auto & [tensor, name] : model->experts->hidden) {
+                ggml_set_name(tensor, name.c_str());
+            }
+            model->experts->hidden.clear();
         }
         model->vocab = llama_model_get_vocab(model->inner);
         add_live(g_models, model.get());
@@ -451,6 +497,7 @@ lth_ctx * lth_ctx_new(lth_model * m, const lth_ctx_params * p, char * err, size_
         cp.no_perf = true;
         if (m->experts) {
             ctx->host = m->experts->host;
+            ctx->experts = &m->experts->type;
             cp.cb_eval = on_eval;
             cp.cb_eval_user_data = ctx;
         }

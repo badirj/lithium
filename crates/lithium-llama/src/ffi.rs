@@ -23,6 +23,7 @@ pub type AbortFn = extern "C" fn(*mut c_void) -> bool;
 pub struct ExpertHost {
     pub place: extern "C" fn(*const c_char, usize, *mut c_void) -> *mut c_void,
     pub route: extern "C" fn(i32, *const i32, usize, *const f32, usize, *mut c_void) -> bool,
+    pub wait: extern "C" fn(*const c_void, *mut c_void) -> i32,
     pub want_scores: bool,
     pub user: *mut c_void,
 }

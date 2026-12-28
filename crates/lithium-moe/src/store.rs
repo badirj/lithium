@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::io;
 use std::path::Path;
+use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
@@ -34,6 +35,8 @@ pub enum ExpertStoreError {
     BudgetTooSmall { budget: u64, minimum: u64 },
     #[error("router selected expert {expert} in layer {layer}, which does not exist")]
     BadExpert { layer: i32, expert: i32 },
+    #[error("the model file ends before its last expert; was it replaced?")]
+    Truncated,
     #[error("expert I/O failed: {0}")]
     Io(#[from] io::Error),
 }
@@ -93,6 +96,10 @@ impl Slab {
             info,
         })
     }
+    fn address(&self) -> *mut u8 {
+        // SAFETY: shift lies inside the reserved range.
+        unsafe { self.arena.base().add(self.shift) }
+    }
     fn start(&self, expert: u16) -> usize {
         self.shift + usize::from(expert) * self.info.stride as usize
     }
@@ -107,9 +114,39 @@ impl Slab {
     }
 }
 
+/// Reads into one slab.
+struct Part {
+    slab: usize,
+    reads: usize,
+    done: Receiver<io::Result<()>>,
+}
+
+impl Part {
+    /// Wait for all reads, also after one has failed: none may write any more afterwards.
+    fn finish(self) -> io::Result<()> {
+        let mut result = Ok(());
+        for _ in 0..self.reads {
+            let read = self.done.recv();
+            result = result.and(read.unwrap_or_else(|_| Err(io::Error::other("a read was lost"))));
+        }
+        result
+    }
+}
+
+/// Experts of one layer that count as resident while they are still being read.
+struct Loading {
+    layer: u16,
+    experts: Vec<u16>,
+    parts: Vec<Part>,
+    failed: bool,
+}
+
 struct State {
     policy: Policy,
     resident: HashSet<ExpertKey>,
+    loading: Option<Loading>,
+    /// Slabs of each layer in the order in which the graph uses them, as far as seen.
+    order: HashMap<u16, Vec<usize>>,
     layer_use: HashMap<u16, u64>,
     stats: MoeStats,
     trace: Trace,
@@ -122,7 +159,9 @@ struct State {
 pub struct ExpertStore {
     file: Arc<DirectFile>,
     pool: ReadPool,
-    layers: HashMap<u16, Vec<Arc<Slab>>>,
+    layers: HashMap<u16, Vec<Slab>>,
+    /// Layer and position of the slab whose first expert is at this address.
+    addresses: HashMap<usize, (u16, usize)>,
     /// Upper bound of the memory one expert takes, per layer. Pages shared by two neighbours are
     /// counted twice, so real use stays at or below the budget.
     cost: HashMap<u16, u64>,
@@ -133,7 +172,7 @@ pub struct ExpertStore {
 
 /// A page-aligned arena range that a pool thread fills.
 struct Target(*mut u8, usize);
-// SAFETY: targets of one batch never overlap, and `ensure` waits for all of them before returning.
+// SAFETY: targets of one batch never overlap, and nobody reads them before `wait_for` or `finish`.
 unsafe impl Send for Target {}
 
 impl ExpertStore {
@@ -142,16 +181,17 @@ impl ExpertStore {
         tensors: Vec<ExpertTensor>,
         config: ExpertStoreConfig,
     ) -> Result<Self, ExpertStoreError> {
-        let mut layers: HashMap<u16, Vec<Arc<Slab>>> = HashMap::new();
+        let file = Arc::new(DirectFile::open(path)?);
+        let mut layers: HashMap<u16, Vec<Slab>> = HashMap::new();
         for t in tensors {
+            if t.offset + t.stride * u64::from(t.experts) > file.len() {
+                return Err(ExpertStoreError::Truncated);
+            }
             let layer = u16::try_from(t.layer).map_err(|_| ExpertStoreError::NoExperts)?;
             if t.experts > u32::from(u16::MAX) {
                 return Err(ExpertStoreError::NoExperts);
             }
-            layers
-                .entry(layer)
-                .or_default()
-                .push(Arc::new(Slab::new(t)?));
+            layers.entry(layer).or_default().push(Slab::new(t)?);
         }
         if layers.is_empty() {
             return Err(ExpertStoreError::NoExperts);
@@ -176,12 +216,21 @@ impl ExpertStore {
             .map(|(&l, slabs)| (l, slabs[0].info.experts as usize))
             .collect();
         shape.sort_unstable();
+        let addresses = layers
+            .iter()
+            .flat_map(|(&l, slabs)| {
+                let slabs = slabs.iter().enumerate();
+                slabs.map(move |(i, s)| (s.address() as usize, (l, i)))
+            })
+            .collect();
         Ok(Self {
-            file: Arc::new(DirectFile::open(path)?),
+            file,
             pool: ReadPool::new(config.io_threads),
             state: Mutex::new(State {
                 policy: Policy::new(config.policy, &shape),
                 resident: HashSet::new(),
+                loading: None,
+                order: HashMap::new(),
                 layer_use: HashMap::new(),
                 stats: MoeStats {
                     budget_bytes: config.budget,
@@ -190,6 +239,7 @@ impl ExpertStore {
                 trace: Trace::default(),
             }),
             layers,
+            addresses,
             cost,
             minimum,
             config,
@@ -234,8 +284,7 @@ impl ExpertStore {
             .values()
             .flatten()
             .find(|s| s.info.name == name)?;
-        // SAFETY: shift lies inside the reserved range.
-        Some(unsafe { slab.arena.base().add(slab.shift) })
+        Some(slab.address())
     }
 
     pub fn is_direct_io(&self) -> bool {
@@ -251,9 +300,22 @@ impl ExpertStore {
         }
     }
 
-    /// Make the experts resident. When this returns Ok, their weights can be read until the next
-    /// call. `scores` is the router's score of every expert; it is only recorded.
+    /// [`Self::request`] and wait. When this returns Ok, the weights can be read until the next call.
     pub fn ensure(
+        &self,
+        layer: i32,
+        ids: &[i32],
+        scores: Option<&[f32]>,
+    ) -> Result<(), ExpertStoreError> {
+        self.request(layer, ids, scores)?;
+        self.wait_for(std::ptr::null())?;
+        Ok(())
+    }
+
+    /// Make room for the experts and start to read the missing ones. Before a tensor of this layer
+    /// is used, [`Self::wait_for`] must have returned for it. `scores` is the router's score of
+    /// every expert; it is only recorded.
+    pub fn request(
         &self,
         layer: i32,
         ids: &[i32],
@@ -290,6 +352,7 @@ impl ExpertStore {
 
         let mut guard = self.lock();
         let s = &mut *guard;
+        self.settle(s)?;
         let started = Instant::now();
         s.policy.visit(key_layer, n, &experts, &counts, tokens);
         s.stats.policy_ns += started.elapsed().as_nanos() as u64;
@@ -332,16 +395,79 @@ impl ExpertStore {
             s.stats.evictions += 1;
         }
 
-        let (bytes, reads) = self.load(slabs, &missing)?;
         for &e in &missing {
             s.resident.insert(key(e));
         }
         *s.layer_use.entry(key_layer).or_default() += need;
         s.stats.resident_bytes += need;
         s.stats.peak_resident_bytes = s.stats.peak_resident_bytes.max(s.stats.resident_bytes);
-        s.stats.bytes_read += bytes;
-        s.stats.reads += reads;
+        s.loading = Some(Loading {
+            layer: key_layer,
+            experts: missing,
+            parts: Vec::new(),
+            failed: false,
+        });
+        let result = self.load(s);
         s.stats.io_wait_ns += started.elapsed().as_nanos() as u64 - chosen;
+        Ok(result?)
+    }
+
+    /// Wait until the tensor at `address` (see [`Self::address_of`]) holds the requested experts. For
+    /// any other address, wait for all reads. Returns whether other tensors are still being read.
+    ///
+    /// After an error the memory can still be read, but its contents are undefined.
+    pub fn wait_for(&self, address: *const u8) -> Result<bool, ExpertStoreError> {
+        let mut guard = self.lock();
+        let s = &mut *guard;
+        let Some(loading) = &mut s.loading else {
+            return Ok(false);
+        };
+        let slab = match self.addresses.get(&(address as usize)) {
+            Some(&(layer, slab)) if layer == loading.layer => Some(slab),
+            _ => None,
+        };
+        if let Some(slab) = slab {
+            let order = s.order.entry(loading.layer).or_default();
+            if !order.contains(&slab) {
+                order.push(slab);
+            }
+        }
+        let started = Instant::now();
+        let (now, later) = std::mem::take(&mut loading.parts)
+            .into_iter()
+            .partition(|p| slab.is_none_or(|slab| p.slab == slab));
+        loading.parts = later;
+        let now: Vec<Part> = now;
+        let result = now
+            .into_iter()
+            .map(Part::finish)
+            .fold(Ok(()), io::Result::and);
+        s.stats.io_wait_ns += started.elapsed().as_nanos() as u64;
+        loading.failed |= result.is_err();
+        result?;
+        if loading.parts.is_empty() && !loading.failed {
+            s.loading = None;
+        }
+        Ok(s.loading.is_some())
+    }
+
+    /// Finish what an earlier request has started, and forget experts that could not be read.
+    fn settle(&self, s: &mut State) -> io::Result<()> {
+        let Some(loading) = s.loading.take() else {
+            return Ok(());
+        };
+        let mut failed = loading.failed;
+        for part in loading.parts {
+            failed |= part.finish().is_err();
+        }
+        if failed {
+            for expert in loading.experts {
+                let layer = loading.layer;
+                self.evict(&mut s.resident, ExpertKey { layer, expert })?;
+                *s.layer_use.entry(layer).or_default() -= self.cost[&layer];
+                s.stats.resident_bytes -= self.cost[&layer];
+            }
+        }
         Ok(())
     }
 
@@ -374,13 +500,21 @@ impl ExpertStore {
         Ok(())
     }
 
-    /// Read `experts` (sorted) of every tensor in `slabs`. Neighbours are merged into one run.
-    fn load(&self, slabs: &[Arc<Slab>], experts: &[u16]) -> io::Result<(u64, u64)> {
-        let mut jobs = Vec::new();
-        let mut bytes = 0;
-        for slab in slabs {
+    /// Start to read the experts of `s.loading`, first those of the tensor that is used first.
+    /// Neighbours are merged into one run.
+    fn load(&self, s: &mut State) -> io::Result<()> {
+        let loading = s.loading.as_mut().expect("set by the caller");
+        let slabs = &self.layers[&loading.layer];
+        let mut order: Vec<usize> = (0..slabs.len()).collect();
+        if let Some(seen) = s.order.get(&loading.layer) {
+            order.sort_by_key(|i| seen.iter().position(|x| x == i).unwrap_or(usize::MAX));
+        }
+        for i in order {
+            let slab = &slabs[i];
+            let (tx, done) = channel();
+            let mut reads = 0;
             let mut runs: Vec<(usize, usize)> = Vec::new();
-            for &e in experts {
+            for &e in &loading.experts {
                 let (a, b) = slab.pages(e);
                 match runs.last_mut() {
                     Some(last) if a <= last.1 => last.1 = b,
@@ -388,29 +522,41 @@ impl ExpertStore {
                 }
             }
             for (a, b) in runs {
-                slab.arena.commit(a, b - a)?;
+                if let Err(e) = slab.arena.commit(a, b - a) {
+                    loading.failed = true;
+                    loading.parts.push(Part {
+                        slab: i,
+                        reads,
+                        done,
+                    });
+                    return Err(e);
+                }
                 for at in (a..b).step_by(MAX_READ) {
                     let len = MAX_READ.min(b - at);
-                    bytes += len as u64;
+                    s.stats.bytes_read += len as u64;
+                    s.stats.reads += 1;
+                    reads += 1;
                     // SAFETY: a..b was committed above and lies inside the arena.
                     let target = Target(unsafe { slab.arena.base().add(at) }, len);
                     let (file, offset) = (self.file.clone(), slab.file_offset(at));
-                    jobs.push(move || {
+                    let tx = tx.clone();
+                    self.pool.submit(move || {
                         let t = target;
-                        // SAFETY: committed memory that no other job writes. No evaluation reads
-                        // it now (see the type docs), and `run_all` outlives the borrow.
+                        // SAFETY: committed memory that no other job writes. No evaluation reads it
+                        // before `wait_for`. It is not released before the reads are finished: `settle`
+                        // runs before every eviction, and the pool is dropped before the arenas.
                         let buf = unsafe { std::slice::from_raw_parts_mut(t.0, t.1) };
-                        file.read_aligned(buf, offset)
+                        let _ = tx.send(file.read_aligned(buf, offset));
                     });
                 }
             }
+            loading.parts.push(Part {
+                slab: i,
+                reads,
+                done,
+            });
         }
-        let reads = jobs.len() as u64;
-        self.pool
-            .run_all(jobs)
-            .into_iter()
-            .collect::<io::Result<()>>()?;
-        Ok((bytes, reads))
+        Ok(())
     }
 
     pub fn stats(&self) -> MoeStats {
@@ -530,6 +676,49 @@ mod tests {
             assert!(s.hits > 0 && s.evictions > 0, "{s:?}");
             assert_eq!(store.trace().visits.len(), 400);
         }
+    }
+
+    /// The tensors of a layer may be awaited one by one, in any order, or not at all.
+    #[test]
+    fn tensors_are_ready_after_their_own_wait() {
+        let (_dir, store) = fixture(9, PolicyKind::Forecast);
+        for step in 0..60 {
+            let layer = step % 3;
+            let ids = [step * 5 % 8, step * 3 % 8];
+            store.request(layer, &ids, None).unwrap();
+            let order = if step % 4 < 2 { [0, 1] } else { [1, 0] };
+            for (i, t) in order.into_iter().enumerate() {
+                if step % 5 == 0 && i == 1 {
+                    continue; // as if the evaluation was cancelled
+                }
+                let p = store.address_of(&format!("blk.{layer}.{t}")).unwrap();
+                let more = store.wait_for(p).unwrap();
+                assert!(i == 0 || !more, "nothing is left after the last tensor");
+                for &e in &ids {
+                    let at = e as usize * STRIDE;
+                    // SAFETY: this tensor was awaited.
+                    let got = unsafe { std::slice::from_raw_parts(p.add(at), STRIDE) };
+                    assert!((0..STRIDE).all(|i| got[i] == byte(layer as usize, t, at + i)));
+                }
+            }
+        }
+    }
+
+    /// An expert that could not be read must not count as resident afterwards.
+    #[test]
+    fn failed_reads_are_reported_and_forgotten() {
+        let (dir, store) = fixture(24, PolicyKind::Lru);
+        store.ensure(0, &[1, 2], None).unwrap();
+        let before = store.stats().resident_bytes;
+        let mut options = std::fs::File::options();
+        let file = options.write(true).open(dir.path().join("m")).unwrap();
+        file.set_len(96 + 2 * (STRIDE * EXPERTS) as u64).unwrap(); // only layer 0 is left
+        for _ in 0..2 {
+            assert!(store.ensure(1, &[3], None).is_err(), "also the second time");
+        }
+        store.ensure(0, &[1], None).unwrap();
+        assert_eq!(store.stats().resident_bytes, before);
+        check(&store, 0, 1);
     }
 
     #[test]

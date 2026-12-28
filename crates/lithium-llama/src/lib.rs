@@ -117,6 +117,8 @@ impl Backend for LlamaBackend {
             .and_then(|p| CString::new(p).ok())
             .ok_or_else(|| BackendError::Load("path is not valid UTF-8".into()))?;
 
+        // llama.cpp counts streamed experts in its progress, but never loads them.
+        let mut speed = 1.0;
         let experts = match &config.expert_store {
             None => None,
             Some(cfg) => {
@@ -126,8 +128,15 @@ impl Backend for LlamaBackend {
                         "expert streaming from a split GGUF; merge it with llama-gguf-split".into(),
                     ));
                 }
-                let store = ExpertStore::new(path, gguf.expert_tensors(), cfg.clone())
-                    .map_err(|e| load_err(&e))?;
+                let tensors = gguf.expert_tensors();
+                let streamed: u64 = tensors
+                    .iter()
+                    .map(|t| t.stride * u64::from(t.experts))
+                    .sum();
+                let all: u64 = gguf.tensors.iter().map(|t| t.size).sum();
+                speed = all as f32 / all.saturating_sub(streamed).max(1) as f32;
+                let store =
+                    ExpertStore::new(path, tensors, cfg.clone()).map_err(|e| load_err(&e))?;
                 Some(Box::new(ExpertBridge {
                     store,
                     error: Mutex::new(None),
@@ -137,6 +146,7 @@ impl Backend for LlamaBackend {
         let host = experts.as_ref().map(|b| ffi::ExpertHost {
             place: on_place,
             route: on_route,
+            wait: on_wait,
             want_scores: config.expert_store.as_ref().is_some_and(|c| c.record_trace),
             user: std::ptr::from_ref::<ExpertBridge>(b).cast_mut().cast(),
         });
@@ -146,7 +156,8 @@ impl Backend for LlamaBackend {
             let f = unsafe { &mut *user.cast::<&mut dyn FnMut(f32) -> bool>() };
             f(p)
         }
-        let mut progress = progress;
+        let mut scaled = |p: f32| progress((p * speed).min(1.0));
+        let mut progress: &mut dyn FnMut(f32) -> bool = &mut scaled;
         let params = ffi::ModelParams {
             n_gpu_layers: config.gpu_layers,
             // With an expert store the whole file must not be mapped: llama.cpp would prefetch it.
@@ -194,6 +205,10 @@ struct ExpertBridge {
 }
 
 impl ExpertBridge {
+    fn fail(&self, e: &dyn std::fmt::Display) {
+        let mut error = self.error.lock().unwrap_or_else(PoisonError::into_inner);
+        error.get_or_insert_with(|| e.to_string());
+    }
     fn take_error(&self) -> Option<String> {
         self.error
             .lock()
@@ -229,11 +244,23 @@ extern "C" fn on_route(
             (!scores.is_null()).then(|| std::slice::from_raw_parts(scores, n_scores)),
         )
     };
-    match bridge.store.ensure(layer, ids, scores) {
+    match bridge.store.request(layer, ids, scores) {
         Ok(()) => true,
         Err(e) => {
-            *bridge.error.lock().unwrap_or_else(PoisonError::into_inner) = Some(e.to_string());
+            bridge.fail(&e);
             false
+        }
+    }
+}
+
+extern "C" fn on_wait(address: *const c_void, user: *mut c_void) -> i32 {
+    // SAFETY: `user` is the ExpertBridge owned by the model that is running.
+    let bridge = unsafe { &*user.cast::<ExpertBridge>() };
+    match bridge.store.wait_for(address.cast()) {
+        Ok(more) => i32::from(more),
+        Err(e) => {
+            bridge.fail(&e);
+            -1
         }
     }
 }

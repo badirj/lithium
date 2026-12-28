@@ -247,8 +247,8 @@ impl<R: Read + Seek> Reader<R> {
     }
     fn skip(&mut self, n: u64) -> Result<()> {
         self.need(n)?;
-        // seek_relative keeps the read buffer; `need` bounds n by the file size, which fits i64.
-        self.inner.seek(SeekFrom::Current(n as i64))?;
+        // Unlike `seek`, this keeps the read buffer; `need` bounds n by the file size, which fits i64.
+        self.inner.seek_relative(n as i64)?;
         self.pos += n;
         Ok(())
     }
@@ -551,6 +551,76 @@ mod tests {
         Gguf::parse(Cursor::new(b), b.len() as u64)
     }
 
+    /// A vocabulary has a hundred thousand strings to skip. Each one must not cost a read of the file.
+    #[test]
+    fn skipping_strings_keeps_the_buffer() {
+        struct Counted<'a>(Cursor<&'a [u8]>, &'a std::cell::Cell<u32>);
+        impl Read for Counted<'_> {
+            fn read(&mut self, b: &mut [u8]) -> std::io::Result<usize> {
+                self.1.set(self.1.get() + 1);
+                self.0.read(b)
+            }
+        }
+        impl Seek for Counted<'_> {
+            fn seek(&mut self, to: SeekFrom) -> std::io::Result<u64> {
+                self.0.seek(to)
+            }
+        }
+        let mut b = b"GGUF".to_vec();
+        b.extend(3u32.to_le_bytes());
+        b.extend(0u64.to_le_bytes());
+        b.extend(1u64.to_le_bytes());
+        s(&mut b, "tokenizer.ggml.tokens");
+        b.extend(9u32.to_le_bytes());
+        b.extend(8u32.to_le_bytes());
+        b.extend(10_000u64.to_le_bytes());
+        (0..10_000).for_each(|_| s(&mut b, "word"));
+        let reads = std::cell::Cell::new(0);
+        let file = Counted(Cursor::new(&b), &reads);
+        let r = std::io::BufReader::with_capacity(1 << 16, file);
+        Gguf::parse(r, b.len() as u64).unwrap();
+        assert!(reads.get() <= 4, "{} reads", reads.get());
+    }
+
+    /// Model files come from strangers: whatever they contain, the reader must return, not panic.
+    #[test]
+    fn mutations_never_panic() {
+        let good = sample();
+        let mut x = 0x9e37_79b9_7f4a_7c15u64;
+        let mut random = |n: usize| {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            (x >> 16) as usize % n
+        };
+        let extremes = [0, 1, 0x7f, 0x80, 0xff];
+        let mut accepted = 0;
+        for _ in 0..200_000 {
+            let mut b = good.clone();
+            for _ in 0..=random(3) {
+                let at = random(b.len());
+                // Whole fields of one value reach the limits of lengths, counts and offsets.
+                let width = [1, 4, 8][random(3)].min(b.len() - at);
+                let value = if random(2) == 0 {
+                    extremes[random(extremes.len())]
+                } else {
+                    random(256) as u8
+                };
+                b[at..at + width].fill(value);
+            }
+            if random(8) == 0 {
+                b.truncate(random(b.len()));
+            }
+            if let Ok(g) = parse(&b) {
+                accepted += 1;
+                g.expert_tensors();
+                let s = g.summary();
+                s.kv_elements(4096);
+            }
+        }
+        assert!(accepted > 1000, "{accepted}");
+    }
+
     #[test]
     fn reads_experts_and_sizes() {
         let g = parse(&sample()).unwrap();
@@ -570,26 +640,6 @@ mod tests {
         let b = sample();
         for n in 0..b.len() {
             assert!(parse(&b[..n]).is_err(), "accepted {n} of {} bytes", b.len());
-        }
-    }
-
-    /// Deterministic mutation fuzzing: corrupt input may be rejected but must never panic.
-    #[test]
-    fn mutations_never_panic() {
-        let base = sample();
-        let mut x = 0x9e37_79b9_7f4a_7c15u64;
-        for _ in 0..200_000 {
-            let mut b = base.clone();
-            for _ in 0..3 {
-                x ^= x << 13;
-                x ^= x >> 7;
-                x ^= x << 17;
-                let i = (x as usize) % b.len();
-                b[i] = (x >> 32) as u8;
-            }
-            if let Ok(g) = parse(&b) {
-                let _ = (g.expert_tensors(), g.summary());
-            }
         }
     }
 }

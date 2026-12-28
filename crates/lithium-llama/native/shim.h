@@ -30,6 +30,10 @@ typedef struct {
     // is NULL unless `want_scores` is set and the graph shows it. Returning false stops the
     // evaluation.
     bool (*route)(int32_t layer, const int32_t * ids, size_t n_ids, const float * scores, size_t n_scores, void * user);
+    // The tensor at `address` is about to be read by the next nodes. Returns 0 if it is ready and
+    // nothing else is being read, 1 if it is ready but other tensors of the layer are not, so that it
+    // pays to compute the next node on its own, and -1 to stop the evaluation.
+    int32_t (*wait)(const void * address, void * user);
     bool want_scores;
     void * user;
 } lth_expert_host;

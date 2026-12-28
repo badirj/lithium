@@ -88,7 +88,8 @@ impl DirectFile {
     }
 
     /// Fill `buf` from `offset`. Address, length and offset must be aligned to [`DIRECT_ALIGN`].
-    /// The buffer may extend past the end of the file; the rest is then left untouched.
+    /// The buffer may extend past the end of the file; the rest is then left untouched. Starting there is
+    /// an error.
     pub fn read_aligned(&self, buf: &mut [u8], offset: u64) -> io::Result<()> {
         let a = DIRECT_ALIGN;
         if !(buf.as_ptr().addr() | buf.len() | offset as usize).is_multiple_of(a) {
@@ -96,6 +97,9 @@ impl DirectFile {
                 io::ErrorKind::InvalidInput,
                 "direct read is not aligned",
             ));
+        }
+        if offset >= self.len && !buf.is_empty() {
+            return Err(io::ErrorKind::UnexpectedEof.into());
         }
         let want = (buf.len() as u64).min(self.len.saturating_sub(offset)) as usize;
         let mut done = 0;
@@ -178,5 +182,6 @@ mod tests {
         assert_eq!(&b[..10_000 - 4096], &data[4096..]);
         assert!(b[10_000 - 4096..].iter().all(|&x| x == 0));
         assert!(f.read_aligned(&mut b[..100], 0).is_err());
+        assert!(f.read_aligned(&mut b, 12_288).is_err());
     }
 }

@@ -13,5 +13,5 @@ The fingerprint covers the size, the first megabyte and 64 samples of the model 
 **Rejected.** Migrating between versions: the application still has the messages and can send them again. Encrypting: the key would have to live in the application;
 the documentation tells it to use private storage.
 
-**Consequences.** The file holds the conversation in readable form. An update of llama.cpp makes old files useless. Hybrid models work as far as llama.cpp supports them; we tested a
-dense and a mixture-of-experts model.
+**Consequences.** The file holds the conversation in readable form. An update of llama.cpp makes old files useless. Automated tests cover a dense and a mixture-of-experts model;
+a hybrid one (Qwen3.5 0.8B) continued with the same text in a single trial.

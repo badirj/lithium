@@ -99,7 +99,50 @@ isolated it.
 | 525 MiB | LFRU | 90.5 % | 18.8 MiB | 10.90 | 26.0 | 1.2 s | 630 MiB |
 
 With all experts resident, streaming mode runs at the speed of plain loading (43 to 49 against 43 to
-45 tokens/s in two rounds). Its load time is worse: 5.5 s, because the file is read once in full.
+45 tokens/s in two rounds). The table and the ones in the next two sections are older than the changes below.
+
+### The same memory, used better
+
+Four changes of 2026-12-28 for streamed experts: they are no longer read while loading; memory that the conversation does not need yet is lent to the
+expert cache; prompts are read in larger steps; and ggml computes with the tensors that are there while others are read. Same limit for everything
+(`--memory`), the planner of each version divides it, order A B B A, quiet machine, mean of two runs that differed by 6 % at most:
+
+| Granite 1B, 64 new tokens | Load | First token | Decode tok/s | Read | Peak RSS |
+|---|---:|---:|---:|---:|---:|
+| 600 MiB, context 2048, prompt 1900: before | 4.8 s | 20.0 s | 5.54 | 4.64 GB | 596 MiB |
+| after | 0.7 s | **9.0 s** | 5.83 | 2.44 GB | 598 MiB |
+| 600 MiB, context 8192, prompt 400: before | 5.0 s | 7.0 s | 2.41 | 5.91 GB | 597 MiB |
+| after | 0.7 s | **4.3 s** | **7.27** | 2.13 GB | 588 MiB |
+| 450 MiB, context 2048, prompt 1900: before | 4.6 s | 24.6 s | 2.82 | 7.82 GB | 453 MiB |
+| after | 0.7 s | **10.7 s** | 3.09 | 4.90 GB | 450 MiB |
+
+- An earlier round, with other programs running, was slower for both versions; the ratios were 1.6 to 2.7 for the first token and 1.0 to 3.1 for decoding.
+- A large context now costs little: 7.9 tokens/s with 2048 and 7.6 with 8192, one run each, same prompt of 400 tokens. The advantage shrinks as the conversation fills the context.
+- On Windows, *private* memory grew from 640 to 789 MiB in the first case and from 645 to 906 in the second. It counts address space that has been promised to the process, also where pages were given back. It does not occupy RAM.
+
+What each change does alone, 400 MiB for experts, measured one after the other:
+
+| Change | Measured | Before | After |
+|---|---|---:|---:|
+| Read nothing twice, and no experts at load | start to end of a short answer | 12.5 to 12.9 s, 14.6 GB asked for | 6.6 to 7.1 s, 0.9 GB |
+| Steps of 256, 512, 1024, 2048 tokens | prompt of 1900 tokens | 23.9 s | 12.7, 9.5, 9.8 s |
+| Lent memory, context 2048 | decoding the second of two chats | 34.7 s | 22.0 s |
+| Lent memory, context 8192 | the same | 34.5 s | 7.3 s |
+| Overlap | decoding, same bytes | 87.1 s | 83.6 s |
+
+The last row has a cache of 400 MiB as well; with 550 MiB it was 28.5 against 27.4 s. The answers were the same in every pair except where the step size changed,
+which changes [the last digits](#batches-change-the-last-digits).
+
+### Continue a conversation after a restart
+
+About 1200 tokens of text, then a question. Seconds from starting the program to the first letter, three runs each:
+
+| | Read again | Restored from a file | File |
+|---|---:|---:|---:|
+| Granite 1B, streamed in 600 MiB | 8.9 to 10.1 s | 3.8 to 4.4 s | 34.5 MB |
+| Qwen3 0.6B in RAM | 3.1 to 3.8 s | 1.3 s | 138.6 MB (16-bit KV) |
+
+The system had the saved file in its cache; from this SSD it would take up to 0.9 s more. With streamed experts most of the rest is filling the empty expert cache.
 
 ### Expert streaming against the page cache
 
@@ -305,7 +348,9 @@ repository that no model can have seen (1800 tokens each; two English texts, two
 |---|---|---|
 | Evicting by predicted next use (layer distance plus use rate, one or two half-lives) | Closer to the optimum | At most 1 point better than LFRU on the tuning text. Dropped, then [taken up again](../research/adaptive-cache.md): with prompts counted per token and more half-lives it is the default |
 | Spinning worker threads (`poll` 50 instead of 0) | Faster decode | 36.2, 36.4, 34.0 against 36.0, 35.7, 34.1 tokens/s. No gain. Off by default |
-| Skipping expert data while loading by triggering llama.cpp's rule against prefetching | Instant load | The rule only applies with GPU layers. Not possible without a patch |
+| Skipping expert data while loading by triggering llama.cpp's rule against prefetching | Instant load | The rule only applies with GPU layers. Later we hid the names of the tensors instead, which [works](#the-same-memory-used-better) |
+| Compressing experts without loss | A third fewer bytes, as in one paper | Q4_K codes of Granite carry 3.86 of 4 bits. With scales, 94.6 % of the size would remain at best (`lab/entropy.py`). Not built |
+| Compute memory of a prompt step limited to a third of the expert cache | Safe choice | Too careful: with equal total memory, steps were faster up to an equal share |
 | Router scores as an eviction signal: a model fitted on two texts predicts the next use on the third | Closer to the optimum, because the router also scores experts that it does not choose | No effect. Hit rates with and without the scores differ by at most 0.3 points at 20, 35, 50 and 65 % capacity. The best fit is about 1 point above LFRU, the optimum 3 to 17 points. [`lab/`](../../lab) has the simulator |
 | Drafting with the threads meant for prompts (12 on 6 cores) | Faster check of a guess | One small batch stalled for 0.9 s, and runs varied by a factor of three. Drafts now use the threads for generation |
 | First comparison with llama-bench | | Lithium looked 8 % slower. Half of it was real (a thread pool created per graph, slow greedy sampling; both fixed), half was our mistake: llama-bench measured decode from an empty context |

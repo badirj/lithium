@@ -119,6 +119,9 @@ fn a_saved_conversation_continues_after_a_restart() {
         assert_eq!(got.text, expected.text);
         assert_eq!(got.stats.cached_tokens, expected.stats.cached_tokens);
         assert!(got.stats.cached_tokens > 10);
+        // Also in a session that was used before.
+        s.restore(&file).unwrap();
+        assert_eq!(ask(&mut s, then).text, expected.text);
 
         // Damaged files are refused, and the session can still be used.
         let mut bytes = std::fs::read(&file).unwrap();

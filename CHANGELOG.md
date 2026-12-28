@@ -26,7 +26,7 @@ before 1.0, minor versions may break APIs.
 
 ### Changed
 
-- Streamed models load without reading their experts: 0.7 instead of 5.9 seconds for Granite 1B on a SATA SSD.
+- Streamed models load without reading their experts: 0.7 instead of 5 seconds for Granite 1B on a SATA SSD.
 - Memory that a session has reserved but does not use yet is lent to the expert cache. `--expert-cache` is now the smallest size, not the largest.
 - Prompts of streamed models are read in steps of up to 2048 tokens instead of 256 to 512, if memory allows.
 - While some experts are read, ggml already computes with those that are there.

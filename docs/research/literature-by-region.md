@@ -18,10 +18,10 @@ Reports that did not know of each other named the same few ideas. We measured ea
 
 | Idea | Who points to it | What we did |
 |---|---|---|
-| Read a prompt in fewer, larger steps, because each step touches nearly all experts | Seoul (Layered Prefill), Huawei (MoE-CORE), llama.cpp #33946 and #35007 | **Built.** First token 1.5 to 2.7 times sooner, together with the next one |
-| Lend memory that is reserved for the conversation, but not used yet, to the experts | Nokia (WiSP), San Diego (VAMP), Colombo (Write, Return, Reserve), Budgeting Bytes | **Built.** Up to 2.8 times faster with a large context |
+| Read a prompt in fewer, larger steps, because each step touches nearly all experts | Seoul (Layered Prefill), Huawei (MoE-CORE), llama.cpp #33946 and #35007 | **Built.** First token 1.6 to 2.3 times sooner, together with the next one |
+| Lend memory that is reserved for the conversation, but not used yet, to the experts | Nokia (WiSP), San Diego (VAMP), Colombo (Write, Return, Reserve), Budgeting Bytes | **Built.** With a large context, 3.0 times faster in the same memory |
 | Compute with the tensors that are here while others are read | MIPT and Yandex, ds4, BigMoeOnEdge, llama.cpp #23324 | **Built.** 4 % here; phones should gain more, not measured |
-| Do not read the experts when loading | REAP (Edinburgh), ServerlessLLM (Edinburgh) | **Built.** Loading takes 0.7 instead of 5.9 seconds |
+| Do not read the experts when loading | REAP (Edinburgh), ServerlessLLM (Edinburgh) | **Built.** Loading takes 0.7 instead of 5 seconds |
 | Save the state of a conversation and continue later | Keio (Distributed Prompt Caching), Persistent Q4 KV | **Built**, with a checksum as proposed at the Institute of Science Tokyo |
 | Compress experts without loss | HKUST (SSD-LLaMA), IBM (ZipNN), Austin (LazyWeights) | **Refuted for Q4_K.** 3.86 of 4 bits are used, see below |
 | Predict and read the next layer's experts | Many | **Not built.** With storage busy all the time even a perfect oracle won almost nothing |
@@ -41,7 +41,7 @@ Our numbers are in [benchmarks](../benchmarks/README.md#the-same-memory-used-bet
 | [Lever](https://arxiv.org/abs/2605.16786) 2026 | Wang, Tsinghua | R | Chooses the draft tree by expected tokens per time | Dense models |
 | [Klotski](https://arxiv.org/abs/2502.06888) 2025 | Fang, Sun Yat-sen, HKUST, Huawei | R | Runs hot experts first, others as they arrive: 19.1 to 22.4 tokens/s | Several batches, GPU |
 | [MoEpic](https://arxiv.org/abs/2509.08342) 2025 | Yan | R | Caches the top part of more experts and loads the rest while computing | Needs a fast bus |
-| [Ripple](https://arxiv.org/abs/2410.19274) 2025 | Wang, Tsinghua | T | Phone flash is limited by the number of reads below 24 KB | Sparse models |
+| [Neuralink](https://arxiv.org/abs/2410.19274), first called Ripple, 2024 | Wang, Tsinghua | T | Phone flash is limited by the number of reads below 24 KB | Sparse models |
 | [PowerInfer-2](https://arxiv.org/abs/2406.06282) 2024 | Xue, SJTU | T | One I/O thread on a big core; several cost up to 40 % | One family of phones |
 | [ActiveFlow](https://arxiv.org/abs/2504.08378) 2025 | Jia, Central South, Tsinghua, Microsoft | T | The opposite: loader on a *little* core with io_uring | Changes the output |
 | [TZ-LLM](https://arxiv.org/abs/2511.13717) 2026 | Wang, SJTU | R | Starts the prompt while later layers still load: first token up to 41 % sooner | Dense models |
@@ -70,7 +70,7 @@ Our numbers are in [benchmarks](../benchmarks/README.md#the-same-memory-used-bet
 | [Distributed Prompt Caching](https://arxiv.org/abs/2602.22812) EuroMLSys 2026 | Matsutani, Keio | T | Saves the state of llama.cpp: first token after 0.87 instead of 12.59 s on a Pi Zero 2W | Slower over Wi-Fi on a Pi 5 |
 | [Bit flips in shared KV blocks](https://arxiv.org/abs/2604.17249) 2026 | Yamamoto, Institute of Science Tokyo | T | A flipped bit mostly gives plausible, wrong text. SHA-256 per block found 120 of 120 | Faults were injected |
 | [Expert tiering](https://arxiv.org/abs/2612.15161) 2026 | Nishiuchi | T | Prefetching raises traffic; with a quarter of the experts in memory this cancels the gain | |
-| [CLAP](https://ipsj.ixsq.nii.ac.jp/records/241056) 2024 | Suzuki, Kioxia | A | Polling and light threads for flash, up to 50 % more throughput | Databases, small reads |
+| CLAP, [IPSJ 241056](https://ipsj.ixsq.nii.ac.jp/records/241056) 2024 | Suzuki, Kioxia | A | Polling and light threads for flash, up to 50 % more throughput | Databases, small reads |
 | [AIFV codes](https://arxiv.org/abs/1507.08733) 2015 | Yamamoto, Tokyo | T | Beat Huffman codes | Cannot beat entropy |
 
 ## USA and Canada
@@ -107,14 +107,14 @@ Nothing on streamed experts from Poland, Czechia, Hungary, Romania, the Baltics,
 | Work | Who | Read | Finding | Limits |
 |---|---|---|---|---|
 | [REAP](https://arxiv.org/abs/2101.09355) 2021 | Ustiugov, Edinburgh, EPFL | T | Records which pages a start touches and reads them at once: 3.7 times faster | Server functions |
-| [ServerlessLLM](https://arxiv.org/abs/2401.14351) OSDI 2024 | Edinburgh | R | Direct reads of 16 MB, staged: loads 3.6 to 8.2 times faster | Loads everything |
+| [ServerlessLLM](https://arxiv.org/abs/2401.14351) OSDI 2024 | Fu, Edinburgh | R | Direct reads of 16 MB, staged: loads 3.6 to 8.2 times faster | Loads everything |
 | [MoE-Infinity](https://arxiv.org/abs/2401.14361) 2024 | Xue, Edinburgh | R | Matches the history of experts with earlier requests | RAM to GPU |
 | [PACER](https://arxiv.org/abs/2612.02987) 2026 | Oliveira, Huawei Zürich, ETH | R | Prefetches only with idle bandwidth; that step alone gives at most 7 % | Simulated flash |
 | [HBFetch](https://arxiv.org/abs/2612.17137) 2026 | Atassi, Oxford | R | The gain ends when a transfer takes longer than a layer | Simulated |
 | [AdapLLM](https://arxiv.org/abs/2612.22987) 2026 | Luo, St Andrews | R | Reads later layers while computing, and removes I/O threads that slow computing: 2.0 times | Dense, changes the output |
 | [io_uring for databases](https://arxiv.org/abs/2512.04859) 2025 | Jasny, Darmstadt, Munich | R | Replacing the calls gives 6 %, a new design up to 2 times | Eight fast SSDs |
 | [Layered LRU](https://arxiv.org/abs/2509.02408) 2025 | Angelopoulos, CNRS, Lyon | R | Theory of caches for layers: a fixed share per layer can be 3 times worse | |
-| [KVSwap](https://arxiv.org/abs/2511.11907) 2025 | Leeds | R | A KV cache on eMMC works only if few entries are read | Changes the output |
+| [KVSwap](https://arxiv.org/abs/2511.11907) 2025 | Zhang, Leeds | R | A KV cache on eMMC works only if few entries are read | Changes the output |
 | [KV retention](https://github.com/aFEeki/unikv-measurement) 2026 | Ekinci, Sabancı, Türkiye | R | A second store in the same memory is slower than simply a larger cache | One laptop |
 | [Loading models safely](https://arxiv.org/abs/2509.06703) 2025 | Digregorio, Milan | R | Six new holes in model loaders; scanners miss attacks | |
 

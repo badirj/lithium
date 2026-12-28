@@ -93,6 +93,11 @@ fn abi() {
                 (r["text"].as_str(), r["finish"].as_str()),
                 (Some(&*text), Some("stop"))
             );
+            let file = home.path().join("chat.session");
+            let file = c(file.to_str().unwrap());
+            assert_eq!(lithium_session_save(s, file.as_ptr()), 0);
+            assert_eq!(lithium_session_restore(s, c("missing").as_ptr()), -1);
+            assert_eq!(lithium_session_restore(s, file.as_ptr()), 0);
             assert_eq!(lithium_session_reset(s), 0);
             let r = take(lithium_session_generate(
                 s,

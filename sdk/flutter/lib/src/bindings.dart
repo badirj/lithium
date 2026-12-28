@@ -57,6 +57,10 @@ class Bindings {
         sessionReset =
             lib.lookupFunction<Int Function(Pointer<Void>), int Function(Pointer<Void>)>(
                 'lithium_session_reset'),
+        sessionSave = lib.lookupFunction<Int Function(Pointer<Void>, Pointer<Utf8>),
+            int Function(Pointer<Void>, Pointer<Utf8>)>('lithium_session_save'),
+        sessionRestore = lib.lookupFunction<Int Function(Pointer<Void>, Pointer<Utf8>),
+            int Function(Pointer<Void>, Pointer<Utf8>)>('lithium_session_restore'),
         sessionFree =
             lib.lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>(
                 'lithium_session_free');
@@ -87,6 +91,8 @@ class Bindings {
       Pointer<NativeFunction<TextCallbackC>>, Pointer<Void>) sessionGenerate;
   final int Function(Pointer<Void>) sessionCancel;
   final int Function(Pointer<Void>) sessionReset;
+  final int Function(Pointer<Void>, Pointer<Utf8>) sessionSave;
+  final int Function(Pointer<Void>, Pointer<Utf8>) sessionRestore;
   final void Function(Pointer<Void>) sessionFree;
 
   String error() => lastError().toDartString();

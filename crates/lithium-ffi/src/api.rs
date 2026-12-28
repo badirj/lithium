@@ -224,6 +224,14 @@ impl ApiSession {
     pub fn reset(&self) {
         self.lock().reset();
     }
+
+    pub fn save(&self, path: &str) -> Result<()> {
+        self.lock().save(path.as_ref()).map_err(text)
+    }
+
+    pub fn restore(&self, path: &str) -> Result<()> {
+        self.lock().restore(path.as_ref()).map_err(text)
+    }
 }
 
 fn result(g: &Generation) -> Value {

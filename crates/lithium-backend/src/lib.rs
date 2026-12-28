@@ -144,7 +144,7 @@ impl SamplingParams {
     }
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChatMessage {
     pub role: String,
     pub content: String,
@@ -272,5 +272,15 @@ pub trait Session: Send {
     /// Forget everything from `position` on. False if the model cannot rewind; the session is then
     /// empty.
     fn truncate(&mut self, position: u32) -> bool;
+    /// Write the state of the sequence and its tokens to a new file.
+    fn save(&mut self, _path: &Path, _tokens: &[Token]) -> Result<()> {
+        Err(BackendError::Unsupported("saving a session".into()))
+    }
+    /// Replace the sequence by one that [`Self::save`] has written, and return its tokens. The caller has
+    /// checked that the file is intact and was written with the same model and settings. Data may follow
+    /// the state in the file.
+    fn restore(&mut self, _path: &Path, _tokens: usize) -> Result<Vec<Token>> {
+        Err(BackendError::Unsupported("restoring a session".into()))
+    }
     fn set_threads(&mut self, threads: u32, threads_batch: u32);
 }

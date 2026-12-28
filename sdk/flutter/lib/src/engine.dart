@@ -208,6 +208,27 @@ class LithiumSession {
     _native.sessionReset(_pointer(_open));
   }
 
+  /// Write the conversation to the file at [path], for example when the app is
+  /// paused, so that [restore] can continue it after the app was killed. The
+  /// file contains the conversation in readable form.
+  Future<void> save(String path) => _file(path, restore: false);
+
+  /// Continue a conversation from the file at [path] without reading it again.
+  /// Needs the same model, settings and version of Lithium, and otherwise
+  /// throws; the session is then empty.
+  Future<void> restore(String path) => _file(path, restore: true);
+
+  Future<void> _file(String file, {required bool restore}) async {
+    await _running;
+    final done = Completer<void>();
+    _running = done.future;
+    try {
+      await _fileWork(_path, _open, file, restore);
+    } finally {
+      done.complete();
+    }
+  }
+
   /// Stop a running generation and release the session.
   Future<void> dispose() async {
     if (_handle == 0) return;
@@ -222,6 +243,15 @@ class LithiumSession {
 typedef _Work = void Function(SendPort port, int stop);
 
 // These closures travel to another isolate, so they are built where nothing else can be captured.
+
+Future<void> _fileWork(String? path, int session, String file, bool restore) =>
+    Isolate.run(() => using((arena) {
+          final n = Bindings.open(path);
+          final call = restore ? n.sessionRestore : n.sessionSave;
+          if (call(_pointer(session), file.toNativeUtf8(allocator: arena)) != 0) {
+            throw LithiumException(n.error());
+          }
+        }));
 
 _Work _downloadWork(String? path, int engine, String model) => (port, stop) {
       final n = Bindings.open(path);

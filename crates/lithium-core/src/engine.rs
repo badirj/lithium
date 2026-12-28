@@ -14,6 +14,7 @@ use lithium_registry::Registry;
 use lithium_storage::{Gguf, Value};
 use serde::Serialize;
 
+use crate::saved::{self, Key};
 use crate::session::Session;
 use crate::{Error, Result};
 
@@ -58,6 +59,8 @@ pub struct Engine {
 /// A model in memory. It is unloaded when the engine and all sessions have let go of it.
 pub struct LoadedModel {
     id: String,
+    path: PathBuf,
+    backend: String,
     plan: Plan,
     inner: Arc<dyn BackendModel>,
     budget: MemoryBudget,
@@ -104,6 +107,15 @@ impl LoadedModel {
     fn touch(&self) {
         let now = self.clock.fetch_add(1, Ordering::Relaxed);
         self.last_used.store(now, Ordering::Relaxed);
+    }
+
+    /// Identifies what a saved state depends on.
+    pub(crate) fn key(&self) -> Result<Key> {
+        Ok(Key {
+            model: saved::fingerprint(&self.path)?,
+            backend: self.backend.clone(),
+            kv_type: self.plan.session.kv_type,
+        })
     }
 
     pub(crate) fn busy(&self) -> Busy<'_> {
@@ -309,6 +321,8 @@ impl Engine {
         let inner = self.backend.load(&path, &plan.load, progress)?;
         let model = Arc::new(LoadedModel {
             id: reference.to_owned(),
+            path,
+            backend: self.backend.capabilities().version,
             plan,
             inner,
             budget: self.budget.clone(),

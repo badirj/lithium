@@ -636,6 +636,17 @@ bool lth_memory_truncate(lth_ctx * ctx, int32_t from_pos) {
     return llama_memory_seq_rm(mem, 0, from_pos, -1);
 }
 
+bool lth_ctx_save(lth_ctx * ctx, const char * path, const int32_t * tokens, size_t n) {
+    const call c;
+    return c.ok && llama_state_seq_save_file(ctx->inner, path, 0, tokens, n) > 0;
+}
+
+bool lth_ctx_restore(lth_ctx * ctx, const char * path, int32_t * tokens, size_t n) {
+    const call c;
+    size_t found = 0;
+    return c.ok && llama_state_seq_load_file(ctx->inner, path, 0, tokens, n, &found) > 0 && found == n;
+}
+
 void lth_ctx_memory(const lth_ctx * ctx, lth_memory * out) {
     *out = {};
     const call c;

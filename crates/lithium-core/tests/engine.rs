@@ -88,6 +88,56 @@ fn conversation_reuses_the_prefix_and_streams() {
     assert_eq!((d.finish, n), (FinishReason::Cancelled, 3));
 }
 
+/// A restored session continues exactly like one that never ended, also with streamed experts.
+#[test]
+fn a_saved_conversation_continues_after_a_restart() {
+    let Some(f) = fixture(1200) else { return };
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("sohbet ü.session");
+    let streamed = Request {
+        expert_cache: Some(400 << 20),
+        kv_type: Some(KvType::Q8),
+        ..small()
+    };
+    for (model, request) in [(&f.dense, small()), (&f.moe, streamed)] {
+        let ask = |s: &mut Session, text: &str| s.chat(text, &greedy(24), &mut |_| true).unwrap();
+        let first = "Write one sentence about a lighthouse. /no_think";
+        let then = "Now one about its keeper. /no_think";
+        let m = f.engine.load(model, &request).unwrap();
+        let mut s = m.session().unwrap();
+        assert!(s.save(&file).is_err(), "there is nothing to save yet");
+        ask(&mut s, first);
+        s.save(&file).unwrap();
+        let expected = ask(&mut s, then);
+        let history = s.history().to_vec();
+        drop(s);
+
+        let mut s = m.session().unwrap();
+        s.restore(&file).unwrap();
+        assert_eq!(s.history(), &history[..2]);
+        let got = ask(&mut s, then);
+        assert_eq!(got.text, expected.text);
+        assert_eq!(got.stats.cached_tokens, expected.stats.cached_tokens);
+        assert!(got.stats.cached_tokens > 10);
+
+        // Damaged files are refused, and the session can still be used.
+        let mut bytes = std::fs::read(&file).unwrap();
+        let middle = bytes.len() / 2;
+        bytes[middle] ^= 1;
+        std::fs::write(&file, &bytes).unwrap();
+        assert!(matches!(s.restore(&file), Err(Error::SavedSession(_))));
+        assert!(s.history().is_empty());
+        ask(&mut s, first);
+        s.save(&file).unwrap();
+        drop((s, m));
+        f.engine.relieve_pressure(PressureLevel::Warning);
+    }
+    // The file now belongs to the streamed model.
+    let m = f.engine.load(&f.dense, &small()).unwrap();
+    let refused = m.session().unwrap().restore(&file);
+    assert!(refused.unwrap_err().to_string().contains("another model"));
+}
+
 #[test]
 fn models_share_one_budget() {
     let Some(f) = fixture(1000) else { return };

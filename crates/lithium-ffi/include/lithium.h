@@ -57,6 +57,11 @@ char *            lithium_session_generate(const lithium_session * session, cons
 char *            lithium_session_embed(const lithium_session * session, const char * text);
 int               lithium_session_cancel(const lithium_session * session);
 int               lithium_session_reset(const lithium_session * session);
+/* Write the conversation to a file, and continue it later from there, also in another process.
+ * Restoring needs the same model, KV cache type and library version, and otherwise fails; the session
+ * is then empty. The file contains the conversation in readable form. Both return 0 or -1. */
+int               lithium_session_save(const lithium_session * session, const char * path);
+int               lithium_session_restore(const lithium_session * session, const char * path);
 void              lithium_session_free(lithium_session * session);
 
 #ifdef __cplusplus

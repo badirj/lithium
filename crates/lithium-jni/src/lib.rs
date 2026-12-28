@@ -227,6 +227,34 @@ pub extern "system" fn Java_io_github_badirj_lithium_Native_sessionReset<'l>(
 }
 
 #[unsafe(no_mangle)]
+pub extern "system" fn Java_io_github_badirj_lithium_Native_sessionSave<'l>(
+    mut env: JNIEnv<'l>,
+    _: JClass<'l>,
+    session: jlong,
+    path: JString<'l>,
+) {
+    guard(&mut env, (), |env| {
+        let path = string(env, &path)?;
+        // SAFETY: the Kotlin class passes a live handle.
+        unsafe { handle::<ApiSession>(session) }?.save(&path)
+    });
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_io_github_badirj_lithium_Native_sessionRestore<'l>(
+    mut env: JNIEnv<'l>,
+    _: JClass<'l>,
+    session: jlong,
+    path: JString<'l>,
+) {
+    guard(&mut env, (), |env| {
+        let path = string(env, &path)?;
+        // SAFETY: the Kotlin class passes a live handle.
+        unsafe { handle::<ApiSession>(session) }?.restore(&path)
+    });
+}
+
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_io_github_badirj_lithium_Native_sessionFree<'l>(
     mut env: JNIEnv<'l>,
     _: JClass<'l>,

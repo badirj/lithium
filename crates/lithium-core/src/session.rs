@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -12,6 +13,7 @@ use serde::Serialize;
 
 use crate::draft::Drafter;
 use crate::engine::LoadedModel;
+use crate::saved::{self, Trailer};
 use crate::text::TextStream;
 use crate::{Error, Result};
 
@@ -148,6 +150,61 @@ impl Session {
 
     pub fn history(&self) -> &[ChatMessage] {
         &self.history
+    }
+
+    /// Replace the conversation that [`Self::chat`] continues, for example to begin with a system
+    /// message.
+    pub fn set_history(&mut self, history: Vec<ChatMessage>) {
+        self.history = history;
+    }
+
+    /// Write the conversation and its state to a file, so that [`Self::restore`] can continue it later.
+    /// The size grows with the text; a file at `path` is replaced once the new one is complete.
+    ///
+    /// The file contains the conversation in readable form. Keep it where only the user can read it.
+    pub fn save(&mut self, path: &Path) -> Result<()> {
+        if self.cached.is_empty() {
+            return Err(Error::SavedSession("there is no conversation yet".into()));
+        }
+        let trailer = Trailer {
+            key: self.model.key()?,
+            tokens: self.cached.len(),
+            history: self.history.clone(),
+        };
+        let (inner, cached) = (&mut self.inner, &self.cached);
+        saved::write(path, &trailer, |p| Ok(inner.save(p, cached)?))
+    }
+
+    /// Continue a conversation from a file of [`Self::save`]. The answers are the same as if the session
+    /// had never ended. Needs the same model file, KV cache type and version of Lithium's backend, and a
+    /// context that is large enough. After an error the session is empty.
+    pub fn restore(&mut self, path: &Path) -> Result<()> {
+        self.reset();
+        let t = saved::read(path)?;
+        let key = self.model.key()?;
+        if t.key.model != key.model {
+            return Err(Error::SavedSession("it belongs to another model".into()));
+        }
+        if t.key != key {
+            return Err(Error::SavedSession(format!(
+                "it was made with llama.cpp {} and a {:?} KV cache, not with {} and {:?}",
+                t.key.backend, t.key.kv_type, key.backend, key.kv_type
+            )));
+        }
+        if t.tokens > self.inner.context_size() as usize {
+            return Err(BackendError::ContextFull.into());
+        }
+        let model = self.model.clone();
+        let _busy = model.busy();
+        match self.inner.restore(path, t.tokens) {
+            Ok(tokens) => self.cached = tokens,
+            Err(e) => {
+                self.inner.truncate(0);
+                return Err(e.into());
+            }
+        }
+        self.history = t.history;
+        Ok(())
     }
 
     /// Forget the conversation and the KV cache.

@@ -39,6 +39,10 @@ public final class Smoke {
             });
             check(text.toString().contains("Paris"), text.toString());
             check(result.contains("\"finish\":\"stop\""), result);
+            Native.sessionSave(session, home + "/chat.session");
+            Native.sessionReset(session);
+            Native.sessionRestore(session, home + "/chat.session");
+            check(failure(() -> Native.sessionRestore(session, home + "/none")).contains("saved"), "none");
             Native.sessionReset(session);
             check(Native.sessionGenerate(session, input, t -> false).contains("cancelled"), "stop");
             Native.sessionReset(session);

@@ -254,6 +254,34 @@ pub unsafe extern "C" fn lithium_session_reset(session: *const ApiSession) -> c_
 }
 
 /// # Safety
+/// `session` is a live handle and `path` is NUL-terminated.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn lithium_session_save(
+    session: *const ApiSession,
+    path: *const c_char,
+) -> c_int {
+    // SAFETY: promised by the caller.
+    guard(-1, || unsafe {
+        handle(session)?.save(string(path)?)?;
+        Ok(0)
+    })
+}
+
+/// # Safety
+/// `session` is a live handle and `path` is NUL-terminated.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn lithium_session_restore(
+    session: *const ApiSession,
+    path: *const c_char,
+) -> c_int {
+    // SAFETY: promised by the caller.
+    guard(-1, || unsafe {
+        handle(session)?.restore(string(path)?)?;
+        Ok(0)
+    })
+}
+
+/// # Safety
 /// `session` is null or a live handle that no thread is using.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn lithium_session_free(session: *mut ApiSession) {

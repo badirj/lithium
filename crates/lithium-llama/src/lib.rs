@@ -113,10 +113,7 @@ impl Backend for LlamaBackend {
         progress: &mut dyn FnMut(f32) -> bool,
     ) -> Result<Arc<dyn Model>> {
         let load_err = |e: &dyn std::fmt::Display| BackendError::Load(e.to_string());
-        let c_path = path
-            .to_str()
-            .and_then(|p| CString::new(p).ok())
-            .ok_or_else(|| BackendError::Load("path is not valid UTF-8".into()))?;
+        let c_path = path_string(path).map_err(BackendError::Load)?;
 
         // llama.cpp counts streamed experts in its progress, but never loads them.
         let mut speed = 1.0;
@@ -196,6 +193,12 @@ impl Backend for LlamaBackend {
             in_use: AtomicBool::new(false),
         }))
     }
+}
+
+fn path_string(path: &Path) -> std::result::Result<CString, String> {
+    path.to_str()
+        .and_then(|s| CString::new(s).ok())
+        .ok_or_else(|| format!("{} is not valid UTF-8", path.display()))
 }
 
 /// Connects llama.cpp's callbacks to the expert store. A callback cannot return an error, so the
@@ -834,6 +837,35 @@ impl Session for LlamaSession {
             }
         }
         ok
+    }
+
+    fn save(&mut self, path: &Path, tokens: &[Token]) -> Result<()> {
+        let c_path = path_string(path).map_err(BackendError::Session)?;
+        // SAFETY: valid handle and path; pointer and length describe `tokens`.
+        let ok = unsafe {
+            ffi::lth_ctx_save(
+                self.raw.as_ptr(),
+                c_path.as_ptr(),
+                tokens.as_ptr(),
+                tokens.len(),
+            )
+        };
+        ok.then_some(())
+            .ok_or_else(|| BackendError::Session("the state could not be written (see log)".into()))
+    }
+
+    fn restore(&mut self, path: &Path, tokens: usize) -> Result<Vec<Token>> {
+        let c_path = path_string(path).map_err(BackendError::Session)?;
+        self.truncate(0);
+        // The state fills as many cells as a batch of these tokens would.
+        self.before_batch(1, tokens as u64)?;
+        let mut out = vec![0; tokens];
+        // SAFETY: valid handle and path; pointer and length describe `out`.
+        let ok = unsafe {
+            ffi::lth_ctx_restore(self.raw.as_ptr(), c_path.as_ptr(), out.as_mut_ptr(), tokens)
+        };
+        ok.then_some(out)
+            .ok_or_else(|| BackendError::Session("the state could not be read (see log)".into()))
     }
 
     fn set_threads(&mut self, threads: u32, threads_batch: u32) {

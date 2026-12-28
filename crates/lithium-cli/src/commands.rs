@@ -10,7 +10,7 @@ use lithium_core::registry::{Progress, Registry, RegistryError};
 use lithium_core::storage::{Gguf, probe_storage};
 use lithium_core::{
     ChatMessage, Engine, EngineConfig, GenerateOptions, Generation, PolicyKind, Request,
-    SamplingParams, hardware,
+    SamplingParams, Session, hardware,
 };
 use lithium_moe::sim::{Trace, simulate, simulate_optimal, simulate_prediction};
 use lithium_server::{ApiServer, ServerConfig};
@@ -395,7 +395,7 @@ impl App {
                 o.write_all(t.as_bytes()).and_then(|()| o.flush()).is_ok()
             }
         };
-        let mut messages: Vec<ChatMessage> = a
+        let system: Vec<ChatMessage> = a
             .system
             .iter()
             .map(|s| ChatMessage {
@@ -403,17 +403,21 @@ impl App {
                 content: s.clone(),
             })
             .collect();
-        let user = |content: String| ChatMessage {
-            role: "user".into(),
-            content,
+        session.set_history(system.clone());
+        if let Some(file) = a.session.as_ref().filter(|f| f.exists()) {
+            session.restore(file)?;
+        }
+        let save = |session: &mut Session| match &a.session {
+            Some(file) if !session.history().is_empty() => session.save(file),
+            _ => Ok(()),
         };
         if let Some(p) = &a.prompt {
             let g = if a.raw {
                 session.generate(p, &opts, &mut show)?
             } else {
-                messages.push(user(p.clone()));
-                session.complete_chat(&messages, &opts, &mut show)?
+                session.chat(p, &opts, &mut show)?
             };
+            save(&mut session)?;
             if self.json {
                 return print_json(&json!({"result": g, "plan": model.plan()}));
             }
@@ -430,40 +434,36 @@ impl App {
             "Profile {}. Type /exit to leave, /reset to start over.",
             model.plan().profile.name()
         );
-        let fixed = messages.len();
+        let mut changed = false;
         loop {
             eprint!("> ");
             let mut line = String::new();
-            if std::io::stdin().read_line(&mut line)? == 0 {
-                return Ok(());
-            }
+            let end = std::io::stdin().read_line(&mut line)? == 0;
             match line.trim() {
+                "/exit" => break,
+                _ if end => break,
                 "" => continue,
-                "/exit" => return Ok(()),
                 "/reset" => {
-                    messages.truncate(fixed);
                     session.reset();
-                    continue;
+                    session.set_history(system.clone());
+                    changed = false;
                 }
-                text => messages.push(user(text.to_owned())),
-            }
-            match session.complete_chat(&messages, &opts, &mut show) {
-                Ok(g) => {
-                    println!();
-                    if a.stats {
-                        print_stats(&g);
+                text => match session.chat(text, &opts, &mut show) {
+                    Ok(g) => {
+                        changed = true;
+                        println!();
+                        if a.stats {
+                            print_stats(&g);
+                        }
                     }
-                    messages.push(ChatMessage {
-                        role: "assistant".into(),
-                        content: g.text,
-                    });
-                }
-                Err(e) => {
-                    messages.pop();
-                    eprintln!("error: {e}. Use /reset to start over.");
-                }
+                    Err(e) => eprintln!("error: {e}. Use /reset to start over."),
+                },
             }
         }
+        if changed {
+            save(&mut session)?;
+        }
+        Ok(())
     }
 
     fn optimize(&self, model: &str, rounds: u32, c: &ConfigArgs) -> Result {

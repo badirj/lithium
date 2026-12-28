@@ -165,4 +165,17 @@ public final class LithiumSession: @unchecked Sendable {
 
     /// Forget the conversation.
     public func reset() { _ = lithium_session_reset(handle) }
+
+    /// Write the conversation to a file, for example when the app goes to the background, so that
+    /// `restore` can continue it after the app was ended. The file contains the conversation in readable
+    /// form.
+    public func save(to file: URL) throws {
+        guard lithium_session_save(handle, file.path) == 0 else { throw LithiumError.last() }
+    }
+
+    /// Continue a conversation from a file without reading it again. Needs the same model, settings and
+    /// version of Lithium, and otherwise throws; the session is then empty.
+    public func restore(from file: URL) throws {
+        guard lithium_session_restore(handle, file.path) == 0 else { throw LithiumError.last() }
+    }
 }

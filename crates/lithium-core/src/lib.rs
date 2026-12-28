@@ -16,6 +16,7 @@
 
 mod draft;
 mod engine;
+mod saved;
 mod session;
 mod text;
 
@@ -48,6 +49,8 @@ pub enum Error {
     Gguf(#[from] lithium_storage::GgufError),
     #[error("{0}")]
     UnsupportedDevice(String),
+    #[error("saved session: {0}")]
+    SavedSession(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

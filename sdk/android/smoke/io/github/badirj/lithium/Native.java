@@ -12,6 +12,8 @@ final class Native {
     static native String sessionGenerate(long session, String input, TextSink sink);
     static native void sessionCancel(long session);
     static native void sessionReset(long session);
+    static native void sessionSave(long session, String path);
+    static native void sessionRestore(long session, String path);
     static native void sessionFree(long session);
 
     interface TextSink {

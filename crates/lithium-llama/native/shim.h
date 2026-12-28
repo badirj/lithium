@@ -116,6 +116,9 @@ int32_t      lth_decode(lth_ctx * ctx, const int32_t * tokens, int32_t n, int32_
 const float * lth_logits(lth_ctx * ctx, int32_t index);
 const float * lth_embeddings(lth_ctx * ctx);
 bool         lth_memory_truncate(lth_ctx * ctx, int32_t from_pos);
+// Write the sequence and its tokens to a file, or replace the sequence by the one in a file.
+bool         lth_ctx_save(lth_ctx * ctx, const char * path, const int32_t * tokens, size_t n);
+bool         lth_ctx_restore(lth_ctx * ctx, const char * path, int32_t * tokens, size_t n);
 void         lth_ctx_memory(const lth_ctx * ctx, lth_memory * out);
 // Only for models with an expert host, and empty before the first evaluation has succeeded. Both return
 // the number of ranges and write at most `cap`.

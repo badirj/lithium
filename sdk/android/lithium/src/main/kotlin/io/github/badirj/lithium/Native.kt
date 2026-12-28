@@ -28,5 +28,7 @@ internal object Native {
     @JvmStatic external fun sessionGenerate(session: Long, input: String, sink: TextSink): String
     @JvmStatic external fun sessionCancel(session: Long)
     @JvmStatic external fun sessionReset(session: Long)
+    @JvmStatic external fun sessionSave(session: Long, path: String)
+    @JvmStatic external fun sessionRestore(session: Long, path: String)
     @JvmStatic external fun sessionFree(session: Long)
 }

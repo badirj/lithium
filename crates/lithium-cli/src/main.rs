@@ -182,6 +182,10 @@ struct RunArgs {
     temperature: f32,
     #[arg(long)]
     seed: Option<u32>,
+    /// Continue the conversation in this file if it exists, and save it there at the end. The file
+    /// contains the conversation in readable form.
+    #[arg(long, conflicts_with = "raw")]
+    session: Option<PathBuf>,
     /// Print speed and memory after each answer.
     #[arg(long)]
     stats: bool,

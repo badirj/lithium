@@ -1,5 +1,6 @@
 package io.github.badirj.lithium
 
+import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.awaitClose
@@ -86,6 +87,22 @@ class LithiumSession internal constructor(
 
     /** Forget the conversation. */
     suspend fun reset() = withContext(dispatcher) { handle.use(Native::sessionReset) }
+
+    /**
+     * Write the conversation to [file], for example in `onStop`, so that [restore] can continue it after
+     * the app was killed. The file contains the conversation in readable form: use `noBackupFilesDir`.
+     */
+    suspend fun save(file: File) = withContext(dispatcher) {
+        handle.use { Native.sessionSave(it, file.path) }
+    }
+
+    /**
+     * Continue a conversation from [file] without reading it again. Needs the same model, settings and
+     * version of Lithium, and otherwise throws; the session is then empty.
+     */
+    suspend fun restore(file: File) = withContext(dispatcher) {
+        handle.use { Native.sessionRestore(it, file.path) }
+    }
 
     /** Stops a running generation and waits for it. */
     override fun close() {

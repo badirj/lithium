@@ -157,6 +157,8 @@ unsafe extern "C" {
         err_cap: usize,
     ) -> *mut Ctx;
     pub fn lth_ctx_free(ctx: *mut Ctx);
+    pub fn lth_ctx_save(ctx: *mut Ctx, path: *const c_char, tokens: *const i32, n: usize) -> bool;
+    pub fn lth_ctx_restore(ctx: *mut Ctx, path: *const c_char, tokens: *mut i32, n: usize) -> bool;
     pub fn lth_ctx_memory(ctx: *const Ctx, out: *mut Memory);
     pub fn lth_ctx_kv(ctx: *const Ctx, out: *mut Range, cap: usize) -> usize;
     pub fn lth_ctx_scratch(ctx: *const Ctx, out: *mut Range, cap: usize) -> usize;

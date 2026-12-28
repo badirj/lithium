@@ -3,8 +3,8 @@
     lithium moe trace granite-1b-moe -o trace.txt --text FILE
     python lab/cache.py trace.txt --sizes 20,35,50
 
-A trace has one line per layer and evaluation: which experts the router chose, and optionally the
-router's score of every expert. `Lru`, `Lfu` and `Lfru` do what `lithium moe simulate` does and are
+A trace has one line per layer and evaluation: which experts the router chose, how many tokens chose
+each (`7*3`), and optionally the router's score of every expert. `Lru`, `Lfu` and `Lfru` do what `lithium moe simulate` does and are
 checked against it, so a policy of your own is compared with numbers that you can trust.
 
 Your own policy: copy a class, change `score`, and pass it with --policy lab/my_policy.py:MyPolicy.
@@ -21,17 +21,40 @@ class Visit(NamedTuple):
     layer: int
     experts: list
     scores: list
+    counts: list = ()
+
+
+class Trace(list):
+    """Visits, plus the number of experts of the whole model and the marks (visit, label)."""
+
+    experts, marks = 0, ()
+
+    def capacity(self):
+        """Experts that a full cache holds. Old traces do not name the model's number, so for them it
+        is what was seen, which is too small if the text did not use every expert."""
+        return max(self.experts, len({(v.layer, e) for v in self for e in v.experts}))
 
 
 def read_trace(path):
-    visits = []
+    trace = Trace()
+    trace.marks = []
     with open(path, encoding="utf-8") as f:
         for line in f:
+            if line.startswith("#"):
+                word, _, value = line[1:].strip().partition(" ")
+                if word == "experts":
+                    trace.experts = int(value)
+                elif word == "mark":
+                    trace.marks.append((len(trace), value))
+                continue
+            if line.startswith("@"):  # the tokens of the next evaluation
+                continue
             layer, rest = line.strip().split(":", 1)
             experts, _, scores = rest.partition("|")
-            visits.append(Visit(int(layer), [int(e) for e in experts.split(",")],
-                                [float(s) for s in scores.split(",") if s]))
-    return visits
+            items = [e.partition("*") for e in experts.split(",")]
+            trace.append(Visit(int(layer), [int(e) for e, _, _ in items],
+                               [float(s) for s in scores.split(",") if s], [int(n or 1) for _, _, n in items]))
+    return trace
 
 
 class Policy:
@@ -154,7 +177,7 @@ def main():
     print("|---|---:|" + "---:|" * (len(policies) + 1))
     for path in a.traces:
         visits = read_trace(path)
-        experts = len({(v.layer, e) for v in visits for e in v.experts})
+        experts = visits.capacity()
         widest = max(len(v.experts) for v in visits)
         for size in map(int, a.sizes.split(",")):
             slots = max(experts * size // 100, widest)

@@ -491,6 +491,9 @@ impl Session for LlamaSession {
         if position as usize + tokens.len() > self.context_size() as usize {
             return Err(BackendError::ContextFull);
         }
+        if let Some(b) = &self.lease.0.experts {
+            b.store.begin(tokens);
+        }
         // SAFETY: valid handle; pointer and length describe `tokens`.
         let rc = unsafe {
             ffi::lth_decode(

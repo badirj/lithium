@@ -7,7 +7,7 @@ on:
     inputs:
       experiment:
         type: choice
-        options: [ternary, olmoe]
+        options: [ternary, olmoe, routing]
         required: true
 
 permissions:
@@ -84,3 +84,27 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "olmoe-${{ matrix.os }}", path: results }
+
+  # Which experts do models use in chats? Traces for docs/research/adaptive-cache.md.
+  routing:
+    if: inputs.experiment == 'routing'
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [olmoe, granite-3b, gpt-oss, qwen3-30b]
+        load: [phases, languages, mixed]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - run: cargo build --release --locked -p lithium-cli --features native
+      - run: python3 scripts/fetch_chats.py -o chats
+      - run: df -h . && scripts/fetch_test_models.sh models ${{ matrix.model }}
+      - name: Record
+        run: |
+          mkdir results; m=$(echo models/*.gguf); cache=; [ "$(stat -c %s "$m")" -lt 8000000000 ] || cache="--expert-cache 8G"
+          target/release/lithium moe trace "$m" -o "results/${{ matrix.model }}-${{ matrix.load }}-test.txt" --chats "chats/${{ matrix.load }}-test.jsonl" --routing-only --context 4096 $cache
+          gzip results/*.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "routing-${{ matrix.model }}-${{ matrix.load }}", path: results }

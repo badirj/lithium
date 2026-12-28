@@ -232,6 +232,15 @@ impl ExpertStore {
         self.file.is_direct()
     }
 
+    /// Tell the store which tokens the next evaluation processes.
+    pub fn begin(&self, tokens: &[i32]) {
+        if self.config.record_trace {
+            let mut s = self.lock();
+            let at = s.trace.visits.len();
+            s.trace.batches.push((at, tokens.to_vec()));
+        }
+    }
+
     /// Make the experts resident. When this returns Ok, their weights can be read until the next
     /// call. `scores` is the router's score of every expert; it is only recorded.
     pub fn ensure(
@@ -246,14 +255,18 @@ impl ExpertStore {
             return Ok(());
         };
         let n = slabs[0].info.experts as usize;
-        let mut wanted = vec![false; n];
+        // How many tokens want each expert.
+        let mut wanted = vec![0u32; n];
         for &expert in ids {
             match usize::try_from(expert).ok().and_then(|e| wanted.get_mut(e)) {
-                Some(w) => *w = true,
+                Some(w) => *w += 1,
                 None => return Err(ExpertStoreError::BadExpert { layer, expert }),
             }
         }
-        let experts: Vec<u16> = (0..n).filter(|&e| wanted[e]).map(|e| e as u16).collect();
+        let experts: Vec<u16> = (0..n)
+            .filter(|&e| wanted[e] > 0)
+            .map(|e| e as u16)
+            .collect();
         let key = |expert| ExpertKey {
             layer: key_layer,
             expert,
@@ -266,6 +279,11 @@ impl ExpertStore {
             s.trace.visits.push(Visit {
                 layer: key_layer,
                 experts: experts.clone(),
+                counts: if ids.len() == experts.len() {
+                    Vec::new()
+                } else {
+                    experts.iter().map(|&e| wanted[usize::from(e)]).collect()
+                },
                 scores: scores.map(<[f32]>::to_vec).unwrap_or_default(),
             });
         }
@@ -288,7 +306,7 @@ impl ExpertStore {
         let candidates = s
             .resident
             .iter()
-            .filter(|k| k.layer != key_layer || !wanted[usize::from(k.expert)])
+            .filter(|k| k.layer != key_layer || wanted[usize::from(k.expert)] == 0)
             .map(|&k| (k, self.cost[&k.layer]));
         for (k, bytes) in s.policy.victims(candidates, &s.layer_use, over) {
             self.evict(&mut s.resident, k)?;
@@ -384,7 +402,13 @@ impl ExpertStore {
 
     /// Routing decisions recorded so far; empty unless `record_trace` is set.
     pub fn trace(&self) -> Trace {
-        self.lock().trace.clone()
+        let mut t = self.lock().trace.clone();
+        t.experts = self
+            .layers
+            .values()
+            .map(|slabs| slabs[0].info.experts as usize)
+            .sum();
+        t
     }
 }
 

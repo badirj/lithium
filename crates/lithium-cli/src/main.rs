@@ -267,6 +267,14 @@ enum MoeCmd {
         output: PathBuf,
         #[arg(long, default_value_t = 512)]
         tokens: u32,
+        /// Record chats instead of a text: a file with one {"label", "messages": [user messages],
+        /// "tokens": length of an answer} per line. The model answers; the cache is kept between chats.
+        #[arg(long, conflicts_with_all = ["text", "tokens"])]
+        chats: Option<PathBuf>,
+        /// Leave out the router's scores, which are most of the file, and the tokens, from which the text
+        /// could be read.
+        #[arg(long)]
+        routing_only: bool,
         #[command(flatten)]
         config: ConfigArgs,
     },

@@ -396,9 +396,14 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
         }
     }
 
-    // An 8-bit KV cache is lossy, and slow on x86, so it has to be needed: because the caller wants
-    // little memory, or 16 bits do not fit, or streamed experts can use the difference.
-    if session.kv_type == KvType::Q8 && req.kv_type.is_none() && req.profile != Profile::LowMemory {
+    // On AMD's x86 processors a dense model generated 36 to 42 % faster with 16 bits; on Intel's and on
+    // ARM64 it was up to 10 % slower (docs/benchmarks). So 8 bits have to be needed there: because the
+    // caller wants little memory, or 16 bits do not fit, or streamed experts can use the difference.
+    if sit.cpu.name.contains("AMD")
+        && session.kv_type == KvType::Q8
+        && req.kv_type.is_none()
+        && req.profile != Profile::LowMemory
+    {
         let exact = SessionConfig {
             kv_type: KvType::F16,
             ..session.clone()
@@ -606,8 +611,10 @@ mod tests {
     }
 
     #[test]
-    fn the_kv_cache_is_8_bit_only_when_that_is_needed() {
-        let (c, dense, moe) = (cpu(), model(false), model(true));
+    fn amd_gets_a_16_bit_kv_cache_when_it_fits() {
+        let (mut c, dense, moe) = (cpu(), model(false), model(true));
+        let other = c.clone();
+        c.name = "AMD EPYC 7763 64-Core Processor".into();
         let kv = |req: &Request, m, free| {
             let p = plan(req, &sit(&c, m, free)).unwrap();
             (p.session.kv_type, p.memory.total() / MIB)
@@ -621,7 +628,11 @@ mod tests {
             .map(|free| (free, kv(&auto, &dense, free)))
             .collect();
         assert_eq!(tight[0].1.0, KvType::Q8);
-        assert_eq!(tight.last().unwrap().1.0, KvType::F16);
+        let (most, (roomy, _)) = *tight.last().unwrap();
+        assert_eq!(roomy, KvType::F16);
+        // Other processors are not faster with 16 bits.
+        let p = plan(&auto, &sit(&other, &dense, most)).unwrap();
+        assert_eq!(p.session.kv_type, KvType::Q8);
         assert!(tight.is_sorted_by_key(|(_, (kv_type, _))| *kv_type == KvType::F16));
         for (free, (kv_type, total)) in tight {
             assert!(kv_type == KvType::Q8 || total + 64 <= free, "{free}");

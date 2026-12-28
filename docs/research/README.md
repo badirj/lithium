@@ -2,6 +2,7 @@
 
 Surveys from December 2026, with links to the sources:
 
+- [What the world knows about our problem](literature-by-region.md): some 70 works by country, what we built from them and what we refuted.
 - [Inference engines](engines.md): llama.cpp internals, Magnitude, Edge0 and others.
 - [Papers](papers.md): PowerInfer-2, EdgeMoE, BigMoMo, LLM in a Flash and later work; bounds and hypotheses.
 - [An adaptive expert cache](adaptive-cache.md): our own study of six models, with 25 related papers, protocol and failures.
@@ -24,7 +25,7 @@ paging it is hopeless. A MoE model reads a few experts; with a 90 % hit rate the
 [the study](adaptive-cache.md) and [ADR 7](../adr/0007-evict-by-expected-wait.md).
 
 **Does predicting experts help?** It hides waiting time but reads no fewer bytes. When storage is busy
-all the time, as in our tests, there is nothing to hide behind. Guessing the next layer's misses from
+all the time, as in our tests, there is nothing to hide behind. Overlapping reads with work that is already certain is free and won 4 %. Guessing the next layer's misses from
 use rates finds 44 to 66 % of them, and wrong guesses cost bandwidth. Not implemented.
 
 **Can the router's own scores improve the cache?** No. The router scores every expert, also those it does not

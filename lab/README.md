@@ -6,7 +6,8 @@ Small tools for your own experiments. Python 3.9 or newer, no packages. Read the
 |---|---|
 | [`cache.py`](cache.py) | Simulates expert caches on recorded routing. Add your own eviction policy in ten lines |
 | [`compare.py`](compare.py) | Says whether a difference between two measurements could be chance |
-| [`test_lab.py`](test_lab.py) | Checks both, and the simulator against `lithium moe simulate` |
+| [`entropy.py`](entropy.py) | How far lossless compression could shrink the experts of a GGUF file |
+| [`test_lab.py`](test_lab.py) | Checks them, and the simulator against `lithium moe simulate` |
 
 ## Three experiments to start with
 

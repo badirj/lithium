@@ -12,3 +12,5 @@ are not rewritten.
 | [5](0005-json-at-the-c-boundary.md) | JSON at the C boundary | Accepted |
 | [6](0006-drafts-from-the-text.md) | Drafts come from the text, and a gate decides | Accepted |
 | [7](0007-evict-by-expected-wait.md) | Evict the expert with the longest expected wait | Accepted |
+| [8](0008-lend-session-memory-to-experts.md) | Unused memory of a session belongs to the experts | Accepted |
+| [9](0009-save-conversations-as-backend-state.md) | A saved conversation is the state of the backend plus a checked trailer | Accepted |

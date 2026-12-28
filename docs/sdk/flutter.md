@@ -25,3 +25,8 @@ await for (final text in chat.generateStream(prompt: 'Why is the sky blue?')) {
 
 Native calls run in helper isolates. Cancelling the subscription stops the model. Forward
 `didHaveMemoryPressure` to `engine.relieveMemoryPressure()`.
+
+`await chat.save(path)` writes the conversation, for example when the app is paused, and `await chat.restore(path)` continues it after a
+restart.
+The file contains the conversation in readable form, so keep it in private storage. It fits only the same model file, KV type and
+version of Lithium; otherwise restoring fails and leaves an empty session.

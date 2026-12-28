@@ -11,6 +11,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cache  # noqa: E402
 import compare  # noqa: E402
+import entropy  # noqa: E402
 
 LITHIUM = None
 
@@ -62,6 +63,14 @@ class Lab(unittest.TestCase):
                                  ("forecast", cache.Forecast(visits)),
                                  ("optimal", cache.Optimal(visits))):
                 self.assertAlmostEqual(cache.simulate(visits, policy, row["slots"]), row[name], places=9, msg=name)
+
+    def test_entropy(self):
+        block = bytes(2) + bytes(16)
+        self.assertEqual(entropy.share_left(block * 9, 18, 2), (0, 0))
+        every_code = b"".join(bytes([0, 0]) + bytes([i * 17] * 16) for i in range(16))
+        bits, left = entropy.share_left(every_code, 18, 2)
+        self.assertAlmostEqual(bits, 4)
+        self.assertAlmostEqual(left, 16 / 18)
 
     def test_statistics(self):
         self.assertEqual(compare.mcnemar([1, 1, 0], [1, 1, 0]), (0, 0, 1.0))

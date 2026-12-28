@@ -7,9 +7,9 @@ work yet.
 
 1. **Real phones.** Benchmarks with heat and sustained speed on at least two Android devices and one iPhone.
 2. **Larger MoE models**: Qwen3 30B A3B with streaming. OLMoE runs in 1.5 GB since the second round of experiments.
-3. **Faster loading** of streamed models: do not read expert data at all.
-4. **Read ahead**: start reading a layer's experts while the previous layer computes, where storage has
-   spare bandwidth. Measure bytes as well as speed.
+3. **Ask the storage.** How many readers and which block size are best differs between phones, and papers contradict each other.
+   Measure at the first start. Also tell the user when a model file reads much slower than the disk can.
+4. **Trust no byte**: a checksum per expert, and fuzzing of the whole path from file to first token.
 5. **Choose between streaming and `mmap` when a model almost fits.** At 800 MiB `mmap` was up to 15 % faster on
    ARM, but the planner still streams.
 
@@ -29,8 +29,8 @@ work yet.
 
 - Can precision that depends only on the input, not on the state of the cache, save reads and stay reproducible?
 - Is a ternary model better than a 4-bit model of the same size, per byte and per joule?
-- Which share of memory should go to the KV cache and which to experts?
 - Why do the experts of a prompt say much about those of the answer for some models and languages, and less for others? The
   cache measures it while running, we do not know the reason.
-- How many reads at once are best on each kind of storage, and can that be learned while running? We use four.
+- Does reading the next layer's experts ahead pay on fast phone storage? On a busy disk it does not, whoever measured it.
+- Do weights that were trained in 4 bits compress better than the 3 to 5 % that we found for Q4_K?
 - Do use rates that are saved between runs help the first chat?

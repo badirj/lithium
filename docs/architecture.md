@@ -48,15 +48,25 @@ experts an address, but not memory:
 - `ExpertArena` reserves address space for all experts and places each one at the same offset modulo
   16 KiB as in the file. A page can therefore be filled by a direct read, without a copy.
 - The C++ shim registers a ggml buffer type whose tensors point into the arena.
-- ggml calls back when a layer has chosen its experts (`ffn_moe_topk`). `ExpertStore::ensure` evicts,
-  commits pages, reads what is missing in parallel, and returns. ggml then runs its normal kernels.
+- While loading, the shim hides the names of expert tensors from llama.cpp, so it does not read them.
+- ggml calls back when a layer has chosen its experts (`ffn_moe_topk`). `ExpertStore::request` evicts, commits pages and
+  starts parallel reads. Before ggml computes with a tensor, a second callback waits for the missing parts of that tensor
+  only; the others keep loading. ggml runs its normal kernels.
+- Memory that the session has reserved but does not use yet is [lent to the expert cache](adr/0008-lend-session-memory-to-experts.md)
+  and taken back before each batch.
+- Every step of a prompt touches nearly all experts, so prompts use the largest step that fits (up to 2048 tokens).
 
 No kernel changes, no copy of the weights, no sidecar file, and the output is bit-identical
 ([test](../crates/lithium-llama/tests/inference.rs)). When all experts are resident, we could not
 measure a slowdown compared with plain loading.
 
-Limits: one session per streaming model; CPU only; single-file GGUF; loading reads the file once
-from start to end, because llama.cpp hands over every tensor even though the shim drops expert data.
+Limits: one session per streaming model; CPU only; single-file GGUF.
+
+## Saved conversations
+
+`Session::save` writes the messages and the KV cache to a file, `Session::restore` continues from it, bit for bit as if the
+session had never ended. The file has a checksum and names its model, KV type and backend version; anything else is
+refused. See [ADR 9](adr/0009-save-conversations-as-backend-state.md).
 
 ## Reacting to the device
 

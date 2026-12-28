@@ -7,6 +7,11 @@ before 1.0, minor versions may break APIs.
 
 ### Added
 
+- Save a conversation to a file and continue it after a restart, with the same answers: `Session::save` and `restore` in Rust, C, Kotlin, Swift and
+  Dart, and `lithium run --session FILE`.
+- `--micro-batch N` sets how many prompt tokens are evaluated in one step.
+- `scripts/compare_versions.py` compares two builds with the same memory limit; `lab/entropy.py` shows how far experts could be compressed.
+- A [survey](docs/research/literature-by-region.md) of more than 60 works by country, with what we built from them and what we refuted.
 - Expert cache policy `forecast`, the new default: evicts what will probably be needed last, and learns while the model runs
   whether prompts say something about answers. 6 to 14 % fewer misses than `lfru` on test traces of six models.
 - `lithium moe chats`: speed, cache use and text of recorded chats, to compare settings on realistic loads.
@@ -21,12 +26,19 @@ before 1.0, minor versions may break APIs.
 
 ### Changed
 
+- Streamed models load without reading their experts: 0.7 instead of 5.9 seconds for Granite 1B on a SATA SSD.
+- Memory that a session has reserved but does not use yet is lent to the expert cache. `--expert-cache` is now the smallest size, not the largest.
+- Prompts of streamed models are read in steps of up to 2048 tokens instead of 256 to 512, if memory allows.
+- While some experts are read, ggml already computes with those that are there.
+- `SessionConfig` has a new field `reserved`, and the `Session` trait the methods `save` and `restore`.
 - `moe simulate` measures cache sizes as a share of all experts of the model, not of those that the trace used. In its JSON,
   `experts` and `experts_seen` replace `distinct_experts`.
 - `SessionConfig::max_outputs` replaces `all_logits` in the backend API.
 
 ### Fixed
 
+- The GGUF reader threw its buffer away after every string, so a short answer from a model of 0.8 GB asked the system for 14.6 GB in
+  198,000 calls. Now it is 0.9 GB in 2,200.
 - Models with `IQ3_XXS` tensors, which includes many 2 and 3-bit files, were refused as corrupt. A test now compares all
   tensor sizes with ggml.
 - The KV cache of hybrid models was estimated as if every layer had one.

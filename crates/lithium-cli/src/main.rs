@@ -127,7 +127,8 @@ struct ConfigArgs {
     /// Prompt tokens to compute at once. More is faster and needs more memory.
     #[arg(long, value_parser = clap::value_parser!(u32).range(1..=8192))]
     micro_batch: Option<u32>,
-    /// Stream experts through a cache of this size, for example 300M.
+    /// Stream experts through a cache of at least this size, for example 300M. It also uses memory that the
+    /// conversation does not need yet.
     #[arg(long, value_parser = parse_bytes)]
     expert_cache: Option<u64>,
     /// forecast, lfru, lfu, lru, layer-lfru or layer-lru [default: forecast].

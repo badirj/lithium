@@ -37,7 +37,7 @@ On Windows, start with `git -c core.longpaths=true clone`, because llama.cpp con
 |---|---|
 | `lithium device inspect` / `benchmark` | Shows the hardware; measures memory bandwidth and storage |
 | `lithium models search`, `catalog`, `inspect`, `download`, `import`, `list`, `verify`, `remove` | Manages GGUF models. `inspect` reads only the header of a remote file, so you know whether a model fits before you download it |
-| `lithium run MODEL [--profile low-memory]` | Chat, or one answer with `-p` |
+| `lithium run MODEL [--profile low-memory] [--session FILE]` | Chat, or one answer with `-p`. With a file, the chat continues where it ended |
 | `lithium optimize MODEL` | Measures thread counts and remembers the best |
 | `lithium bench MODEL`, `lithium bench compare A B` | Reproducible benchmarks as JSON and Markdown |
 | `lithium serve MODEL` | OpenAI-compatible server on localhost, with streaming, and a demo page with chat and live memory use |

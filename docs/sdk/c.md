@@ -44,6 +44,13 @@ int main(void) {
 | `models.remove`, `models.verify` | `model` | null |
 | `models.unload` | `model` | whether it was loaded |
 
+## Continue after a restart
+
+`lithium_session_save(session, path)` writes the conversation with its KV cache, `lithium_session_restore(session, path)` continues it without
+reading it again, with the same answers as if the process had never ended. Both return 0 or -1.
+The file contains the conversation in readable form, so keep it in private storage. It fits only the same model file, KV type and
+version of Lithium; otherwise restoring fails and leaves an empty session.
+
 ## Load request
 
 `profile` (`auto`, `performance`, `balanced`, `battery-saver`, `low-memory`, `maximum-capacity`),

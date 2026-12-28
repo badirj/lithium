@@ -72,6 +72,24 @@ The whole story with tables is in [the report](research/adaptive-cache.md).
 - **A run without partial results is lost at the time limit.** The comparison script now saves after every run.
 - **A rival gave other numbers on each run.** Our LeCaR walked through a hash map in random order. Found by comparing two result files.
 
+## 2026-12-28: looking around the world
+
+Seven surveys by region, then the best ideas in the order of what they could win. Sources: [survey](research/literature-by-region.md).
+
+- **Independent reports named the same ideas.** Four asked for larger prompt steps, two for lending KV memory, five for overlap, three for saved conversations. That
+  was a better ranking than any single paper's headline number.
+- **The most cited idea was the first to fall.** One paper compresses 4-bit experts by a third. Counting the codes of our own model took four seconds: about 5 % at best. No decoder was written.
+- **The best speedup was memory we already had.** With a context of 8192 the session held memory that it did not use, while the experts waited for the disk.
+- **Our own reader asked for 13 GB too much.** `seek` on a buffered reader drops the buffer, and we called it for every word of the vocabulary. The system's file cache hid it. Only
+  counting the bytes that the process asked for showed it.
+- **Skipping expert data was "not possible without a patch"**, we wrote before. That was wrong: llama.cpp cannot read a tensor whose name it does not find. We had looked for a switch and not
+  asked what the loader needs.
+- **An estimate must not be spent to the last byte.** Lending all of it put the peak 20 MiB over the limit, because allocators and thread stacks belong to nobody. 24 MiB now stay back.
+- **Our first rule for prompt steps was too careful.** It allowed the compute memory a third of the cache. Measured with equal total memory, equal shares were better.
+- **We compared two changes at once without noticing.** The older program had another default cache policy, which made the new one look much better than it was. All comparisons were repeated with the same policy.
+- **One text edit silently failed** and we measured an unchanged program. The identical byte counts gave it away. Now each build is checked for the new behaviour first.
+- **Overlap gives 4 % here.** The program waits for the disk most of the time, so there is little work to hide it behind. On fast phone storage it should be more; without a phone this stays a guess.
+
 ## Next
 
 See the [roadmap](../ROADMAP.md). The most valuable single step is a run on a real phone.

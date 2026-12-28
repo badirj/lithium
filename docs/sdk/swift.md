@@ -22,3 +22,7 @@ for try await text in chat.generate("Why is the sky blue?") {
 ```
 
 Leaving the loop stops the model. The engine reacts to the system's memory pressure events.
+
+`try chat.save(to: url)` writes the conversation, `try chat.restore(from: url)` continues it after the app was ended.
+The file contains the conversation in readable form, so keep it in private storage. It fits only the same model file, KV type and
+version of Lithium; otherwise restoring fails and leaves an empty session.

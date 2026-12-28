@@ -278,6 +278,10 @@ Long prompts touch nearly all experts, so `t >= ceil(P / ubatch) * pool / B`. On
 
 **Order:** H1, H6 and H4 first: they validate the planner, the reason for a custom cache at all, and the default policy. H2 decides whether prefetch ships enabled. An H6 refutation should stop custom-cache work in favour of OS paging plus hints.
 
+**Results, 2026-12-28.** H10 depends on how small the first step was. With a 400 MiB cache and a prompt of 1900 tokens, Granite 1B needed 12.7 s at 512 and 9.8 s at 2048, only
+1.3 times faster, so H10 is *refuted* as written. From 256, which our planner used, to 1024 it was 2.5 times. H8 is *confirmed in direction*: moving unused KV memory
+to the experts made decoding up to 4.8 times faster ([benchmarks](../benchmarks/README.md#the-same-memory-used-better)); we did not test the predicted size.
+
 ## 9. Gaps and caveats
 
 - No independent replication was found for BigMoMo, Edge0, SSD-LLaMA, CECAR, FlashMoE or MixMoMo; several re-implement their baselines.

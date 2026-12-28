@@ -1,0 +1,138 @@
+{
+  "backend": "llama.cpp b13735",
+  "backend_build": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | REPACK = 1 |",
+  "buffers": {
+    "device_total": 0,
+    "host_compute": 50954304,
+    "host_kv": 26492928,
+    "host_weights": 419265792
+  },
+  "created_unix": 1798416002,
+  "decode_tok_s": {
+    "cv_percent": 8.349097755191657,
+    "max": 16.000868795559896,
+    "mean": 15.108885001821685,
+    "median": 15.108885001821685,
+    "min": 14.216901208083474,
+    "samples": [
+      16.000868795559896,
+      14.216901208083474
+    ]
+  },
+  "energy": null,
+  "first_token_ms": {
+    "cv_percent": 2.227814013077879,
+    "max": 5517.7783,
+    "mean": 5432.20465,
+    "median": 5432.20465,
+    "min": 5346.631,
+    "samples": [
+      5517.7783,
+      5346.631
+    ]
+  },
+  "hardware": {
+    "arch": "x86_64",
+    "cpu": {
+      "clusters": [
+        {
+          "cores": 6,
+          "max_mhz": 2904
+        }
+      ],
+      "features": [
+        "sse4.2",
+        "avx",
+        "f16c",
+        "fma",
+        "bmi2",
+        "avx2"
+      ],
+      "logical": 12,
+      "name": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+      "physical": 6
+    },
+    "memory_total": 17106108416,
+    "os": "windows"
+  },
+  "lithium_version": "0.1.0",
+  "load_ms": 2597.0332000000003,
+  "memory": {
+    "average_rss": 504161850,
+    "peak_private": 807890944,
+    "peak_rss": 562016256,
+    "samples": 1523,
+    "start_rss": 7655424
+  },
+  "model": {
+    "architecture": "qwen35",
+    "bytes": 429183456,
+    "file": "Ternary-Bonsai-2-2B-PTQ1_0.gguf",
+    "quantization": "PTQ1_0",
+    "revision": null,
+    "sha256": "36061ad406df8a4903a6db005be350c50fabfaf717f9ef0acf4b76adcd9929fa"
+  },
+  "moe": null,
+  "not_measured": [
+    "energy: this process cannot read an energy counter here"
+  ],
+  "plan": {
+    "decode_limit_tok_s": 30.271056589001237,
+    "load": {
+      "expert_store": null,
+      "gpu_layers": 0,
+      "load_mode": "read",
+      "repack": true
+    },
+    "memory": {
+      "compute": 119482368,
+      "expert_cache": 0,
+      "kv_cache": 26492928,
+      "weights": 418184448
+    },
+    "profile": "performance",
+    "reasons": [
+      "Profile performance: the model fits and the device has external power.",
+      "Weights are read and repacked for faster kernels; mapping the file as well would keep two copies in RAM."
+    ],
+    "session": {
+      "batch": 512,
+      "context": 512,
+      "embeddings": false,
+      "kv_type": "f16",
+      "max_outputs": 1,
+      "micro_batch": 512,
+      "poll": 0,
+      "threads": 6,
+      "threads_batch": 6
+    }
+  },
+  "power_after": {
+    "battery": null,
+    "thermal": "unknown"
+  },
+  "power_before": {
+    "battery": null,
+    "thermal": "unknown"
+  },
+  "prefill_tok_s": {
+    "cv_percent": 2.2278436348930692,
+    "max": 23.94166792173379,
+    "mean": 23.570358561600834,
+    "median": 23.570358561600834,
+    "min": 23.199049201467883,
+    "samples": [
+      23.199049201467883,
+      23.94166792173379
+    ]
+  },
+  "schema": 1,
+  "sustained": [],
+  "workload": {
+    "generated_tokens": 32,
+    "prompt_tokens": 128,
+    "repetitions": 2,
+    "sustained_seconds": 0,
+    "warmup": 1
+  }
+}

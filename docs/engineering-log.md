@@ -35,6 +35,21 @@ What was done, in order, and what comes next. Details are in the commits; result
   purpose if a model is still loaded. Every application that is closed does this. `shim.cpp` now
   stops calls and frees what is left in an exit handler, and `tests/exit.rs` exits in mid-generation.
 
+## 2026-12-28: second round
+
+- **Read first, again.** BitNet, MatMul-free models, energy, cache and precision papers. Two popular energy claims turned out to be
+  estimates or comparisons with 16-bit weights. The Nature Computational Science article could not be opened.
+- **Router scores do not improve eviction.** An idea of our own, refuted offline, before any engine code.
+  We extended the trace first, so the test cost little.
+- **Drafting looked bad because of threads.** Runs varied threefold. Logging each evaluation showed one batch of two
+  tokens that took 0.9 s, on 12 threads and 6 cores. With the generation threads the loss was gone.
+- **A different text was not a bug, but had to be proven.** With drafts one story changed. Logits showed that rejected
+  tokens leave no trace, and that batch size alone changes logits by up to 1.8, on x86-64 too. Our note that only ARM
+  does this was wrong.
+- **Our first quality test was too slow.** Scoring each choice evaluated the prompt again, because hybrid models cannot
+  rewind: 17 s per question. Comparing the letters A to D needs one evaluation.
+- **Ternary weights** ran without changes, at the speed that their bytes predict. Prompts are 6.4 times slower.
+
 ## Next
 
 See the [roadmap](../ROADMAP.md). The most valuable single step is a run on a real phone.

@@ -3,6 +3,26 @@
 Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [SemVer](https://semver.org);
 before 1.0, minor versions may break APIs.
 
+## [Unreleased]
+
+### Added
+
+- `--speculate N` (`speculate` in load requests): drafts from the text itself, checked by the model. Off by default.
+- `lithium eval`: bits per byte on a text and accuracy on multiple-choice questions.
+- Energy per token in `lithium bench`, from RAPL or the battery on Linux and Android. Not tested on a device.
+- Sizes and names of ternary and other new GGUF types; memory estimates for hybrid models with linear attention.
+- `lab/`: a cache simulator to change and a significance test, in plain Python.
+- Routing traces contain the router's scores. Older traces can still be read.
+- Research on ternary weights, models without matrix multiplication, and energy.
+
+### Changed
+
+- `SessionConfig::max_outputs` replaces `all_logits` in the backend API.
+
+### Fixed
+
+- The KV cache of hybrid models was estimated as if every layer had one.
+
 ## [0.1.0] - 2026-12-28
 
 First release. Experimental.

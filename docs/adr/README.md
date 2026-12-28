@@ -10,3 +10,4 @@ are not rewritten.
 | [3](0003-lossless-by-default.md) | Never change what the model computes | Accepted |
 | [4](0004-lfru-eviction.md) | LFRU is the default eviction policy | Accepted |
 | [5](0005-json-at-the-c-boundary.md) | JSON at the C boundary | Accepted |
+| [6](0006-drafts-from-the-text.md) | Drafts come from the text, and a gate decides | Accepted |

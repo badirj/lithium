@@ -160,6 +160,75 @@ lithium moe trace granite-1b-moe -o trace.txt --text FILE
 lithium moe simulate trace.txt
 ```
 
+## Drafting from the text
+
+`--speculate N` guesses up to N tokens from the prompt and the answer so far, without a second model
+([ADR 6](../adr/0006-drafts-from-the-text.md)). i5-10400F, greedy.
+
+Qwen3 0.6B in RAM, 96 tokens, median (lowest to highest) of three runs:
+
+| Task | Without | Draft 4 | | Draft 8 | |
+|---|---:|---:|---:|---:|---:|
+| edit code | 37.9 (35.9 to 38.0) | 58.8 (58.7 to 59.8) | 1.55 × | 55.0 (54.0 to 58.3) | 1.45 × |
+| repeat a text with a change | 36.4 (36.3 to 36.6) | 105.3 (103.2 to 106.4) | 2.90 × | 113.3 (106.6 to 115.2) | 3.11 × |
+| list facts from a text | 36.5 (36.4 to 37.0) | 45.8 (44.4 to 46.6) | 1.25 × | 45.4 (43.4 to 45.7) | 1.24 × |
+| story | 38.7 (37.1 to 38.8) | 38.7 (36.5 to 39.3) | 1.00 × | 38.4 (37.6 to 39.1) | 0.99 × |
+
+With streamed experts (`granite-1b-moe`, 300 MiB cache, 64 tokens, **one run each**, so look at the bytes, which do not
+depend on what else the machine does):
+
+| Task | Draft | Decode tok/s | Speedup | Drafts right | Read per token |
+|---|---:|---:|---:|---:|---:|
+| edit code | 0 | 3.3 | | | 59.9 MiB |
+| | 2 | 3.8 | 1.13 | 38 of 44 | 57.1 MiB |
+| | 4 | 4.3 | 1.31 | 48 of 51 | 51.7 MiB |
+| | 8 | 4.6 | 1.37 | 53 of 54 | 52.1 MiB |
+| repeat a text with a change | 0 | 2.6 | | | 75.8 MiB |
+| | 2 | 2.9 | 1.11 | 36 of 41 | 71.9 MiB |
+| | 4 | 3.0 | 1.16 | 43 of 55 | 71.8 MiB |
+| | 8 | 3.4 | 1.29 | 49 of 64 | 66.8 MiB |
+| list facts from a text | 0 | 2.9 | | | 69.7 MiB |
+| | 2 | 2.7 | 0.93 | 12 of 23 | 75.6 MiB |
+| | 4 and 8 | 2.7 | 0.92 | 13 of 28 | 76.3 MiB |
+| story | 0 | 2.6 | | | 77.0 MiB |
+| | 2, 4 and 8 | 2.4 | 0.95 | 1 of 4 | 80.6 MiB |
+
+**Reading.** Drafting pays where the answer repeats its input, and costs little elsewhere. With streamed experts the gain is
+small even when nearly every guess is right, because more tokens need more experts: the bytes per token fall by 6 to
+14 %, not by half. Speed rose exactly where the bytes fell.
+
+### Batches change the last digits
+
+The largest change of any logit after eight tokens, against evaluating them one at a time
+(`cargo run --release -p lithium-llama --example batches MODEL`):
+
+| | Range of the logits | 2 at a time | 4 at a time | 8 at a time | 1 plus 3 rejected guesses |
+|---|---:|---:|---:|---:|---:|
+| Qwen3 0.6B, repacked | 30.4 | 0 | 0.74 | 0.69 | 0.74 |
+| Qwen3 0.6B, not repacked | 30.9 | 0 | 0 | 0.71 | 0 |
+| Granite 1B, repacked | 38.9 | 0.87 | 1.78 | 0.62 | 1.78 |
+| Granite 1B, not repacked | 39.4 | 1.27 | 1.27 | 1.22 | 1.27 |
+
+These are llama.cpp's kernels on x86-64; they round activations differently for other batch shapes. The same batch
+always gives the same logits, and rejected guesses leave no trace. We thought before that only ARM does this.
+In the runs above, one task of four gave another text with drafts.
+
+## Ternary against 4 bits at equal memory
+
+Two models of the same family and almost the same file size: a ternary one with 2 B parameters and a 4-bit one with
+0.8 B. i5-10400F, 6 threads, 128 prompt and 32 generated tokens, two processes of two runs each, taking turns.
+
+| Model | File | Decode tok/s | Prompt tok/s | Peak RSS |
+|---|---:|---:|---:|---:|
+| Ternary Bonsai 2 2B `Q2_0` | 521 MiB | 24.9 (24.5 to 25.2) | 45.8 (44.4 to 46.2) | 648 MiB |
+| Ternary Bonsai 2 2B `PTQ1_0` | 409 MiB | 15.8 (14.2 to 16.0) | 23.5 (23.1 to 23.9) | 536 MiB |
+| Qwen3.5 0.8B `Q4_K_M` | 507 MiB | 27.4 (27.2 to 27.4) | 294.9 (289.7 to 315.7) | 630 MiB |
+
+**Reading.** Generation reads all weights once per token, so equal bytes give nearly equal speed, and the ternary model
+brings 2.5 times the parameters. Prompts are limited by arithmetic, and there it is **6.4 times slower**: more
+weights to compute, and no kernel that handles several tokens at once. For a chat with short prompts that is fine; for
+summaries of long texts it is not. `PTQ1_0` has no SIMD kernel in llama.cpp b13735 and is slower at both.
+
 ## What did not work
 
 | Tried | Expected | Result |
@@ -167,11 +236,14 @@ lithium moe simulate trace.txt
 | Evicting by predicted next use (layer distance plus use rate, one or two half-lives) | Closer to the optimum | At most 1 point better than LFRU on the tuning text. Dropped |
 | Spinning worker threads (`poll` 50 instead of 0) | Faster decode | 36.2, 36.4, 34.0 against 36.0, 35.7, 34.1 tokens/s. No gain. Off by default |
 | Skipping expert data while loading by triggering llama.cpp's rule against prefetching | Instant load | The rule only applies with GPU layers. Not possible without a patch |
+| Router scores as an eviction signal: a model fitted on two texts predicts the next use on the third | Closer to the optimum, because the router also scores experts that it does not choose | No effect. Hit rates with and without the scores differ by at most 0.3 points at 20, 35, 50 and 65 % capacity. The best fit is about 1 point above LFRU, the optimum 3 to 17 points. [`lab/`](../../lab) has the simulator |
+| Drafting with the threads meant for prompts (12 on 6 cores) | Faster check of a guess | One small batch stalled for 0.9 s, and runs varied by a factor of three. Drafts now use the threads for generation |
 | First comparison with llama-bench | | Lithium looked 8 % slower. Half of it was real (a thread pool created per graph, slow greedy sampling; both fixed), half was our mistake: llama-bench measured decode from an empty context |
 
 ## Not measured
 
 - **Phones, Apple hardware owned by a user, GPUs.** Hosted CI machines are virtual and shared.
-- **Energy.** No energy counter is read. On phones, `BatteryManager` could give a coarse value.
+- **Energy.** `lithium bench` reads RAPL counters and batteries on Linux and Android, but we had no device that offers
+  them. See [energy](../research/energy.md).
 - **Heat.** `lithium bench --sustained 300` records speed over time. It needs a real device.
 - **Quality on standard tests.** Only the perplexity check above.

@@ -285,3 +285,35 @@ Long prompts touch nearly all experts, so `t >= ceil(P / ubatch) * pool / B`. On
 - Flash energy per bit comes from models and assumptions in the cited papers, not from phone measurements.
 - arXiv searches surfaced more late-2026 work not reviewed here, e.g. [APRO-MoE](https://arxiv.org/abs/2612.16084), [PagedMoE](https://arxiv.org/abs/2611.03173), [Tideway](https://arxiv.org/abs/2611.14848) (abstract only: 1.61x TPOT over the fastest baseline on an RTX 5090 with an SSD) and [SPICE](https://arxiv.org/abs/2608.21240).
 - Model licences were not checked here; verify before shipping any default model.
+
+## 10. Second pass, 2026-12-28
+
+Read again with a question in mind: what should Lithium build next? **[s]** marks numbers taken from a machine-made summary, not checked in the text.
+
+### 10.1 Eviction is close to what causal signals allow
+
+- FlashMoE ([2601.17063](https://arxiv.org/abs/2601.17063)) ranks experts with one small network per layer (about 113 KB), trained to imitate the optimal policy from recency and frequency. No code or energy figures.
+- SpecMD ([2602.03921](https://arxiv.org/abs/2602.03921)) evicts what earlier passes used first. The rule is not fully specified, and the paper gives several different factors for the same improvement (from 2.6 to 85). No code.
+- **Our test.** Neither uses the router's scores for experts that were *not* chosen. We recorded them and asked how much they help to predict the next use: nothing that matters. [Result](../benchmarks/README.md#what-did-not-work). **SKIP** learned eviction for this model size.
+
+### 10.2 Precision that depends on the cache
+
+APRO-MoE ([2612.16084](https://arxiv.org/abs/2612.16084)), SliceMoE ([2512.12990](https://arxiv.org/abs/2512.12990)) and DyMoE ([2603.19172](https://arxiv.org/abs/2603.19172)) keep experts in several precisions and use a coarse copy when the exact one is missing or the expert matters little. That removes reads that no cache policy can remove.
+
+Three things we did not find in them:
+
+- whether the same prompt gives the same answer twice, when precision depends on what the cache happened to hold;
+- how much quality is lost per router rank (is the eighth expert of eight worth its bytes?);
+- results on 1 to 7 B models on CPUs or phones.
+
+**Verdict: EXPERIMENT, but only with precision decided by the input alone**, so that output stays reproducible, and only as a mode that is requested by name ([ADR 3](../adr/0003-lossless-by-default.md)). Not implemented.
+
+### 10.3 Speculation with streamed experts
+
+- Consecutive tokens share experts: reuse of 0.36 to 0.49 between neighbours is reported, and the best draft length moves in steps ([2610.34440](https://arxiv.org/abs/2610.34440)). Storage streaming and drafts from the text itself are not covered **[s]**.
+- [2609.22156](https://arxiv.org/abs/2609.22156) gives an upper bound of about 2.34 times for Qwen3-Coder **[s]**.
+- Cascade ([2506.20675](https://arxiv.org/abs/2506.20675)) switches speculation off where it does not pay. **ADOPTED**: Lithium drafts from the text without a second model, and a gate compares time saved with time spent ([ADR 6](../adr/0006-drafts-from-the-text.md)).
+
+### 10.4 Elsewhere
+
+[Ternary weights and MatMul-free models](ternary-and-matmul-free.md) and [energy](energy.md) have their own pages.

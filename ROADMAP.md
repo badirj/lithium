@@ -20,12 +20,14 @@ work yet.
 - Pipelines: speech in, text, speech out, inside one budget.
 - Flutter plugin with bundled libraries, and a demo application with live metrics.
 - Metal and Vulkan benchmarks, and llama.cpp's own expert cache on GPUs.
-- Energy per token where the device reports it.
+- Test energy per token on a phone and on a Linux laptop. The reader exists, no device has confirmed it.
+- Rewind hybrid models with saved states, so that they can draft and reuse prefixes.
+- A prompt kernel for ternary weights, in llama.cpp.
 - NPUs, once one of their toolchains can be used without vendor-specific model files.
 
 ## Open research questions
 
-- How much of the gap to the optimal cache can real lookahead (speculative tokens) close, counted in
-  bytes per accepted token?
+- Can precision that depends only on the input, not on the state of the cache, save reads and stay reproducible?
+- Is a ternary model better than a 4-bit model of the same size, per byte and per joule?
 - Which share of memory should go to the KV cache and which to experts?
 - Do frequency-based policies also win for models with 64 or more experts per layer?

@@ -48,7 +48,8 @@ int main(void) {
 
 `profile` (`auto`, `performance`, `balanced`, `battery-saver`, `low-memory`, `maximum-capacity`),
 `context`, `threads`, `threads_batch`, `poll`, `gpu_layers`, `kv_type` (`f16`, `q8`), `micro_batch`,
-`expert_cache` (bytes), `expert_policy`, `embeddings`. All are optional.
+`expert_cache` (bytes), `expert_policy`, `embeddings`, `speculate` (longest guess to check at once). All are
+optional.
 
 ## Generation input
 

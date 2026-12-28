@@ -72,6 +72,11 @@ jobs:
           $l models verify qwen3-0.6b
           $l run qwen3-0.6b -p "What is the capital of France? /no_think" --temperature 0 --stats | tee answer.txt
           grep -q Paris answer.txt
+      - name: Streaming stays inside the memory limit
+        if: "!startsWith(matrix.os, 'macos')"
+        run: |
+          target/release/lithium --json --memory 600M bench "$LITHIUM_TEST_MODELS/granite-3.1-1b-a400m-instruct-Q4_K_M.gguf" --profile maximum-capacity --context 2048 --prompt-tokens 1500 --generate-tokens 32 --repetitions 1 --warmup 0 -o memory.json > /dev/null
+          python3 -c 'import json; p = json.load(open("memory.json"))["memory"]["peak_rss"] / 2**20; print(f"peak {p:.0f} of 600 MiB"); assert p <= 600'
       - name: JNI layer on a desktop JVM
         if: startsWith(matrix.os, 'ubuntu')
         run: |

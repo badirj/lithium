@@ -48,6 +48,9 @@ What was done, in order, and what comes next. Details are in the commits; result
   does this was wrong.
 - **Our first quality test was too slow.** Scoring each choice evaluated the prompt again, because hybrid models cannot
   rewind: 17 s per question. Comparing the letters A to D needs one evaluation.
+- **An experiment found a bug that no test had.** The first run on hosted machines stopped at a 2-bit model: our table said that
+  an `IQ3_XXS` block has 104 bytes, it has 98, and the reader called a valid file corrupt since 0.1.0. We had typed the table
+  by hand. It is now compared with ggml's own.
 - **Ternary weights** ran without changes, at the speed that their bytes predict. Prompts are 6.4 times slower.
 
 ## Next

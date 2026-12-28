@@ -21,6 +21,8 @@ before 1.0, minor versions may break APIs.
 
 ### Fixed
 
+- Models with `IQ3_XXS` tensors, which includes many 2 and 3-bit files, were refused as corrupt. A test now compares all
+  tensor sizes with ggml.
 - The KV cache of hybrid models was estimated as if every layer had one.
 
 ## [0.1.0] - 2026-12-28

@@ -634,3 +634,29 @@ impl Session for LlamaSession {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::ffi::c_int;
+
+    unsafe extern "C" {
+        fn ggml_blck_size(t: c_int) -> i64;
+        fn ggml_type_size(t: c_int) -> usize;
+    }
+
+    /// The GGUF reader has its own table, because it works without native code.
+    #[test]
+    fn tensor_sizes_agree_with_ggml() {
+        let wrong: Vec<_> = (0..144)
+            .filter_map(|t| {
+                // SAFETY: b13735 has types 0 to 143; both functions only read a table.
+                let (block, bytes) =
+                    unsafe { (ggml_blck_size(t) as u64, ggml_type_size(t) as u64) };
+                let ggml = (block > 0 && bytes > 0).then_some((block, bytes));
+                let ours = lithium_storage::type_layout(t as u32);
+                (ours != ggml).then_some((t, ours, ggml))
+            })
+            .collect();
+        assert!(wrong.is_empty(), "(type, ours, ggml): {wrong:?}");
+    }
+}

@@ -54,6 +54,11 @@ struct lth_ctx {
     lth_expert_host host = {};
     ggml_backend_buffer_type_t experts = nullptr;
     bool read_failed = false;
+    // See lth_ctx_kv and lth_ctx_scratch.
+    std::vector<lth_range> kv;
+    std::vector<lth_range> scratch;
+    bool kv_complete = false;
+    bool kv_rows = false;
     lth_abort_fn abort = nullptr;
     void * abort_user = nullptr;
     std::vector<int32_t> ids;
@@ -227,6 +232,38 @@ bool wait_for_experts(lth_ctx * ctx, const ggml_tensor * t) {
     return stop;
 }
 
+// Remember the buffers behind a node.
+void note_buffers(lth_ctx * ctx, const ggml_tensor * t) {
+    const auto add = [](std::vector<lth_range> & to, const lth_range & r) {
+        if (std::none_of(to.begin(), to.end(), [&](const lth_range & o) { return o.data == r.data; })) {
+            to.push_back(r);
+        }
+    };
+    const auto note = [&](const ggml_tensor * s) {
+        const ggml_tensor * w = s && s->view_src ? s->view_src : s;
+        if (!w || !w->buffer) {
+            return;
+        }
+        if (ggml_backend_buffer_get_usage(w->buffer) == GGML_BACKEND_BUFFER_USAGE_COMPUTE) {
+            add(ctx->scratch, { ggml_backend_buffer_get_base(w->buffer), ggml_backend_buffer_get_size(w->buffer), 1 });
+        } else if (!ctx->kv_complete && w->ne[2] == 1 && w->ne[3] == 1 &&
+                   (std::strncmp(w->name, "cache_k_l", 9) == 0 || std::strncmp(w->name, "cache_v_l", 9) == 0)) {
+            add(ctx->kv, { w->data, w->nb[1], static_cast<uint64_t>(w->ne[1]) });
+        }
+    };
+    note(t);
+    for (const ggml_tensor * s : t->src) {
+        note(s);
+    }
+    // Without flash attention, the values are stored transposed: a row then belongs to no cell.
+    ctx->kv_rows |= t->op == GGML_OP_FLASH_ATTN_EXT;
+}
+
+size_t copy_ranges(const std::vector<lth_range> & from, lth_range * out, size_t cap) {
+    std::copy_n(from.begin(), std::min(cap, from.size()), out);
+    return from.size();
+}
+
 // The scheduler asks about every node before computing it, and computes all nodes up to the first one
 // for which we say yes. Stopping at the top-k node of a layer tells us which experts are needed. A node
 // that uses experts waits for its own tensor only, so the others are read while it computes.
@@ -234,6 +271,7 @@ bool on_eval(ggml_tensor * t, bool ask, void * user) {
     auto * ctx = static_cast<lth_ctx *>(user);
     const int layer = layer_of(t->name, "ffn_moe_topk");
     if (ask) {
+        note_buffers(ctx, t);
         return layer >= 0 || wait_for_experts(ctx, t);
     }
     if (ctx->read_failed) {
@@ -551,6 +589,7 @@ int32_t lth_decode(lth_ctx * ctx, const int32_t * tokens, int32_t n, int32_t pos
     if (!c.ok) {
         return 2;
     }
+    ctx->scratch.clear();
     try {
         llama_batch_ext_clear(ctx->batch);
         for (int32_t i = 0; i < n; ++i) {
@@ -562,7 +601,9 @@ int32_t lth_decode(lth_ctx * ctx, const int32_t * tokens, int32_t n, int32_t pos
             llama_batch_ext_set_pos(ctx->batch, idx, &pos);
             llama_batch_ext_set_output_logits(ctx->batch, idx, all_logits || i == n - 1);
         }
-        return llama_process(ctx->inner, LLAMA_PROCESS_TYPE_DECODE, ctx->batch);
+        const int32_t rc = llama_process(ctx->inner, LLAMA_PROCESS_TYPE_DECODE, ctx->batch);
+        ctx->kv_complete |= rc == 0 && !ctx->kv.empty();
+        return rc;
     } catch (...) {
         return -99;
     }
@@ -615,6 +656,14 @@ void lth_ctx_memory(const lth_ctx * ctx, lth_memory * out) {
     } catch (...) {
         *out = {};
     }
+}
+
+size_t lth_ctx_kv(const lth_ctx * ctx, lth_range * out, size_t cap) {
+    return ctx->kv_complete && ctx->kv_rows ? copy_ranges(ctx->kv, out, cap) : 0;
+}
+
+size_t lth_ctx_scratch(const lth_ctx * ctx, lth_range * out, size_t cap) {
+    return copy_ranges(ctx->scratch, out, cap);
 }
 
 lth_sampler * lth_sampler_new(const lth_model * m, const lth_sampler_params * p) {

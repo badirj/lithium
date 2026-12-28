@@ -20,6 +20,7 @@ fn main() {
         kv_type: KvType::F16,
         embeddings: false,
         max_outputs: 9,
+        reserved: 0,
     };
     for repack in [true, false] {
         let load = LoadConfig {

@@ -6,6 +6,7 @@
 mod ffi;
 
 use std::ffi::{CStr, CString, c_char, c_void};
+use std::io;
 use std::path::Path;
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -425,6 +426,15 @@ impl Model for LlamaModel {
             last_batch: 0,
             max_outputs: config.max_outputs as usize,
             last_all: false,
+            spare: lease.0.experts.is_some().then(|| Spare {
+                kv: Vec::new(),
+                cells: 0,
+                scratch: 0,
+                logits: u64::from(config.max_outputs) * u64::from(lease.0.info.vocab) * 4,
+                micro_batch: u64::from(config.micro_batch.max(1)),
+                tokens: 0,
+                extra: config.reserved,
+            }),
             lease,
         };
         s.set_sampling(&SamplingParams::default())?;
@@ -448,6 +458,155 @@ impl Model for LlamaModel {
 
     fn moe_trace(&self) -> Option<Trace> {
         self.experts.as_ref().map(|b| b.store.trace())
+    }
+}
+
+/// Memory that a session has reserved but does not need yet: cells of the KV cache behind the end of
+/// the text, and scratch memory for longer batches. The expert cache uses it in the meantime.
+///
+/// Memory is only ever given back where nothing is stored, so a wrong estimate of what an evaluation
+/// needs costs memory and never changes a result.
+struct Spare {
+    /// Tensors of the KV cache, one row per cell. Empty until an evaluation has shown them.
+    kv: Vec<ffi::Range>,
+    /// Cells that may be in use, counted from the start.
+    cells: u64,
+    /// Scratch memory for a whole micro-batch, and the size of that batch in tokens.
+    scratch: u64,
+    micro_batch: u64,
+    /// The part for logits, which depends on the outputs and not on the tokens.
+    logits: u64,
+    /// Scratch memory has been written for batches of up to this many tokens.
+    tokens: u64,
+    /// Memory that was set aside for the session and not allocated.
+    extra: u64,
+}
+
+impl Spare {
+    /// llama.cpp looks at cells in steps of this size.
+    const CELLS: u64 = 256;
+    /// Smaller batches are not worth a call to the system.
+    const TOKENS: u64 = 64;
+    /// Kept back for what no estimate counts: the vocabulary, stacks and code. About 20 MiB were
+    /// measured with Granite 3.1 1B on Windows.
+    const OVERHEAD: u64 = 24 << 20;
+
+    /// The part of a KV tensor that is not in use.
+    fn unused(&self, r: &ffi::Range) -> (*mut u8, usize) {
+        let used = r.row_bytes * self.cells.min(r.rows);
+        let start = r.data.cast::<u8>().wrapping_add(used as usize);
+        (start, (r.row_bytes * r.rows - used) as usize)
+    }
+
+    fn total(&self) -> u64 {
+        let cells = self.kv.iter().map(|r| {
+            let (start, len) = self.unused(r);
+            lithium_moe::whole_pages(start, len).1 as u64
+        });
+        let scratch = self.scratch * self.tokens.min(self.micro_batch) / self.micro_batch;
+        cells.sum::<u64>() + self.scratch.saturating_sub(scratch + self.logits) + self.extra
+    }
+
+    /// Give the memory of unused cells back to the system.
+    ///
+    /// # Safety
+    /// The context exists, is idle, and stores nothing in cells from `self.cells` on.
+    unsafe fn discard_cells(&self) -> io::Result<()> {
+        self.kv.iter().try_for_each(|r| {
+            let (start, len) = self.unused(r);
+            // SAFETY: the range is a part of the tensor without contents.
+            unsafe { lithium_moe::discard(start, len) }
+        })
+    }
+}
+
+fn ranges(of: impl Fn(*mut ffi::Range, usize) -> usize) -> Vec<ffi::Range> {
+    let mut out = Vec::with_capacity(of(std::ptr::null_mut(), 0));
+    let n = of(out.as_mut_ptr(), out.capacity());
+    // SAFETY: the shim has written n ranges, which is at most the capacity.
+    unsafe { out.set_len(n.min(out.capacity())) };
+    out
+}
+
+impl LlamaSession {
+    /// Take back from the expert cache what a batch of `tokens` that ends at position `end` needs, and
+    /// lend it the rest.
+    fn before_batch(&mut self, tokens: u64, end: u64) -> Result<()> {
+        let (Some(b), Some(spare)) = (&self.lease.0.experts, &mut self.spare) else {
+            return Ok(());
+        };
+        if tokens > spare.micro_batch {
+            // llama.cpp may then move the scratch memory between two parts of the batch.
+            return self.stop_lending("a batch is longer than a micro-batch");
+        }
+        spare.cells = spare.cells.max(end.next_multiple_of(Spare::CELLS));
+        let tokens = tokens.max(Spare::TOKENS);
+        if tokens < spare.tokens && !spare.kv.is_empty() {
+            let raw = self.raw.as_ptr();
+            // SAFETY: valid handle; the pointer and size describe the vector. Scratch memory holds
+            // nothing between evaluations.
+            let done = ranges(|p, n| unsafe { ffi::lth_ctx_scratch(raw, p, n) })
+                .iter()
+                .try_for_each(|r| unsafe {
+                    lithium_moe::discard(r.data.cast(), (r.row_bytes * r.rows) as usize)
+                });
+            if let Err(e) = done {
+                return self.stop_lending(&e.to_string());
+            }
+        }
+        spare.tokens = tokens;
+        let loan = if spare.kv.is_empty() {
+            0
+        } else {
+            spare.total()
+        };
+        b.store
+            .lend(loan)
+            .map_err(|e| BackendError::Decode(e.to_string()))
+    }
+
+    /// The first successful evaluation shows where the KV cache is. llama.cpp has filled all of it with
+    /// zeros.
+    fn after_batch(&mut self) -> Result<()> {
+        let Some(spare) = self.spare.as_mut().filter(|s| s.kv.is_empty()) else {
+            return Ok(());
+        };
+        let raw = self.raw.as_ptr();
+        // SAFETY: valid handle; the pointer and size describe the vector.
+        spare.kv = ranges(|p, n| unsafe { ffi::lth_ctx_kv(raw, p, n) });
+        if spare.kv.is_empty() {
+            self.spare = None;
+            return Ok(());
+        }
+        let mut m = ffi::Memory::default();
+        // SAFETY: valid handle and writable output.
+        unsafe { ffi::lth_ctx_memory(raw, &mut m) };
+        spare.scratch = m.host_compute;
+        spare.extra = spare
+            .extra
+            .saturating_sub(m.host_context + m.host_compute + Spare::OVERHEAD);
+        self.discard_cells()
+    }
+
+    fn discard_cells(&mut self) -> Result<()> {
+        // SAFETY: the context is idle. `cells` is never less than the end of the text, and a new or
+        // cleared cache is filled from its start.
+        match self.spare.as_ref().map(|s| unsafe { s.discard_cells() }) {
+            Some(Err(e)) => self.stop_lending(&e.to_string()),
+            _ => Ok(()),
+        }
+    }
+
+    fn stop_lending(&mut self, why: &str) -> Result<()> {
+        tracing::warn!("unused memory is no longer lent to the expert cache: {why}");
+        self.spare = None;
+        match &self.lease.0.experts {
+            Some(b) => b
+                .store
+                .lend(0)
+                .map_err(|e| BackendError::Decode(e.to_string())),
+            None => Ok(()),
+        }
     }
 }
 
@@ -479,6 +638,8 @@ struct LlamaSession {
     max_outputs: usize,
     /// The last batch has logits for every token, not only for its last one.
     last_all: bool,
+    /// None if the model has no expert cache or its memory cannot be lent.
+    spare: Option<Spare>,
     // Declared last: the context is freed in Drop, before the lease ends.
     lease: Lease,
 }
@@ -495,6 +656,12 @@ impl Drop for LlamaSession {
                 ffi::lth_sampler_free(s.as_ptr());
             }
             ffi::lth_ctx_free(self.raw.as_ptr());
+        }
+        // The next session takes the memory.
+        if let Some(b) = &self.lease.0.experts
+            && let Err(e) = b.store.lend(0)
+        {
+            tracing::warn!("the expert cache did not shrink: {e}");
         }
     }
 }
@@ -518,6 +685,10 @@ impl Session for LlamaSession {
         if position as usize + tokens.len() > self.context_size() as usize {
             return Err(BackendError::ContextFull);
         }
+        self.before_batch(
+            tokens.len() as u64,
+            u64::from(position) + tokens.len() as u64,
+        )?;
         if let Some(b) = &self.lease.0.experts {
             b.store.begin(tokens);
         }
@@ -539,7 +710,7 @@ impl Session for LlamaSession {
             0 => {
                 self.last_batch = tokens.len();
                 self.last_all = all_logits;
-                Ok(())
+                self.after_batch()
             }
             1 => Err(BackendError::ContextFull),
             2 => Err(BackendError::Cancelled),
@@ -653,6 +824,14 @@ impl Session for LlamaSession {
             // Recurrent models cannot rewind to an arbitrary position.
             // SAFETY: valid handle.
             unsafe { ffi::lth_memory_truncate(self.raw.as_ptr(), 0) };
+        }
+        if (position == 0 || !ok)
+            && let Some(spare) = &mut self.spare
+        {
+            spare.cells = 0;
+            if let Err(e) = self.discard_cells() {
+                tracing::warn!("{e}");
+            }
         }
         ok
     }

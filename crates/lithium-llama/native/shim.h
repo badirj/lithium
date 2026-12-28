@@ -66,6 +66,12 @@ typedef struct {
     uint64_t device_weights, device_context, device_compute;
 } lth_memory;
 
+// Memory of a context, in rows of equal size.
+typedef struct {
+    void * data;
+    uint64_t row_bytes, rows;
+} lth_range;
+
 typedef struct {
     int32_t n_ctx_train, n_embd, n_layer, n_vocab, n_expert;
     uint64_t n_params, size_bytes;
@@ -111,6 +117,14 @@ const float * lth_logits(lth_ctx * ctx, int32_t index);
 const float * lth_embeddings(lth_ctx * ctx);
 bool         lth_memory_truncate(lth_ctx * ctx, int32_t from_pos);
 void         lth_ctx_memory(const lth_ctx * ctx, lth_memory * out);
+// Only for models with an expert host, and empty before the first evaluation has succeeded. Both return
+// the number of ranges and write at most `cap`.
+// Tensors of the KV cache with one row per cell. Rows that hold no token may be handed back to the system
+// as long as they stay readable. Empty if the layout has no such rows.
+size_t       lth_ctx_kv(const lth_ctx * ctx, lth_range * out, size_t cap);
+// Buffers for intermediate results. They hold nothing of value between evaluations, and may move in the
+// next one.
+size_t       lth_ctx_scratch(const lth_ctx * ctx, lth_range * out, size_t cap);
 
 lth_sampler * lth_sampler_new(const lth_model * model, const lth_sampler_params * params);
 void          lth_sampler_free(lth_sampler * sampler);

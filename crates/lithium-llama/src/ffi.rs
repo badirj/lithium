@@ -72,6 +72,14 @@ pub struct ModelInfo {
 }
 
 #[repr(C)]
+#[derive(Clone, Copy)]
+pub struct Range {
+    pub data: *mut c_void,
+    pub row_bytes: u64,
+    pub rows: u64,
+}
+
+#[repr(C)]
 #[derive(Default)]
 pub struct Memory {
     pub host_weights: u64,
@@ -150,6 +158,8 @@ unsafe extern "C" {
     ) -> *mut Ctx;
     pub fn lth_ctx_free(ctx: *mut Ctx);
     pub fn lth_ctx_memory(ctx: *const Ctx, out: *mut Memory);
+    pub fn lth_ctx_kv(ctx: *const Ctx, out: *mut Range, cap: usize) -> usize;
+    pub fn lth_ctx_scratch(ctx: *const Ctx, out: *mut Range, cap: usize) -> usize;
     pub fn lth_ctx_size(ctx: *const Ctx) -> u32;
     pub fn lth_ctx_set_threads(ctx: *mut Ctx, n_threads: i32, n_threads_batch: i32);
     pub fn lth_decode(

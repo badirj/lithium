@@ -37,6 +37,7 @@ fn session_config(max_outputs: u32) -> SessionConfig {
         kv_type: KvType::F16,
         embeddings: false,
         max_outputs,
+        reserved: 0,
     }
 }
 
@@ -145,7 +146,9 @@ fn streamed_experts_give_identical_logits() {
         assert!(got.1 == expected.1, "logits differ under {policy:?}");
         let s = m.moe_stats().unwrap();
         println!("{policy:?}: hit rate {:.3}, {s:?}", s.hit_rate());
-        assert!(s.peak_resident_bytes <= budget && s.evictions > 0 && s.hits > 0);
+        // The session has lent unused memory to the cache and taken it back at its end.
+        assert!(s.peak_resident_bytes > budget && s.resident_bytes <= budget);
+        assert!(s.evictions > 0 && s.hits > 0);
         assert_eq!(m.moe_trace().unwrap().visits.len(), 25 * 24);
 
         let first = m
@@ -160,6 +163,77 @@ fn streamed_experts_give_identical_logits() {
             "a second session could evict experts in use"
         );
     }
+}
+
+/// A session lends the empty part of its KV cache and its scratch memory to the expert cache. The
+/// results must stay the same when it takes them back, rewinds and starts again.
+#[test]
+fn lent_memory_changes_no_result() {
+    let budget = 300 << 20;
+    let streamed = load_config(Some(ExpertStoreConfig {
+        budget,
+        policy: PolicyKind::Forecast,
+        io_threads: 4,
+        experts_used: 8,
+        record_trace: false,
+    }));
+    let Some(models) = load(MOE, &load_config(None)).zip(load(MOE, &streamed)) else {
+        return;
+    };
+    let ids = models
+        .0
+        .tokenize(&"The harbour master keeps a log. ".repeat(100), true)
+        .unwrap();
+    for kv_type in [KvType::F16, KvType::Q8] {
+        let run = |m: &Arc<dyn Model>| {
+            let config = SessionConfig {
+                context: 2048,
+                batch: 512,
+                micro_batch: 512,
+                kv_type,
+                ..session_config(1)
+            };
+            let mut s = m
+                .clone()
+                .new_session(&config, CancelToken::default())
+                .unwrap();
+            let mut all = Vec::new();
+            let mut limits = Vec::new();
+            let mut step = |s: &mut Box<dyn Session>, from: usize, n: usize| {
+                s.decode(&ids[from..from + n], from as u32, false).unwrap();
+                all.push(s.logits(n - 1).unwrap().to_vec());
+                limits.extend(m.moe_stats().map(|m| m.budget_bytes));
+                if let Some(m) = m.moe_stats() {
+                    assert!(m.resident_bytes <= m.budget_bytes, "{m:?}");
+                }
+            };
+            step(&mut s, 0, 100);
+            step(&mut s, 100, 1);
+            step(&mut s, 101, 512);
+            step(&mut s, 613, 1);
+            assert!(s.truncate(50));
+            step(&mut s, 50, 3);
+            assert!(s.truncate(0));
+            step(&mut s, 0, 7);
+            let memory = s.memory();
+            (all, limits, memory.host_kv + memory.host_compute)
+        };
+        let (expected, _, _) = run(&models.0);
+        let (got, limits, reserved) = run(&models.1);
+        assert!(got == expected, "logits differ with {kv_type:?}");
+        println!("{kv_type:?}: budgets {limits:?}, reserved {reserved}");
+        // Nothing is known before the first batch. Then the limit falls with the text and with the
+        // size of the batch, and never exceeds what the session has reserved.
+        assert_eq!(limits[0], budget);
+        assert!(
+            limits
+                .iter()
+                .all(|&l| l >= budget && l <= budget + reserved)
+        );
+        assert!(limits[1] > limits[3] && limits[3] > limits[2] && limits[5] > limits[4]);
+        assert!(limits[1] > budget + reserved * 3 / 4);
+    }
+    assert_eq!(models.1.moe_stats().unwrap().budget_bytes, budget);
 }
 
 /// Rejected drafts must leave no trace. Batches of one size are compared, because kernels round

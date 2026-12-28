@@ -13,6 +13,6 @@ mod policy;
 pub mod sim;
 mod store;
 
-pub use arena::Arena;
+pub use arena::{Arena, discard, whole_pages};
 pub use policy::{ExpertKey, PolicyKind};
 pub use store::{ExpertStore, ExpertStoreConfig, ExpertStoreError, MoeStats};

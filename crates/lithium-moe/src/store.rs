@@ -150,6 +150,10 @@ struct State {
     layer_use: HashMap<u16, u64>,
     stats: MoeStats,
     trace: Trace,
+    /// The budget is what the store owns plus what it was lent. The former can be negative after
+    /// `set_budget` was called during a loan.
+    own: i64,
+    loan: u64,
 }
 
 /// Physical memory for the experts of one model, bounded by a budget. See the crate docs.
@@ -237,6 +241,8 @@ impl ExpertStore {
                     ..Default::default()
                 },
                 trace: Trace::default(),
+                own: config.budget as i64,
+                loan: 0,
             }),
             layers,
             addresses,
@@ -268,13 +274,64 @@ impl ExpertStore {
     }
 
     /// Change the budget and return the value in effect, which is at least the size of one layer.
+    /// Later changes of the loan (see [`Self::lend`]) are added to it.
     ///
     /// Safe to call while an evaluation runs: a smaller budget is applied at the next routing step,
     /// the only moment at which no expert memory is being read.
     pub fn set_budget(&self, budget: u64) -> Result<u64, ExpertStoreError> {
-        let budget = budget.max(self.minimum);
-        self.lock().stats.budget_bytes = budget;
-        Ok(budget)
+        let s = &mut *self.lock();
+        s.own = budget as i64 - s.loan as i64;
+        Ok(self.apply_budget(s))
+    }
+
+    /// Add memory to the budget that its owner does not need for now. Replaces the previous loan. When
+    /// this returns, the cache has given back what exceeds the new budget.
+    ///
+    /// Must not be called while an evaluation runs, because it can evict experts in use.
+    pub fn lend(&self, loan: u64) -> Result<(), ExpertStoreError> {
+        let s = &mut *self.lock();
+        if s.loan == loan {
+            return Ok(());
+        }
+        s.loan = loan;
+        self.apply_budget(s);
+        self.settle(s)?;
+        self.make_room(s, 0, |_| true)?;
+        Ok(())
+    }
+
+    fn apply_budget(&self, s: &mut State) -> u64 {
+        let budget = u64::try_from(s.own + s.loan as i64).unwrap_or(0);
+        s.stats.budget_bytes = budget.max(self.minimum);
+        s.stats.budget_bytes
+    }
+
+    /// Evict experts for which `free` is true until `need` more bytes fit the budget.
+    fn make_room(
+        &self,
+        s: &mut State,
+        need: u64,
+        free: impl Fn(&ExpertKey) -> bool,
+    ) -> io::Result<()> {
+        let over = (s.stats.resident_bytes + need).saturating_sub(s.stats.budget_bytes);
+        if over == 0 {
+            return Ok(());
+        }
+        let started = Instant::now();
+        let candidates = s
+            .resident
+            .iter()
+            .filter(|k| free(k))
+            .map(|&k| (k, self.cost[&k.layer]));
+        let victims = s.policy.victims(candidates, &s.layer_use, over);
+        s.stats.policy_ns += started.elapsed().as_nanos() as u64;
+        for (k, bytes) in victims {
+            self.evict(&mut s.resident, k)?;
+            *s.layer_use.entry(k.layer).or_default() -= bytes;
+            s.stats.resident_bytes -= bytes;
+            s.stats.evictions += 1;
+        }
+        Ok(())
     }
 
     /// Address at which the backend must place the named tensor, or None if it is not cached here.
@@ -376,24 +433,12 @@ impl ExpertStore {
             return Ok(());
         }
 
-        let started = Instant::now();
-        let cost = self.cost[&key_layer];
-        let need = missing.len() as u64 * cost;
-        let over = (s.stats.resident_bytes + need).saturating_sub(s.stats.budget_bytes);
-        let candidates = s
-            .resident
-            .iter()
-            .filter(|k| k.layer != key_layer || wanted[usize::from(k.expert)] == 0)
-            .map(|&k| (k, self.cost[&k.layer]));
-        let victims = s.policy.victims(candidates, &s.layer_use, over);
-        let chosen = started.elapsed().as_nanos() as u64;
-        s.stats.policy_ns += chosen;
-        for (k, bytes) in victims {
-            self.evict(&mut s.resident, k)?;
-            *s.layer_use.entry(k.layer).or_default() -= bytes;
-            s.stats.resident_bytes -= bytes;
-            s.stats.evictions += 1;
-        }
+        let (started, policy_ns) = (Instant::now(), s.stats.policy_ns);
+        let need = missing.len() as u64 * self.cost[&key_layer];
+        self.make_room(s, need, |k| {
+            k.layer != key_layer || wanted[usize::from(k.expert)] == 0
+        })?;
+        let chosen = s.stats.policy_ns - policy_ns;
 
         for &e in &missing {
             s.resident.insert(key(e));

@@ -124,6 +124,9 @@ struct ConfigArgs {
     /// Element type of the KV cache.
     #[arg(long)]
     kv: Option<KvArg>,
+    /// Prompt tokens to compute at once. More is faster and needs more memory.
+    #[arg(long, value_parser = clap::value_parser!(u32).range(1..=8192))]
+    micro_batch: Option<u32>,
     /// Stream experts through a cache of this size, for example 300M.
     #[arg(long, value_parser = parse_bytes)]
     expert_cache: Option<u64>,
@@ -151,6 +154,7 @@ impl ConfigArgs {
                 KvArg::F16 => KvType::F16,
                 KvArg::Q8 => KvType::Q8,
             }),
+            micro_batch: self.micro_batch,
             expert_cache: self.expert_cache,
             expert_policy: self.expert_policy,
             speculate: self.speculate,

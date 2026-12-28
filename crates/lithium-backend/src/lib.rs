@@ -99,6 +99,10 @@ pub struct SessionConfig {
     pub embeddings: bool,
     /// Most tokens of one batch that can have logits. Each costs four bytes per vocabulary entry.
     pub max_outputs: u32,
+    /// Bytes set aside for the KV cache and scratch memory of a model with streamed experts. The
+    /// expert cache uses what the session does not need of it.
+    #[serde(default)]
+    pub reserved: u64,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

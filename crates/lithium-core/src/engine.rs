@@ -131,12 +131,22 @@ impl LoadedModel {
         // Replace the estimate by what was really allocated.
         let actual = inner.memory();
         drop((kv, compute));
-        let reservations = vec![
+        let mut reservations = vec![
             self.budget
                 .reserve(MemoryKind::KvCache, label("KV cache"), actual.host_kv)?,
             self.budget
                 .reserve(MemoryKind::Compute, label("compute"), actual.host_compute)?,
         ];
+        // The expert cache takes what the session was granted and does not need.
+        let rest =
+            (self.plan.session.reserved).saturating_sub(actual.host_kv + actual.host_compute);
+        if rest > 0 {
+            reservations.push(self.budget.reserve(
+                MemoryKind::ExpertCache,
+                label("expert cache"),
+                rest,
+            )?);
+        }
         self.touch();
         Ok(Session::new(inner, self.clone(), cancel, reservations))
     }

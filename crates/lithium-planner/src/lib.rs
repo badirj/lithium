@@ -258,6 +258,7 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
             .unwrap_or(if saving { KvType::Q8 } else { KvType::F16 }),
         embeddings: req.embeddings,
         max_outputs: 1 + req.speculate.unwrap_or(0).min(MAX_DRAFT),
+        reserved: 0,
     };
     session.batch = session.batch.max(session.micro_batch);
     if session.kv_type == KvType::Q8 {
@@ -324,13 +325,39 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
             && (saving || base.total() > sit.memory_free)
             && m.weight_bytes + base.kv_cache + base.compute > sit.memory_free);
     if wants_stream && can_stream {
-        let dense = MemoryEstimate {
-            weights: m.weight_bytes - m.expert_bytes,
-            expert_cache: 0,
-            ..base
+        let split = |s: &SessionConfig| {
+            let dense = MemoryEstimate {
+                weights: m.weight_bytes - m.expert_bytes,
+                expert_cache: 0,
+                compute: compute_bytes(m, s, sit.vocab),
+                ..base
+            };
+            let room = sit.memory_free.saturating_sub(dense.total());
+            (dense, req.expert_cache.unwrap_or(room).min(cache_all))
         };
-        let room = sit.memory_free.saturating_sub(dense.total());
-        let budget = req.expert_cache.unwrap_or(room).min(cache_all);
+        // Each micro-batch of a long prompt reads nearly all experts. A large one needs more scratch
+        // memory, but the expert cache gets that back after the prompt.
+        if req.micro_batch.is_none()
+            && let Some(large) = [2048, 1024, 512]
+                .into_iter()
+                .filter(|&n| n > session.micro_batch && n <= session.context)
+                .map(|micro_batch| SessionConfig {
+                    micro_batch,
+                    ..session.clone()
+                })
+                .find(|s| {
+                    let (dense, budget) = split(s);
+                    budget >= cache_min.max(dense.compute)
+                })
+        {
+            session = large;
+            why.push(format!(
+                "Prompts are read {} tokens at a time, because each step reads nearly all experts.",
+                session.micro_batch
+            ));
+        }
+        session.batch = session.micro_batch;
+        let (dense, budget) = split(&session);
         if budget < cache_min {
             return Err(Infeasible {
                 needed: dense.total() + cache_min,
@@ -374,6 +401,9 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
     }
 
     let memory = estimate(sit, &load, &session);
+    if load.expert_store.is_some() {
+        session.reserved = memory.kv_cache + memory.compute;
+    }
     if memory.total() > sit.memory_free {
         let can_page = load.load_mode == LoadMode::Mmap && load.expert_store.is_none();
         let fixed = memory.kv_cache + memory.compute;
@@ -561,6 +591,28 @@ mod tests {
         let threads = |p| plan(&with(p), &s).unwrap().session.threads;
         assert_eq!(threads(Profile::Performance), 4);
         assert_eq!(threads(Profile::BatterySaver), 2);
+    }
+
+    /// Streamed prompts are read in large steps, as long as the scratch memory leaves enough for experts.
+    #[test]
+    fn streamed_prompts_take_large_steps() {
+        let (c, m) = (cpu(), model(true));
+        let step = |cache: u64, context: u32, micro_batch: Option<u32>| {
+            let req = Request {
+                expert_cache: Some(cache * MIB),
+                context: Some(context),
+                micro_batch,
+                ..with(Profile::MaximumCapacity)
+            };
+            let s = plan(&req, &sit(&c, &m, 16_000)).unwrap().session;
+            assert_eq!(s.batch, s.micro_batch);
+            s.micro_batch
+        };
+        let sizes = [250, 600, 4000].map(|cache| step(cache, 4096, None));
+        assert!(sizes.is_sorted() && sizes[0] < sizes[2], "{sizes:?}");
+        assert_eq!(sizes[2], 2048);
+        assert_eq!(step(4000, 1024, None), 1024);
+        assert_eq!(step(4000, 4096, Some(300)), 300);
     }
 
     #[test]

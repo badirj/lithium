@@ -498,9 +498,10 @@ impl Spare {
     const CELLS: u64 = 256;
     /// Smaller batches are not worth a call to the system.
     const TOKENS: u64 = 64;
-    /// Kept back for what no estimate counts: the vocabulary, stacks and code. About 20 MiB were
-    /// measured with Granite 3.1 1B on Windows.
-    const OVERHEAD: u64 = 24 << 20;
+    /// Kept back for what no estimate counts: the vocabulary, code, stacks, and 512 KiB for each of
+    /// ggml's threads on x86. Measured: 20 MiB with Granite 3.1 1B on Windows, 32 MiB with OLMoE on
+    /// Linux.
+    const OVERHEAD: u64 = 36 << 20;
 
     /// The part of a KV tensor that is not in use.
     fn unused(&self, r: &ffi::Range) -> (*mut u8, usize) {
@@ -516,7 +517,8 @@ impl Spare {
         });
         let scratch = self.scratch * self.tokens.min(self.micro_batch) / self.micro_batch;
         let unused = cells.sum::<u64>() + self.scratch.saturating_sub(scratch + self.logits);
-        (unused + self.extra).saturating_sub(self.work.saturating_mul(self.longest))
+        let kept = Self::OVERHEAD.saturating_add(self.work.saturating_mul(self.longest));
+        (unused + self.extra).saturating_sub(kept)
     }
 
     /// Give the memory of unused cells back to the system.
@@ -595,9 +597,7 @@ impl LlamaSession {
         // SAFETY: valid handle and writable output.
         unsafe { ffi::lth_ctx_memory(raw, &mut m) };
         spare.scratch = m.host_compute;
-        spare.extra = spare
-            .extra
-            .saturating_sub(m.host_context + m.host_compute + Spare::OVERHEAD);
+        spare.extra = spare.extra.saturating_sub(m.host_context + m.host_compute);
         self.discard_cells()
     }
 

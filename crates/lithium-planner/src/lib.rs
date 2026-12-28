@@ -396,7 +396,7 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
         }
     }
 
-    // On AMD's x86 processors a dense model generated 36 to 42 % faster with 16 bits; on Intel's and on
+    // On AMD's x86 processors a dense model generated 27 to 48 % faster with 16 bits; on Intel's and on
     // ARM64 it was up to 10 % slower (docs/benchmarks). So 8 bits have to be needed there: because the
     // caller wants little memory, or 16 bits do not fit, or streamed experts can use the difference.
     if sit.cpu.name.contains("AMD")

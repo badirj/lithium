@@ -171,9 +171,27 @@ Qwen3.5 0.8B, Q4_K_M, the same file for all, no limit, asked as a chat:
 - **Prompts of Qwen3 0.6B on x86-64 took 1.5 to 2.4 times as long as with a build for the machine** on processors with AVX-512. Our release uses AVX2 so
   that it runs everywhere; the others choose their code when they start.
 - **On ARM64 it is the reverse:** compiled for the machine, prompts took twice as long (5.6 instead of 2.7 s). A build for newer instructions is therefore not better by itself.
-- **The planner saves memory that is not short.** At 700 MiB it chose an 8-bit KV cache. On x86-64 that cost a third of the speed (31.0 instead of 45.7 tokens per second), and
-  16 bits would have fitted with 110 MiB to spare. On ARM64, 8 bits were 9 % faster.
+- **The planner saved memory that was not short.** At 700 MiB it chose an 8-bit KV cache. On that AMD processor this cost a third of the speed (31.0 instead of
+  45.7 tokens per second), and 16 bits would have fitted with 110 MiB to spare. Fixed after 0.2.0: [next section](#8-or-16-bits-for-the-kv-cache).
 - **Without a limit we use more memory than llama.cpp needs** without repacking.
+
+### 8 or 16 bits for the KV cache
+
+The same test with Qwen3 0.6B, on 17 machines with 700 or 620 MiB: 3 or 5 rounds, median tokens per second, 8 against 16 bits, same program. 16 bits need 62 MiB more.
+
+| Processor | Machines | 8 bits | 16 bits | Difference |
+|---|---:|---:|---:|---:|
+| AMD EPYC 7763 | 3 | 31.0 to 31.4 | 44.2 to 44.8 | +41 to +44 % |
+| AMD EPYC 9V74 | 4 | 33.5 to 34.2 | 48.2 to 49.6 | +42 to +48 % |
+| AMD EPYC 9V45 | 4 | 44.3 to 48.2 | 59.5 to 64.1 | +27 to +37 % |
+| Intel Xeon 8573C, 6973P-C, 6975P-C | 4 | 33.8 to 35.6 | 31.1 to 32.5 | −7 to −10 % |
+| ARM64 (hosted, two limits) | 2 | 46.5, 48.2 | 42.8, 44.8 | −8 %, −7 % |
+
+On the desktop (Intel i5-10400F) both were equal: 29.3 and 28.9. So the planner now takes 16 bits **only on AMD processors**, only for models that
+do not stream experts, and only if 64 MiB stay free. Against 0.2.0 that is 36 to 51 % faster there; elsewhere nothing changes.
+The last five machines ran the final version; all happened to be AMD. At 600 and 540 MiB
+it kept 8 bits, and no run failed or slowed down at the limit. We do not know why the processors differ. Laptops and phones were not
+measured. `--kv` still overrides the choice. [Raw data](../../benchmarks/results/ci-linux-kv-choice.json).
 
 ## Accuracy
 

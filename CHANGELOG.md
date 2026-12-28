@@ -10,6 +10,15 @@ before 1.0, minor versions may break APIs.
 - A [comparison with other engines](docs/benchmarks/README.md#against-other-engines) under the same memory limits, including where Lithium loses:
   `scripts/compare_engines.py`, `scripts/setup_engines.sh` and the experiments `engines` and `magnitude`.
 
+### Changed
+
+- On AMD processors, models that barely fit now keep a 16-bit KV cache if there is room for it, which generated 36 to 51 % faster with Qwen3 0.6B. Other
+  processors, streamed experts and `--profile low-memory` keep 8 bits. A conversation saved with 8 bits then needs `--kv q8` to continue.
+
+### Known limits
+
+- `auto` refuses a dense model in a range of limits where `--profile low-memory` would run it, for example Qwen3 0.6B with 750 to 820 MiB.
+
 ## [0.2.0] - 2026-12-28
 
 Models that stream their experts start sooner and keep a fixed memory limit. Still experimental, and not tested on a phone.

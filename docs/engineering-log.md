@@ -111,12 +111,19 @@ Seven surveys by region, then the best ideas in the order of what they could win
   built with our own flags, which hides everything that our release does differently. [Tables](benchmarks/README.md#against-other-engines).
 - **Our explanation was wrong within the hour.** Prompts were slow on x86-64, our release has no AVX-512, so "compile for the machine" looked like the answer for ARM64 as
   well. Measured, it made ARM64 prompts twice as slow.
-- **A mode that saves memory should ask whether memory is short.** With 700 MiB the planner took an 8-bit KV cache with 110 MiB to spare, and lost a third of the speed on x86-64.
+- **A mode that saves memory should ask whether memory is short.** With 700 MiB the planner took an 8-bit KV cache with 110 MiB to spare, and lost a third of the speed on an AMD processor.
 - **The first comparison with Qwen3.6 35B was unfair, in our favour.** Asked as a chat, the engines used different templates: ours answered in 41 to 43 tokens, llama.cpp
   thought for 128. Repeated with plain text. The rows are kept in the raw data and marked.
 - **The only rival with the same idea could not take part.** Building Magnitude took 25 to 28 minutes. It then refused the model, and its source says that it streams nothing on a CPU. A
   small model that fits gave at least one fair comparison.
 - **Hosted x86-64 machines are five different processors.** The same job gave 31 or 64 tokens per second depending on the machine. Only rows from one job may be compared.
+
+- **One processor is not "x86-64".** We had written that the 8-bit KV cache costs a third of the speed on x86-64 and changed the planner accordingly. Measured on more machines, that was
+  true for AMD only: Intel and ARM64 became up to 10 % slower. The first version of the fix would have made phones slower. Now the choice depends on the processor.
+- **A test for one thing found another.** With `auto`, Qwen3 0.6B loads with a limit of 720 MiB and is refused with 750 to 820: the fast profile is chosen by a rough estimate,
+  does not fit, and nothing falls back to the saving one. Not fixed yet.
+- **A test that measures time fails on a busy computer.** `battery_integrates_power_in_either_unit` allows 10 % of 60 ms. It failed once while the tests with real models ran beside it and
+  took four times as long as usual, and passed alone. The load is the likely reason, not a proven one.
 
 ## Next
 

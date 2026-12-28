@@ -106,7 +106,7 @@ worst of the 72 combinations.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Forecast (new default) | -5.6 | -6.7 | -14.0 | -9.2 | -9.2 | -11.7 | -9.4 | -2.4 |
 | Forecast, prompts always count | -5.6 | -6.6 | -13.9 | -9.1 | -7.2 | -10.6 | -8.8 | -2.0 |
-| Forecast, weights learned online | -5.8 | -6.5 | -13.2 | -8.9 | -6.6 | -9.0 | -8.3 | -0.0 |
+| Forecast, weights learned online | -5.8 | -6.5 | -13.2 | -8.9 | -6.6 | -9.0 | -8.3 | 0.0 |
 | Half-life chosen by shadow caches | -2.6 | -2.9 | -13.2 | -6.7 | -5.6 | -10.5 | -6.9 | +2.2 |
 | LFRU, prompts per token | -2.1 | -2.6 | -11.0 | -5.7 | -3.2 | -7.1 | -5.3 | +2.9 |
 | LFRU (old default) | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 |
@@ -128,7 +128,7 @@ worst of the 72 combinations.
 **Where does the gain come from?** Counting the tokens of a prompt, with LFRU otherwise unchanged, gives 5.3 of the 9.4 %. Four half-lives and the layer distance bring it to 8.8, and the choice about prompts to 9.4.
 On the tuning data, the forecast closed 14.6 % of the gap, without the layer distance 10.6 %, and with prompts counted once 8.9 %.
 
-**When does adapting pay?** Switching the half-life at every change of topic, *with knowledge of the future and at no cost*, would save 3.2 % of the misses on average, and 0.7 to 6.6 % by model. (These bounds count a prompt once, as LFRU does.).
+**When does adapting pay?** Switching the half-life at every change of topic, *with knowledge of the future and at no cost*, would save 3.2 % of the misses on average, and 0.7 to 6.6 % by model. (These bounds count a prompt once, as LFRU does.)
 A controller cannot reach such a bound.
 
 Prompts are the other thing that could be adapted. Change in misses of the forecast in percent, by how many tokens a prompt counts for at most:
@@ -142,7 +142,7 @@ Prompts are the other thing that could be adapted. Change in misses of the forec
 | **learned while running** | -5.6 | -6.7 | -14.0 | -9.2 | -9.2 | -11.7 | -9.4 |
 
 On the `languages` load of gpt-oss, counting prompts gives -6.9 % and ignoring them -11.1 %. On its `mixed` load it is the other way round, -7.7 against -5.4 %.
-Learning is as good as or better than every constant on every model. **But the extra gain is small:** 0.6 points over always counting, and 0.4 over
+Learning is as good as or better than every constant in this table, on every model. **But the extra gain is small:** 0.6 points over always counting, and 0.4 over
 the best constant, which we could only pick after seeing this table. We keep it because it costs little and needs no choice for a new model.
 
 **Is it chance?** The intervals below draw whole chats again (10,000 times), because neighbouring tokens are not independent.
@@ -174,7 +174,7 @@ and 70 %) shrinks the gain from 9.6 to 7.9 %, and the forecast stays ahead of LF
 | GitHub-hosted ARM64 | OLMoE 1B-7B, 1200 MiB | 57.2 → 60.3 % | 177.6 → 164.5 GB (-7.4 %) | 356.5 / 509.2 | 327.4 / 327.4 | -8.2 % | 0.28 / 0.28 | 0.42 / 0.42 |
 | GitHub-hosted ARM64 | OLMoE 1B-7B, 1900 MiB | 75.9 → 77.1 % | 100.0 → 94.7 GB (-5.4 %) | 186.9 / 187.2 | 176.0 / 176.6 | -5.8 % | 0.26 / 0.25 | 0.41 / 0.39 |
 
-The first two LFRU runs with 1,200 MiB waited up to 1.6 times longer for the disk than the second ones, for the same bytes. Hosted disks
+With 1,200 MiB, the last LFRU run on both hosted machines waited 1.5 to 1.6 times longer for the disk than the first one, for the same bytes. Hosted disks
 change speed, so the column *Change* compares the faster run of each policy, and the bytes are the safer number.
 
 An earlier version of the forecast, without the choice about prompts, ran on the same hosted machines with ten chats and four rounds: 8 % fewer bytes
@@ -200,7 +200,6 @@ with 1,900 MiB, and there too the disk became up to 1.7 times slower during the 
 - In the first timed run, 300 MiB saved only 1.5 % of the reads. A simulation of the same five chats agreed with the engine: the long half-lives
   need some hundred tokens before they help. Short sessions gain less than the table says.
 - An earlier study of ours dropped the expected wait because it gained one point on one text. It had no prompts in it.
-
 - A draft of this report said that prompts mislead on one load of gpt-oss only. When we checked it, ignoring them was slightly better on a second one.
 
 ## 9. Limits

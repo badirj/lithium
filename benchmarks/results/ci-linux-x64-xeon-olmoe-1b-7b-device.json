@@ -1,0 +1,46 @@
+{
+  "profile": {
+    "created_unix": 1798416605,
+    "fingerprint": "0.1.0|linux|x86_64|Intel(R) Xeon(R) 6975P-C|4|61",
+    "info": {
+      "arch": "x86_64",
+      "cpu": {
+        "clusters": [
+          {
+            "cores": 2,
+            "max_mhz": 0
+          }
+        ],
+        "features": [
+          "sse4.2",
+          "avx",
+          "f16c",
+          "fma",
+          "bmi2",
+          "avx2",
+          "avxvnni",
+          "avx512f",
+          "avx512vnni"
+        ],
+        "logical": 4,
+        "name": "Intel(R) Xeon(R) 6975P-C",
+        "physical": 2
+      },
+      "memory_total": 16464269312,
+      "os": "linux"
+    },
+    "memory": {
+      "peak_gb_s": 39.31403665505758,
+      "saturating_threads": 2,
+      "single_thread_gb_s": 19.676112396453842
+    }
+  },
+  "storage": {
+    "direct": true,
+    "queue_depth": 4,
+    "random_256k_parallel_mb_s": 2743.1135331616297,
+    "random_256k_qd1_mb_s": 1134.0497744916272,
+    "random_4k_latency_us": 104.14085937499999,
+    "sequential_mb_s": 4693.473811532424
+  }
+}

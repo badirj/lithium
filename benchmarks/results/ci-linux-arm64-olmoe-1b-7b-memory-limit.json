@@ -1,0 +1,198 @@
+{
+ "schema": 1,
+ "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+ "bytes": 4213512672,
+ "system": "Linux aarch64",
+ "threads": 4,
+ "rows": [
+  {
+   "limit_mib": 1500,
+   "variant": "page cache (mmap)",
+   "round": 0,
+   "decode": [
+    1.33425786189658,
+    1.4249618309000003
+   ],
+   "prefill": [
+    4.178308887297827,
+    4.041977382651991
+   ],
+   "first_token_ms": [
+    7659.13688,
+    7917.461700000001
+   ],
+   "load_ms": 10598.077467,
+   "peak_rss": 1575870464,
+   "streaming": false,
+   "hit_rate": null
+  },
+  {
+   "limit_mib": 1500,
+   "variant": "lithium lfru",
+   "round": 0,
+   "decode": [
+    1.8116769977654608,
+    1.6840342620349456
+   ],
+   "prefill": [
+    5.5520922673926005,
+    5.169052130407479
+   ],
+   "first_token_ms": [
+    5763.615639000001,
+    6190.713943000001
+   ],
+   "load_ms": 10584.354510000001,
+   "peak_rss": 1476382720,
+   "streaming": true,
+   "hit_rate": 0.47020833333333334
+  },
+  {
+   "limit_mib": 1500,
+   "variant": "lithium lru",
+   "round": 0,
+   "decode": [
+    1.5920242450555513,
+    1.7754651723576833
+   ],
+   "prefill": [
+    4.586071470473995,
+    4.252137984280048
+   ],
+   "first_token_ms": [
+    6977.672971,
+    7525.650062000001
+   ],
+   "load_ms": 10609.875655,
+   "peak_rss": 1476571136,
+   "streaming": true,
+   "hit_rate": 0.424375
+  },
+  {
+   "limit_mib": 2250,
+   "variant": "page cache (mmap)",
+   "round": 0,
+   "decode": [
+    3.044646370963797,
+    2.568958370116294
+   ],
+   "prefill": [
+    5.3620385293789345,
+    5.226386265050624
+   ],
+   "first_token_ms": [
+    5968.1899300000005,
+    6123.173183
+   ],
+   "load_ms": 10361.783389,
+   "peak_rss": 2360729600,
+   "streaming": false,
+   "hit_rate": null
+  },
+  {
+   "limit_mib": 2250,
+   "variant": "lithium lfru",
+   "round": 0,
+   "decode": [
+    3.9141451795293083,
+    3.4799474568974937
+   ],
+   "prefill": [
+    7.401664372067057,
+    7.306644901023948
+   ],
+   "first_token_ms": [
+    4323.375519,
+    4379.598663999999
+   ],
+   "load_ms": 10575.055839,
+   "peak_rss": 2255482880,
+   "streaming": true,
+   "hit_rate": 0.7154166666666667
+  },
+  {
+   "limit_mib": 2250,
+   "variant": "lithium lru",
+   "round": 0,
+   "decode": [
+    3.1860501667062464,
+    2.9738624794826216
+   ],
+   "prefill": [
+    5.168984174610106,
+    4.83931687045855
+   ],
+   "first_token_ms": [
+    6190.7950280000005,
+    6612.52676
+   ],
+   "load_ms": 10576.36946,
+   "peak_rss": 2255519744,
+   "streaming": true,
+   "hit_rate": 0.6304166666666666
+  },
+  {
+   "limit_mib": 3000,
+   "variant": "page cache (mmap)",
+   "round": 0,
+   "decode": [
+    7.645527279629036,
+    6.2934284117970645
+   ],
+   "prefill": [
+    8.268798045487667,
+    9.67158947961865
+   ],
+   "first_token_ms": [
+    3870.51532,
+    3308.682182
+   ],
+   "load_ms": 10284.412552,
+   "peak_rss": 3145416704,
+   "streaming": false,
+   "hit_rate": null
+  },
+  {
+   "limit_mib": 3000,
+   "variant": "lithium lfru",
+   "round": 0,
+   "decode": [
+    9.720368392931556,
+    8.606249223377969
+   ],
+   "prefill": [
+    10.489857434209561,
+    10.647063105977825
+   ],
+   "first_token_ms": [
+    3050.5882070000002,
+    3005.547364
+   ],
+   "load_ms": 10569.59792,
+   "peak_rss": 3030474752,
+   "streaming": true,
+   "hit_rate": 0.8566666666666667
+  },
+  {
+   "limit_mib": 3000,
+   "variant": "lithium lru",
+   "round": 0,
+   "decode": [
+    10.517374999342493,
+    6.4744574192069875
+   ],
+   "prefill": [
+    7.410103127451902,
+    6.76360329130717
+   ],
+   "first_token_ms": [
+    4318.450842,
+    4731.228657
+   ],
+   "load_ms": 10569.049445999999,
+   "peak_rss": 3030712320,
+   "streaming": true,
+   "hit_rate": 0.8128125
+  }
+ ]
+}

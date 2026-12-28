@@ -1,0 +1,159 @@
+{
+ "arguments": {
+  "lithium": "lithium",
+  "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+  "expert_cache": "2000M",
+  "drafts": "0,4,8",
+  "tokens": 64,
+  "tasks": null,
+  "rounds": 1,
+  "suffix": "",
+  "output": null
+ },
+ "rows": [
+  {
+   "task": "edit code",
+   "draft": 0,
+   "tokens": 64,
+   "tok_s": [
+    7.219245994160002
+   ],
+   "drafted": 0,
+   "accepted": 0,
+   "bytes_per_token": 105744384.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "edit code",
+   "draft": 4,
+   "tokens": 64,
+   "tok_s": [
+    6.396381790592894
+   ],
+   "drafted": 21,
+   "accepted": 9,
+   "bytes_per_token": 112896000.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "edit code",
+   "draft": 8,
+   "tokens": 64,
+   "tok_s": [
+    6.385859161905266
+   ],
+   "drafted": 21,
+   "accepted": 9,
+   "bytes_per_token": 112896000.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "correct text",
+   "draft": 0,
+   "tokens": 64,
+   "tok_s": [
+    3.9334827078053527
+   ],
+   "drafted": 0,
+   "accepted": 0,
+   "bytes_per_token": 160456704.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "correct text",
+   "draft": 4,
+   "tokens": 64,
+   "tok_s": [
+    3.8361493457132734
+   ],
+   "drafted": 54,
+   "accepted": 46,
+   "bytes_per_token": 163187712.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "correct text",
+   "draft": 8,
+   "tokens": 64,
+   "tok_s": [
+    3.9312231096730357
+   ],
+   "drafted": 46,
+   "accepted": 38,
+   "bytes_per_token": 160504320.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "question",
+   "draft": 0,
+   "tokens": 64,
+   "tok_s": [
+    3.998231949845922
+   ],
+   "drafted": 0,
+   "accepted": 0,
+   "bytes_per_token": 158237952.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "question",
+   "draft": 4,
+   "tokens": 64,
+   "tok_s": [
+    3.701489470526369
+   ],
+   "drafted": 11,
+   "accepted": 3,
+   "bytes_per_token": 166526976.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "question",
+   "draft": 8,
+   "tokens": 64,
+   "tok_s": [
+    3.6986529675912654
+   ],
+   "drafted": 11,
+   "accepted": 3,
+   "bytes_per_token": 166526976.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "story",
+   "draft": 0,
+   "tokens": 64,
+   "tok_s": [
+    4.816851620154266
+   ],
+   "drafted": 0,
+   "accepted": 0,
+   "bytes_per_token": 133846272.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "story",
+   "draft": 4,
+   "tokens": 64,
+   "tok_s": [
+    4.258437975409227
+   ],
+   "drafted": 6,
+   "accepted": 1,
+   "bytes_per_token": 144768768.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "story",
+   "draft": 8,
+   "tokens": 64,
+   "tok_s": [
+    4.267121834420732
+   ],
+   "drafted": 6,
+   "accepted": 1,
+   "bytes_per_token": 144768768.0,
+   "same_text": 1.0
+  }
+ ]
+}

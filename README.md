@@ -75,7 +75,7 @@ Streaming is a way to run a model at all, not a way to run it fast. If it fits, 
 
 `--speculate 4` guesses the next tokens from what was already written, and the model checks all guesses at once. When
 an answer repeats its input, as in edited code, that made Qwen3 0.6B 1.2 to 3.1 times faster, and it cost nothing on a
-story. With streamed experts it was 1.4 times at best, and 8 % slower at worst.
+story. With streamed experts, leave it off unless you measured a gain: it was 1.4 times faster at best and 18 % slower at worst.
 [Conditions](docs/benchmarks/README.md#drafting-from-the-text). Off by default, because greedy output may then vary in a near tie.
 
 ## Compared with llama.cpp
@@ -112,6 +112,7 @@ over the default comes from choosing flags that llama.cpp also has. Lithium pick
 |---|---|
 | Qwen3 (dense) | Working: Qwen3-0.6B Q4_K_M |
 | Granite MoE | Working, with expert streaming: Granite 3.1 1B A400M Q4_K_M |
+| OLMoE | Experimental: OLMoE 1B 7B Q4_K_M was [benchmarked](docs/benchmarks/README.md#a-larger-model-olmoe) with streaming; not in the automated tests |
 | Qwen3.5 (hybrid), 4-bit and ternary | Experimental: Qwen3.5 0.8B and Ternary Bonsai 2 2B run and were [benchmarked](docs/benchmarks/README.md#ternary-against-4-bits-at-equal-memory); not in the automated tests |
 | Other architectures that llama.cpp supports | Experimental: they should load, we have not tested them |
 | Embedding models | Experimental: API exists, no model tested |

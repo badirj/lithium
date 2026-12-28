@@ -140,6 +140,23 @@ the model almost fits, `mmap` is as good or better, and simpler. Loading took 2.
 **Limits of this result.** One model, one text, hosted virtual machines, Linux. The baseline is `mmap` as
 llama.cpp uses it, without `madvise` tuning.
 
+### A larger model: OLMoE
+
+`OLMoE-1B-7B-0924-Instruct` Q4_K_M: 4018 MiB, 64 experts per layer, 8 used. The same script, **one** process of two runs per row,
+so differences below about 15 % mean little. Decode tokens/s, mean (lowest to highest):
+
+| Limit | Page cache (`mmap`) | Lithium LFRU | LFRU against `mmap` | Lithium LRU |
+|---:|---:|---:|---:|---:|
+| Intel Xeon 6975P-C: 1500 MiB | 1.54 (1.51 to 1.58) | 1.98 (1.90 to 2.06) | 1.3 × | 1.91 (1.82 to 2.01) |
+| 2250 MiB | 3.01 (2.77 to 3.26) | 4.20 (3.95 to 4.45) | 1.4 × | 3.43 (3.20 to 3.65) |
+| 3000 MiB | 8.04 (6.98 to 9.11) | 10.48 (10.05 to 10.91) | 1.3 × | 9.91 (7.89 to 11.93) |
+| ARM64, 4 cores: 1500 MiB | 1.38 (1.33 to 1.42) | 1.75 (1.68 to 1.81) | 1.3 × | 1.68 (1.59 to 1.78) |
+| 2250 MiB | 2.81 (2.57 to 3.04) | 3.70 (3.48 to 3.91) | 1.3 × | 3.08 (2.97 to 3.19) |
+| 3000 MiB | 6.97 (6.29 to 7.65) | 9.16 (8.61 to 9.72) | 1.3 × | 8.50 (6.47 to 10.52) |
+
+A 4 GB model thus runs in 1.5 GB, slowly. The gain over the page cache is smaller than with Granite. One likely
+reason, not tested: OLMoE's experts are about four times larger, so single page reads waste less.
+
 ## Expert cache policies
 
 Hit rate in percent, simulated on routing recorded from `granite-1b-moe` (600 to 768 tokens, the first
@@ -154,6 +171,17 @@ fifth is warm-up). *Capacity* is the share of all 768 experts. *Optimal* knows t
 | | 50 % | 70.6 | 75.5 | 77.0 | 75.4 | 76.6 | 89.0 |
 | C++ code | 20 % | 0.0 | 45.7 | 45.1 | 33.9 | 45.0 | 57.6 |
 | | 50 % | 76.6 | 83.9 | 84.5 | 80.7 | 83.9 | 91.5 |
+
+OLMoE has 1024 experts, 64 per layer. The frequency policies lead there too, by less:
+
+| Text | Capacity | LRU | LFU | LFRU | Optimal |
+|---|---:|---:|---:|---:|---:|
+| English prose | 20 % | 46.7 | 57.2 | 58.7 | 74.7 |
+| | 50 % | 85.0 | 88.3 | 88.5 | 94.0 |
+| | 80 % | 98.1 | 98.1 | 98.2 | 99.1 |
+| Rust code | 20 % | 51.8 | 58.9 | 59.6 | 74.8 |
+| | 50 % | 86.1 | 86.3 | 87.1 | 94.0 |
+| | 80 % | 97.1 | 97.3 | 97.4 | 98.9 |
 
 ```sh
 lithium moe trace granite-1b-moe -o trace.txt --text FILE
@@ -193,9 +221,19 @@ depend on what else the machine does):
 | story | 0 | 2.6 | | | 77.0 MiB |
 | | 2, 4 and 8 | 2.4 | 0.95 | 1 of 4 | 80.6 MiB |
 
-**Reading.** Drafting pays where the answer repeats its input, and costs little elsewhere. With streamed experts the gain is
-small even when nearly every guess is right, because more tokens need more experts: the bytes per token fall by 6 to
-14 %, not by half. Speed rose exactly where the bytes fell.
+The same with OLMoE on hosted machines (2000 MiB cache, 64 tokens, one run each), speed and bytes against no drafts:
+
+| Task | Xeon: draft 4 | Draft 8 | ARM64: draft 4 | Draft 8 |
+|---|---:|---:|---:|---:|
+| edit code | 0.91 ×, +6 % bytes | 0.82 ×, +13 % | 0.89 ×, +7 % | 0.88 ×, +7 % |
+| repeat a text with a change | 0.97 ×, +2 % | 0.95 ×, +3 % | 0.98 ×, +2 % | 1.00 ×, +0 % |
+| list facts from a text | 0.87 ×, +10 % | 0.87 ×, +10 % | 0.93 ×, +5 % | 0.93 ×, +5 % |
+| story | 0.87 ×, +9 % | 0.87 ×, +9 % | 0.88 ×, +8 % | 0.89 ×, +8 % |
+
+**Reading.** In RAM, drafting pays where the answer repeats its input and costs nothing elsewhere. With streamed experts it is not
+worth using without a test: OLMoE never gained, even with 46 of 54 guesses right, because a batch of tokens needs more
+experts than it saves evaluations. In every row, speed rose only if the bytes per token fell. The gate limits the loss
+but does not prevent it. The planner says so when both are requested.
 
 ### Batches change the last digits
 

@@ -131,7 +131,7 @@ struct ConfigArgs {
     #[arg(long)]
     expert_policy: Option<PolicyKind>,
     /// Guess up to this many tokens from the text itself and check them together. Helps when
-    /// answers repeat their prompt. Does not change what the model answers.
+    /// answers repeat their prompt. The text can differ where two tokens are almost equally likely.
     #[arg(long, value_parser = clap::value_parser!(u32).range(..=32))]
     speculate: Option<u32>,
     /// Ignore results saved by `lithium optimize`.

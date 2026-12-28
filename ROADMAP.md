@@ -6,7 +6,7 @@ work yet.
 ## Next
 
 1. **Real phones.** Benchmarks with heat and sustained speed on at least two Android devices and one iPhone.
-2. **Larger MoE models**: OLMoE and Qwen3 30B A3B with streaming.
+2. **Larger MoE models**: Qwen3 30B A3B with streaming. OLMoE runs in 1.5 GB since the second round of experiments.
 3. **Faster loading** of streamed models: do not read expert data at all.
 4. **Read ahead**: start reading a layer's experts while the previous layer computes, where storage has
    spare bandwidth. Measure bytes as well as speed.
@@ -30,4 +30,4 @@ work yet.
 - Can precision that depends only on the input, not on the state of the cache, save reads and stay reproducible?
 - Is a ternary model better than a 4-bit model of the same size, per byte and per joule?
 - Which share of memory should go to the KV cache and which to experts?
-- Do frequency-based policies also win for models with 64 or more experts per layer?
+- Do frequency-based policies also win for models with more than 64 experts per layer? With 64 they do.

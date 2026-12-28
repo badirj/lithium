@@ -1,0 +1,159 @@
+{
+ "arguments": {
+  "lithium": "lithium",
+  "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+  "expert_cache": "2000M",
+  "drafts": "0,4,8",
+  "tokens": 64,
+  "tasks": null,
+  "rounds": 1,
+  "suffix": "",
+  "output": null
+ },
+ "rows": [
+  {
+   "task": "edit code",
+   "draft": 0,
+   "tokens": 64,
+   "tok_s": [
+    7.823366051035531
+   ],
+   "drafted": 0,
+   "accepted": 0,
+   "bytes_per_token": 105892608.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "edit code",
+   "draft": 4,
+   "tokens": 64,
+   "tok_s": [
+    7.126948588006978
+   ],
+   "drafted": 21,
+   "accepted": 9,
+   "bytes_per_token": 112749312.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "edit code",
+   "draft": 8,
+   "tokens": 64,
+   "tok_s": [
+    6.406807696990252
+   ],
+   "drafted": 62,
+   "accepted": 25,
+   "bytes_per_token": 119886336.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "correct text",
+   "draft": 0,
+   "tokens": 64,
+   "tok_s": [
+    4.46035589673596
+   ],
+   "drafted": 0,
+   "accepted": 0,
+   "bytes_per_token": 160588032.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "correct text",
+   "draft": 4,
+   "tokens": 64,
+   "tok_s": [
+    4.341556760343345
+   ],
+   "drafted": 54,
+   "accepted": 46,
+   "bytes_per_token": 163534848.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "correct text",
+   "draft": 8,
+   "tokens": 64,
+   "tok_s": [
+    4.250838172882568
+   ],
+   "drafted": 48,
+   "accepted": 36,
+   "bytes_per_token": 165732096.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "question",
+   "draft": 0,
+   "tokens": 64,
+   "tok_s": [
+    4.280466353306005
+   ],
+   "drafted": 0,
+   "accepted": 0,
+   "bytes_per_token": 164433408.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "question",
+   "draft": 4,
+   "tokens": 64,
+   "tok_s": [
+    3.7054526780212487
+   ],
+   "drafted": 23,
+   "accepted": 9,
+   "bytes_per_token": 181516032.0,
+   "same_text": 0.0
+  },
+  {
+   "task": "question",
+   "draft": 8,
+   "tokens": 64,
+   "tok_s": [
+    3.7052191973862643
+   ],
+   "drafted": 23,
+   "accepted": 9,
+   "bytes_per_token": 181516032.0,
+   "same_text": 0.0
+  },
+  {
+   "task": "story",
+   "draft": 0,
+   "tokens": 64,
+   "tok_s": [
+    5.604808884672014
+   ],
+   "drafted": 0,
+   "accepted": 0,
+   "bytes_per_token": 132324864.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "story",
+   "draft": 4,
+   "tokens": 64,
+   "tok_s": [
+    4.8705623392426975
+   ],
+   "drafted": 6,
+   "accepted": 1,
+   "bytes_per_token": 144763392.0,
+   "same_text": 0.0
+  },
+  {
+   "task": "story",
+   "draft": 8,
+   "tokens": 64,
+   "tok_s": [
+    4.869202893370602
+   ],
+   "drafted": 6,
+   "accepted": 1,
+   "bytes_per_token": 144763392.0,
+   "same_text": 0.0
+  }
+ ]
+}

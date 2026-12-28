@@ -12,6 +12,9 @@ that cannot rewind their state, such as hybrids with linear attention, do not dr
 
 **Evidence.** See [benchmarks](../benchmarks/README.md#drafting-from-the-text).
 
+**Limit.** With streamed experts, a guess can cost more reads than it saves. One model gained up to 1.4 times, another lost up
+to 18 %. The gate notices late, because wrong guesses also push useful experts out of the cache. The planner warns.
+
 **Consequences.** No second model, no extra weights; logits for the drafted positions need memory (vocabulary × 4 bytes each).
 Text that repeats nothing gains nothing.
 

@@ -354,6 +354,17 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
     } else if wants_stream {
         why.push("Expert streaming was requested, but this model does not support it.".into());
     }
+    if session.max_outputs > 1 {
+        if m.attention_layers < m.layers {
+            session.max_outputs = 1;
+            why.push("No guessing of tokens: this model cannot take back wrong guesses.".into());
+        } else if load.expert_store.is_some() {
+            why.push(
+                "Guessing tokens with streamed experts reads more experts. It made one model faster and another slower: compare with --speculate 0."
+                    .into(),
+            );
+        }
+    }
 
     if load.load_mode == LoadMode::Mmap && load.gpu_layers == 0 {
         why.push(
@@ -606,6 +617,31 @@ mod tests {
         let p = at(&moe, &shared[..], 2_000).unwrap();
         assert_eq!(p.load.gpu_layers, 0);
         assert!(p.load.expert_store.is_some());
+    }
+
+    #[test]
+    fn hybrid_models_do_not_draft() {
+        let c = cpu();
+        let mut m = model(false);
+        let req = Request {
+            speculate: Some(4),
+            ..Default::default()
+        };
+        assert_eq!(
+            plan(&req, &sit(&c, &m, 16_000))
+                .unwrap()
+                .session
+                .max_outputs,
+            5
+        );
+        m.attention_layers = 4;
+        assert_eq!(
+            plan(&req, &sit(&c, &m, 16_000))
+                .unwrap()
+                .session
+                .max_outputs,
+            1
+        );
     }
 
     #[test]

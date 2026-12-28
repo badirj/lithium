@@ -1,0 +1,139 @@
+{
+  "backend": "llama.cpp b13735",
+  "backend_build": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | SVE = 1 | DOTPROD = 1 | SVE_CNT = 16 | REPACK = 1 |",
+  "buffers": {
+    "device_total": 0,
+    "host_compute": 37249088,
+    "host_kv": 26492928,
+    "host_weights": 730144000
+  },
+  "created_unix": 1798417093,
+  "decode_tok_s": {
+    "cv_percent": 5.987558820851935,
+    "max": 55.37481741114087,
+    "mean": 53.12556419390959,
+    "median": 53.12556419390959,
+    "min": 50.87631097667831,
+    "samples": [
+      50.87631097667831,
+      55.37481741114087
+    ]
+  },
+  "energy": null,
+  "first_token_ms": {
+    "cv_percent": 2.2972633310801815,
+    "max": 619.8812879999999,
+    "mean": 609.9728255,
+    "median": 609.9728255,
+    "min": 600.064363,
+    "samples": [
+      619.8812879999999,
+      600.064363
+    ]
+  },
+  "hardware": {
+    "arch": "aarch64",
+    "cpu": {
+      "clusters": [
+        {
+          "cores": 4,
+          "max_mhz": 0
+        }
+      ],
+      "features": [
+        "neon",
+        "fp16",
+        "dotprod",
+        "i8mm",
+        "bf16",
+        "sve",
+        "sve2"
+      ],
+      "logical": 4,
+      "name": "unknown CPU",
+      "physical": 4
+    },
+    "memory_total": 16715808768,
+    "os": "linux"
+  },
+  "lithium_version": "0.1.0",
+  "load_ms": 1784.7377159999999,
+  "memory": {
+    "average_rss": 617632635,
+    "peak_private": 876961792,
+    "peak_rss": 886697984,
+    "samples": 992,
+    "start_rss": 9170944
+  },
+  "model": {
+    "architecture": "qwen35",
+    "bytes": 532517120,
+    "file": "Qwen3.5-0.8B-Q4_K_M.gguf",
+    "quantization": "Q4_K_M",
+    "revision": null,
+    "sha256": null
+  },
+  "moe": null,
+  "not_measured": [
+    "energy: this process cannot read an energy counter here"
+  ],
+  "plan": {
+    "decode_limit_tok_s": null,
+    "load": {
+      "expert_store": null,
+      "gpu_layers": 0,
+      "load_mode": "read",
+      "repack": true
+    },
+    "memory": {
+      "compute": 69150720,
+      "expert_cache": 0,
+      "kv_cache": 26492928,
+      "weights": 521555200
+    },
+    "profile": "performance",
+    "reasons": [
+      "Profile performance: the model fits and the device has external power.",
+      "Weights are read and repacked for faster kernels; mapping the file as well would keep two copies in RAM."
+    ],
+    "session": {
+      "batch": 512,
+      "context": 512,
+      "embeddings": false,
+      "kv_type": "f16",
+      "max_outputs": 1,
+      "micro_batch": 512,
+      "poll": 0,
+      "threads": 4,
+      "threads_batch": 4
+    }
+  },
+  "power_after": {
+    "battery": null,
+    "thermal": "unknown"
+  },
+  "power_before": {
+    "battery": null,
+    "thermal": "unknown"
+  },
+  "prefill_tok_s": {
+    "cv_percent": 2.291471991681778,
+    "max": 213.34140901680263,
+    "mean": 209.93972338127276,
+    "median": 209.93972338127276,
+    "min": 206.5380377457429,
+    "samples": [
+      206.5380377457429,
+      213.34140901680263
+    ]
+  },
+  "schema": 1,
+  "sustained": [],
+  "workload": {
+    "generated_tokens": 32,
+    "prompt_tokens": 128,
+    "repetitions": 2,
+    "sustained_seconds": 0,
+    "warmup": 1
+  }
+}

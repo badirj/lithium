@@ -31,7 +31,7 @@ choose, but the scores add nothing to recent use. We expect the rest of the gap 
 knowledge of the next tokens.
 
 **Does guessing tokens help?** Yes, if the text repeats itself and the model is in RAM: up to 3 times. With streamed
-experts at most 1.4 times, because more tokens need more experts.
+experts rarely: up to 1.4 times with Granite, up to 18 % *slower* with OLMoE, because more tokens need more experts.
 
 **Are ternary weights worth it?** For generation they bring more parameters at the same speed and size. Prompts
 are several times slower with today's kernels.
@@ -45,6 +45,6 @@ while running.
 
 | | Hypothesis | Result |
 |---|---|---|
-| H4 | Frequency beats recency only when the cache holds at most 1.5 times the experts used per token | **Refuted.** LFU leads up to at least 2.4 times on all three texts, and LFRU beats LRU at every size |
-| H9 | With streamed experts, guessing two tokens helps only if fewer bytes are read per token, and four are worse than two | **Half right,** in one run. Speed and bytes moved together in all four tasks, but four were better than two in two tasks and equal in the others |
+| H4 | Frequency beats recency only when the cache holds at most 1.5 times the experts used per token | **Refuted.** LFU leads up to at least 2.4 times on all three texts, and LFRU beats LRU at every size. The same with OLMoE (64 experts per layer) up to 65 % capacity |
+| H9 | With streamed experts, guessing two tokens helps only if fewer bytes are read per token, and four are worse than two | **First half confirmed** with two models on three machines: speed rose only where bytes per token fell. Second half refuted: with Granite, four were better than two in two tasks and about equal in the others |
 | H6 | An explicit cache beats `mmap` under the same enforced memory limit | **Confirmed on Linux, x86-64 and ARM64,** for tight limits: 3.2 times faster at 45 % of the model size, 1.4 times at 83 %, equal or slightly slower above. [Details](../benchmarks/README.md#expert-streaming-against-the-page-cache) |

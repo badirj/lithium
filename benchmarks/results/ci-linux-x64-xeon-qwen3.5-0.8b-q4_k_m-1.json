@@ -1,0 +1,140 @@
+{
+  "backend": "llama.cpp b13735",
+  "backend_build": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | LLAMAFILE = 1 | REPACK = 1 |",
+  "buffers": {
+    "device_total": 0,
+    "host_compute": 37249088,
+    "host_kv": 26492928,
+    "host_weights": 521555200
+  },
+  "created_unix": 1798417175,
+  "decode_tok_s": {
+    "cv_percent": 30.571764226992403,
+    "max": 31.973002145508087,
+    "mean": 26.28980341882137,
+    "median": 26.28980341882137,
+    "min": 20.606604692134656,
+    "samples": [
+      20.606604692134656,
+      31.973002145508087
+    ]
+  },
+  "energy": null,
+  "first_token_ms": {
+    "cv_percent": 1.3689238047760037,
+    "max": 669.957861,
+    "mean": 663.535006,
+    "median": 663.535006,
+    "min": 657.1121509999999,
+    "samples": [
+      657.1121509999999,
+      669.957861
+    ]
+  },
+  "hardware": {
+    "arch": "x86_64",
+    "cpu": {
+      "clusters": [
+        {
+          "cores": 2,
+          "max_mhz": 2800
+        }
+      ],
+      "features": [
+        "sse4.2",
+        "avx",
+        "f16c",
+        "fma",
+        "bmi2",
+        "avx2",
+        "avx512f",
+        "avx512vnni"
+      ],
+      "logical": 4,
+      "name": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+      "physical": 2
+    },
+    "memory_total": 16759275520,
+    "os": "linux"
+  },
+  "lithium_version": "0.1.0",
+  "load_ms": 1969.071835,
+  "memory": {
+    "average_rss": 506938708,
+    "peak_private": 668946432,
+    "peak_rss": 680878080,
+    "samples": 1342,
+    "start_rss": 10223616
+  },
+  "model": {
+    "architecture": "qwen35",
+    "bytes": 532517120,
+    "file": "Qwen3.5-0.8B-Q4_K_M.gguf",
+    "quantization": "Q4_K_M",
+    "revision": null,
+    "sha256": null
+  },
+  "moe": null,
+  "not_measured": [
+    "energy: this process cannot read an energy counter here"
+  ],
+  "plan": {
+    "decode_limit_tok_s": null,
+    "load": {
+      "expert_store": null,
+      "gpu_layers": 0,
+      "load_mode": "read",
+      "repack": true
+    },
+    "memory": {
+      "compute": 69150720,
+      "expert_cache": 0,
+      "kv_cache": 26492928,
+      "weights": 521555200
+    },
+    "profile": "performance",
+    "reasons": [
+      "Profile performance: the model fits and the device has external power.",
+      "Weights are read and repacked for faster kernels; mapping the file as well would keep two copies in RAM."
+    ],
+    "session": {
+      "batch": 512,
+      "context": 512,
+      "embeddings": false,
+      "kv_type": "f16",
+      "max_outputs": 1,
+      "micro_batch": 512,
+      "poll": 0,
+      "threads": 4,
+      "threads_batch": 4
+    }
+  },
+  "power_after": {
+    "battery": null,
+    "thermal": "unknown"
+  },
+  "power_before": {
+    "battery": null,
+    "thermal": "unknown"
+  },
+  "prefill_tok_s": {
+    "cv_percent": 1.3694246419308116,
+    "max": 194.88784249579925,
+    "mean": 193.01878475773572,
+    "median": 193.01878475773572,
+    "min": 191.14972701967218,
+    "samples": [
+      194.88784249579925,
+      191.14972701967218
+    ]
+  },
+  "schema": 1,
+  "sustained": [],
+  "workload": {
+    "generated_tokens": 32,
+    "prompt_tokens": 128,
+    "repetitions": 2,
+    "sustained_seconds": 0,
+    "warmup": 1
+  }
+}

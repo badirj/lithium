@@ -101,6 +101,9 @@ Seven surveys by region, then the best ideas in the order of what they could win
 - **We compared two changes at once without noticing.** The older program had another default cache policy, which made the new one look much better than it was. All comparisons were repeated with the same policy.
 - **One text edit silently failed** and we measured an unchanged program. The identical byte counts gave it away. Now each build is checked for the new behaviour first.
 - **Overlap gives 4 % here.** The program waits for the disk most of the time, so there is little work to hide it behind. On fast phone storage it should be more; without a phone this stays a guess.
+- **A release page is not the changelog.** GitHub keeps the line breaks of the notes and cannot follow relative links, so the page of 0.1.0 has lines that break in
+  the middle. The release workflow now joins wrapped lines and writes whole addresses. Its last step runs only for a tag, so a trial run cannot test it; we ran
+  the same commands on the changelog by hand first. After 0.2.0 was published we downloaded all files, compared their checksums, verified the attestation and ran the Windows program.
 
 ## Next
 

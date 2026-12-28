@@ -15,9 +15,10 @@ before 1.0, minor versions may break APIs.
 - On AMD processors, models that barely fit now keep a 16-bit KV cache if there is room for it, which generated 36 to 51 % faster with Qwen3 0.6B. Other
   processors, streamed experts and `--profile low-memory` keep 8 bits. A conversation saved with 8 bits then needs `--kv q8` to continue.
 
-### Known limits
+### Fixed
 
-- `auto` refuses a dense model in a range of limits where `--profile low-memory` would run it, for example Qwen3 0.6B with 750 to 820 MiB.
+- The `auto` profile refused models that a memory-saving profile can run, for example Qwen3 0.6B with 750 to 890 MiB, although it loaded with less. It now
+  falls back to that profile. A profile that you ask for is still refused if it does not fit.
 
 ## [0.2.0] - 2026-12-28
 

@@ -215,15 +215,42 @@ fn resolve_auto(sit: &Situation, reasons: &mut Vec<String>) -> Profile {
 /// Choose a configuration for `req` in `sit`.
 pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
     let mut why = Vec::new();
-    let m = sit.model;
-    let profile = match req.profile {
-        Profile::Auto => resolve_auto(sit, &mut why),
-        p => {
-            why.push(format!("Profile {}: requested.", p.name()));
-            p
-        }
+    if req.profile != Profile::Auto {
+        why.push(format!("Profile {}: requested.", req.profile.name()));
+        return plan_as(req.profile, req, sit, why);
+    }
+    let first = resolve_auto(sit, &mut why);
+    let planned = plan_as(first, req, sit, why);
+    if planned.is_ok() || is_saving(first) {
+        return planned;
+    }
+    // `resolve_auto` only guesses the size. If the fast plan turns out too large, save memory.
+    let p = if sit.model.is_moe() {
+        Profile::MaximumCapacity
+    } else {
+        Profile::LowMemory
     };
-    let saving = matches!(profile, Profile::LowMemory | Profile::MaximumCapacity);
+    let why = format!(
+        "Profile {}: {} does not fit in free memory.",
+        p.name(),
+        first.name()
+    );
+    plan_as(p, req, sit, vec![why])
+}
+
+fn is_saving(profile: Profile) -> bool {
+    matches!(profile, Profile::LowMemory | Profile::MaximumCapacity)
+}
+
+/// [`plan`] with a chosen profile. `req.profile` still tells whether the caller asked for it.
+fn plan_as(
+    profile: Profile,
+    req: &Request,
+    sit: &Situation,
+    mut why: Vec<String>,
+) -> Result<Plan, Infeasible> {
+    let m = sit.model;
+    let saving = is_saving(profile);
 
     let cores = sit.cpu.performance_cores().max(1);
     let threads = req.threads.unwrap_or_else(|| {
@@ -649,6 +676,51 @@ mod tests {
         ] {
             assert_eq!(kv(req, m, free).0, KvType::Q8);
         }
+    }
+
+    #[test]
+    fn auto_loads_whatever_a_saving_profile_loads() {
+        let c = cpu();
+        let hot = PowerState {
+            thermal: ThermalState::Serious,
+            ..Default::default()
+        };
+        for (moe, saving) in [
+            (false, Profile::LowMemory),
+            (true, Profile::MaximumCapacity),
+        ] {
+            let m = model(moe);
+            for context in [None, Some(8192)] {
+                for power in [PowerState::default(), hot] {
+                    let fits = |profile, free| {
+                        let req = Request {
+                            context,
+                            ..with(profile)
+                        };
+                        let mut s = sit(&c, &m, free);
+                        s.power = power;
+                        let p = plan(&req, &s);
+                        if let Ok(p) = &p
+                            && p.profile != Profile::MaximumCapacity
+                        {
+                            assert!(p.memory.total() <= free * MIB, "{free}");
+                        }
+                        p.is_ok()
+                    };
+                    for free in (500..10_000).step_by(10) {
+                        assert_eq!(fits(Profile::Auto, free), fits(saving, free), "{free}");
+                    }
+                    assert!(fits(Profile::Auto, 9990));
+                }
+            }
+        }
+        // Whoever asks for a fast profile is told that it does not fit.
+        let dense = model(false);
+        let tight = (4000..10_000).step_by(10).find(|&free| {
+            let s = sit(&c, &dense, free);
+            plan(&with(Profile::Performance), &s).is_err() && plan(&Request::default(), &s).is_ok()
+        });
+        assert!(tight.is_some());
     }
 
     #[test]

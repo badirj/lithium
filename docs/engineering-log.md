@@ -121,7 +121,8 @@ Seven surveys by region, then the best ideas in the order of what they could win
 - **One processor is not "x86-64".** We had written that the 8-bit KV cache costs a third of the speed on x86-64 and changed the planner accordingly. Measured on more machines, that was
   true for AMD only: Intel and ARM64 became up to 10 % slower. The first version of the fix would have made phones slower. Now the choice depends on the processor.
 - **A test for one thing found another.** With `auto`, Qwen3 0.6B loads with a limit of 720 MiB and is refused with 750 to 820: the fast profile is chosen by a rough estimate,
-  does not fit, and nothing falls back to the saving one. Not fixed yet.
+  does not fit, and nothing fell back to the saving one. The gap was wider than those three tries: from about 730 to 893 MiB. Now `auto` plans again with a saving profile, and a
+  test checks at every 10 MiB that `auto` loads whatever a saving profile loads. Fallen back, the plan needs 521 MiB, so up to 370 MiB stay unused: a middle way is not built.
 - **A test that measures time fails on a busy computer.** `battery_integrates_power_in_either_unit` allows 10 % of 60 ms. It failed once while the tests with real models ran beside it and
   took four times as long as usual, and passed alone. The load is the likely reason, not a proven one.
 

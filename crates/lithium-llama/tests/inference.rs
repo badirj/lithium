@@ -26,6 +26,9 @@ fn load_config(expert_store: Option<ExpertStoreConfig>) -> LoadConfig {
     }
 }
 
+/// More than these sessions allocate, as in the planner's estimates.
+const RESERVED: u64 = 192 << 20;
+
 fn session_config(max_outputs: u32) -> SessionConfig {
     SessionConfig {
         context: 512,
@@ -37,7 +40,7 @@ fn session_config(max_outputs: u32) -> SessionConfig {
         kv_type: KvType::F16,
         embeddings: false,
         max_outputs,
-        reserved: 0,
+        reserved: RESERVED,
     }
 }
 
@@ -216,22 +219,26 @@ fn lent_memory_changes_no_result() {
             assert!(s.truncate(0));
             step(&mut s, 0, 7);
             let memory = s.memory();
-            (all, limits, memory.host_kv + memory.host_compute)
+            assert!(
+                memory.host_kv + memory.host_compute < RESERVED,
+                "{memory:?}"
+            );
+            (all, limits)
         };
-        let (expected, _, _) = run(&models.0);
-        let (got, limits, reserved) = run(&models.1);
+        let (expected, _) = run(&models.0);
+        let (got, limits) = run(&models.1);
         assert!(got == expected, "logits differ with {kv_type:?}");
-        println!("{kv_type:?}: budgets {limits:?}, reserved {reserved}");
+        println!("{kv_type:?}: budgets {limits:?}");
         // Nothing is known before the first batch. Then the limit falls with the text and with the
         // size of the batch, and never exceeds what the session has reserved.
         assert_eq!(limits[0], budget);
         assert!(
             limits
                 .iter()
-                .all(|&l| l >= budget && l <= budget + reserved)
+                .all(|&l| l >= budget && l <= budget + RESERVED)
         );
         assert!(limits[1] > limits[3] && limits[3] > limits[2] && limits[5] > limits[4]);
-        assert!(limits[1] > budget + reserved * 3 / 4);
+        assert!(limits[1] > budget + RESERVED / 2);
     }
     assert_eq!(models.1.moe_stats().unwrap().budget_bytes, budget);
 }

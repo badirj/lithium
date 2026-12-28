@@ -344,6 +344,7 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
             budget,
             policy: req.expert_policy.unwrap_or(PolicyKind::Lfru),
             io_threads: 4,
+            experts_used: m.experts_used,
             record_trace: req.record_trace,
         });
         why.push(format!(

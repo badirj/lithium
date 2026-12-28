@@ -645,11 +645,7 @@ impl App {
                 self.ensure_installed(&e, &model)?;
                 let text = text.map(fs::read_to_string).transpose()?;
                 let mut n = if let Some(path) = chats {
-                    let chats = fs::read_to_string(path)?
-                        .lines()
-                        .filter(|l| !l.trim().is_empty())
-                        .map(serde_json::from_str)
-                        .collect::<std::result::Result<Vec<lithium_bench::Chat>, _>>()?;
+                    let chats = read_chats(&path)?;
                     lithium_bench::record_chats(&e, &model, &config.request(), &chats)?
                 } else {
                     let req = config.request();
@@ -666,6 +662,24 @@ impl App {
                     output.display()
                 );
                 Ok(())
+            }
+            MoeCmd::Chats {
+                model,
+                chats,
+                config,
+            } => {
+                let e = self.engine()?;
+                self.ensure_installed(&e, &model)?;
+                let chats = read_chats(&chats)?;
+                let m = e.load(&model, &config.request())?;
+                let mut printed = Ok(());
+                lithium_bench::hold_chats(&m, &chats, &mut |c, g| {
+                    let line = json!({"label": c.label, "text": g.text, "stats": g.stats});
+                    if printed.is_ok() {
+                        printed = writeln!(std::io::stdout(), "{line}");
+                    }
+                })?;
+                Ok(printed?)
             }
             MoeCmd::Simulate { trace, sizes } => {
                 let t = Trace::read(BufReader::new(fs::File::open(trace)?))?;
@@ -741,4 +755,13 @@ fn print_stats(g: &Generation) {
             m.io_wait_ns as f64 / 1e9
         );
     }
+}
+
+fn read_chats(path: &Path) -> Result<Vec<lithium_bench::Chat>> {
+    let chats = fs::read_to_string(path)?
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(serde_json::from_str)
+        .collect::<std::result::Result<_, _>>()?;
+    Ok(chats)
 }

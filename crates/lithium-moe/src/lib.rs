@@ -8,6 +8,7 @@
 //! [`sim`] replays recorded routing traces to compare eviction policies without running a model.
 
 mod arena;
+mod forecast;
 mod policy;
 pub mod sim;
 mod store;

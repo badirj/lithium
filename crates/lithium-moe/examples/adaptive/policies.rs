@@ -10,8 +10,9 @@ pub fn candidates(load: &Load, slots: usize, set: &str) -> Vec<Box<dyn Policy>> 
         v.push(Box::new(Lru::new(load)));
         v.push(Box::new(Arc::new(load, slots)));
         v.push(Box::new(LeCar::new(load, slots)));
-        v.push(Box::new(Lcnu::new(load, false)));
-        v.push(Box::new(Lcnu::new(load, true)));
+        v.push(Box::new(Lcnu::new(load, false, 1.0)));
+        v.push(Box::new(Lcnu::new(load, false, 0.0)));
+        v.push(Box::new(Lcnu::new(load, true, 1.0)));
         v.push(Box::new(Follow::new(load, slots, false)));
         v.push(Box::new(Follow::new(load, slots, true)));
     }
@@ -31,6 +32,30 @@ pub fn candidates(load: &Load, slots: usize, set: &str) -> Vec<Box<dyn Policy>> 
         v.push(Box::new(Learned::new(load, Signals::Token)));
         v.push(Box::new(Learned::new(load, Signals::TokenAndNextUse)));
     }
+    if set == "budget" {
+        let learned = Options {
+            half_lives: &[1.0, 4.0, 16.0, 64.0, 256.0],
+            ..Options::default()
+        };
+        v.push(Box::new(Lru::new(load)));
+        v.push(Box::new(Lcnu::new(load, false, 0.0)));
+        v.push(Box::new(Rate::new(load, 16.0, Batch::PerToken)));
+        for o in [
+            learned,
+            Options {
+                start: Some(FROM_GRANITE),
+                rate: 0.0,
+                ..learned
+            },
+        ] {
+            v.push(Box::new(Forecast::new(load, o)));
+        }
+    }
+    if set == "lcnu" {
+        v.push(Box::new(Lcnu::new(load, false, 1.0)));
+        v.push(Box::new(Lcnu::new(load, false, 0.0)));
+        v.push(Box::new(Follow::new(load, slots, true)));
+    }
     if set == "final" {
         // Frozen before any test trace was read, see docs/research/adaptive-cache.md.
         let learned = Options {
@@ -41,7 +66,8 @@ pub fn candidates(load: &Load, slots: usize, set: &str) -> Vec<Box<dyn Policy>> 
         v.push(Box::new(Lru::new(load)));
         v.push(Box::new(Arc::new(load, slots)));
         v.push(Box::new(LeCar::new(load, slots)));
-        v.push(Box::new(Lcnu::new(load, false)));
+        v.push(Box::new(Lcnu::new(load, false, 1.0)));
+        v.push(Box::new(Lcnu::new(load, false, 0.0)));
         v.push(Box::new(Follow::new(load, slots, false)));
         v.push(Box::new(Follow::new(load, slots, true)));
         v.push(Box::new(Rate::new(load, 16.0, Batch::PerToken)));
@@ -422,6 +448,10 @@ impl Policy for LeCar {
 struct Lcnu {
     fast: Vec<f64>,
     count: Vec<f64>,
+    /// Visits of the layer before the first use of the expert, which do not count for it.
+    first: Vec<Option<f64>>,
+    /// Weight of a use in a batch of several tokens. The published variant `lcnu_p` has 0.
+    batch_weight: f64,
     visits: Vec<f64>,
     prior: f64,
     sees_pass: bool,
@@ -434,11 +464,13 @@ struct Lcnu {
 }
 
 impl Lcnu {
-    fn new(load: &Load, sees_pass: bool) -> Self {
+    fn new(load: &Load, sees_pass: bool, batch_weight: f64) -> Self {
         let used = load.events.iter().map(|e| e.keys.len()).min().unwrap_or(1);
         Self {
             fast: vec![0.0; load.keys()],
             count: vec![0.0; load.keys()],
+            first: vec![None; load.keys()],
+            batch_weight,
             visits: vec![0.0; load.layers],
             prior: used as f64 / load.width as f64,
             sees_pass,
@@ -455,6 +487,8 @@ impl Policy for Lcnu {
     fn name(&self) -> String {
         if self.sees_pass {
             "= LCNU, sees the pass".into()
+        } else if self.batch_weight == 0.0 {
+            "LCNU, single tokens".into()
         } else {
             "LCNU".into()
         }
@@ -474,14 +508,24 @@ impl Policy for Lcnu {
         self.fast[first..first + self.width]
             .iter_mut()
             .for_each(|f| *f *= 0.7);
+        let weight = if e.tokens > 1.0 {
+            self.batch_weight
+        } else {
+            1.0
+        };
         for &k in &e.keys {
-            self.fast[k] += 0.3;
-            self.count[k] += 1.0;
+            if self.first[k].is_none() {
+                self.first[k] = Some(self.visits[e.layer] - 1.0);
+                self.fast[k] = 0.7 * self.prior;
+            }
+            self.fast[k] += 0.3 * weight;
+            self.count[k] += weight;
         }
     }
     fn score(&self, k: usize) -> f64 {
         let layer = k / self.width;
-        let slow = (self.count[k] + 4.0 * self.prior) / (self.visits[layer] + 4.0);
+        let slow = (self.count[k] + 4.0 * self.prior)
+            / (self.visits[layer] - self.first[k].unwrap_or(0.0) + 4.0);
         let p = 0.5 * self.fast[k] + 0.5 * slow;
         let layers = self.layers as f64;
         let ahead = match (layer + self.layers - self.layer) % self.layers {
@@ -568,7 +612,7 @@ impl S3Fifo {
 }
 
 /// FOLLOW of MoE-Infinity: imaginary caches with LCNU and S3-FIFO; the real one first evicts what the
-/// leader does not hold. The lead that a change needs grows with each recent change (its CostFit rule).
+/// leader does not hold. The lead that a change needs grows with each change (its CostFit rule).
 /// Without `choose` it always follows S3-FIFO, which gives S3-FIFO itself.
 struct Follow {
     lcnu: Lcnu,
@@ -577,7 +621,9 @@ struct Follow {
     choose: bool,
     misses: [f64; 2],
     lookups: f64,
-    recent_changes: f64,
+    /// Lookups since the last comparison. There is one every 4096.
+    since: usize,
+    changes: f64,
     leader: usize,
     clock: f64,
     last: Vec<f64>,
@@ -586,13 +632,14 @@ struct Follow {
 impl Follow {
     fn new(load: &Load, slots: usize, choose: bool) -> Self {
         Self {
-            lcnu: Lcnu::new(load, false),
+            lcnu: Lcnu::new(load, false, 1.0),
             cache: Cache::new(load.keys(), slots),
             fifo: S3Fifo::new(load.keys(), slots),
             choose,
             misses: [0.0; 2],
             lookups: 0.0,
-            recent_changes: 0.0,
+            since: 0,
+            changes: 0.0,
             leader: usize::from(!choose),
             clock: 0.0,
             last: vec![0.0; load.keys()],
@@ -615,11 +662,14 @@ impl Policy for Follow {
         self.misses[0] = self.misses[0] * keep + missing.len() as f64;
         self.misses[1] = self.misses[1] * keep + fifo as f64;
         self.lookups = self.lookups * keep + e.keys.len() as f64;
-        self.recent_changes *= keep;
-        let lead = self.misses[self.leader] - self.misses[1 - self.leader];
-        if self.choose && lead / self.lookups > 0.005 + 0.0025 * self.recent_changes {
-            self.leader = 1 - self.leader;
-            self.recent_changes += 1.0;
+        self.since += e.keys.len();
+        if self.choose && self.since >= 4096 {
+            self.since = 0;
+            let lead = self.misses[self.leader] - self.misses[1 - self.leader];
+            if lead / self.lookups >= 0.005 + 0.0025 * self.changes {
+                self.leader = 1 - self.leader;
+                self.changes += 1.0;
+            }
         }
         for &k in &e.keys {
             self.clock += 1.0;

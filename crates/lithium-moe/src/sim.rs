@@ -18,6 +18,17 @@ pub struct Visit {
     pub scores: Vec<f32>,
 }
 
+impl Visit {
+    /// Tokens of the evaluation, if every token chooses `per_token` experts.
+    fn tokens(&self, per_token: u32) -> u32 {
+        if self.counts.is_empty() {
+            1
+        } else {
+            (self.counts.iter().sum::<u32>() / per_token).max(1)
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Trace {
     /// Experts of the whole model, used or not. 0 in old traces, which do not say.
@@ -122,6 +133,23 @@ impl Trace {
         self.experts.max(self.distinct_experts())
     }
 
+    /// Experts that each token uses in a layer. A constant of the model, read off the smallest visit.
+    fn per_token(&self) -> u32 {
+        let sizes = self.visits.iter().map(|v| v.experts.len());
+        sizes.min().unwrap_or(1).max(1) as u32
+    }
+
+    /// Layers in the order in which they run, each with the largest number of experts that a layer has.
+    fn shape(&self) -> Vec<(u16, usize)> {
+        let mut layers: Vec<u16> = self.visits.iter().map(|v| v.layer).collect();
+        layers.sort_unstable();
+        layers.dedup();
+        let seen = self.visits.iter().flat_map(|v| &v.experts).max();
+        let width =
+            (self.experts / layers.len().max(1)).max(seen.map_or(0, |&e| usize::from(e) + 1));
+        layers.into_iter().map(|l| (l, width)).collect()
+    }
+
     pub fn distinct_experts(&self) -> usize {
         self.keys().map(|(_, k)| k).collect::<HashSet<_>>().len()
     }
@@ -156,12 +184,15 @@ impl SimResult {
 /// Replay `trace` with room for `slots` experts. Lookups in the first `warmup` visits train the
 /// policy but are not counted.
 pub fn simulate(trace: &Trace, kind: PolicyKind, slots: usize, warmup: usize) -> SimResult {
-    let mut policy = Policy::new(kind);
+    let shape = trace.shape();
+    let width = shape.first().map_or(0, |s| s.1);
+    let per_token = trace.per_token();
+    let mut policy = Policy::new(kind, &shape);
     let mut resident: HashSet<ExpertKey> = HashSet::new();
     let mut layer_use: HashMap<u16, u64> = HashMap::new();
     let mut out = SimResult::default();
     for (i, v) in trace.visits.iter().enumerate() {
-        policy.visit(v.layer, &v.experts);
+        policy.visit(v.layer, width, &v.experts, &v.counts, v.tokens(per_token));
         let need: HashSet<ExpertKey> = v
             .experts
             .iter()
@@ -252,7 +283,10 @@ pub fn simulate_prediction(
     warmup: usize,
 ) -> PredictionResult {
     let mut co: HashMap<(ExpertKey, u16), u32> = HashMap::new();
-    let mut policy = Policy::new(kind);
+    let shape = trace.shape();
+    let width = shape.first().map_or(0, |s| s.1);
+    let per_token = trace.per_token();
+    let mut policy = Policy::new(kind, &shape);
     let mut resident: HashSet<ExpertKey> = HashSet::new();
     let mut layer_use: HashMap<u16, u64> = HashMap::new();
     let (mut used, mut found, mut misses, mut covered) = (0u64, 0u64, 0u64, 0u64);
@@ -317,7 +351,7 @@ pub fn simulate_prediction(
                 }
             }
         }
-        policy.visit(v.layer, &v.experts);
+        policy.visit(v.layer, width, &v.experts, &v.counts, v.tokens(per_token));
         let missing: Vec<_> = need
             .iter()
             .map(|&e| key(e))

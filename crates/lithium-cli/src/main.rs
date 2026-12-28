@@ -127,7 +127,7 @@ struct ConfigArgs {
     /// Stream experts through a cache of this size, for example 300M.
     #[arg(long, value_parser = parse_bytes)]
     expert_cache: Option<u64>,
-    /// lru, lfu, lfru, layer-lru or layer-lfru.
+    /// lru, lfu, lfru, forecast, layer-lru or layer-lfru.
     #[arg(long)]
     expert_policy: Option<PolicyKind>,
     /// Guess up to this many tokens from the text itself and check them together. Helps when
@@ -275,6 +275,15 @@ enum MoeCmd {
         /// could be read.
         #[arg(long)]
         routing_only: bool,
+        #[command(flatten)]
+        config: ConfigArgs,
+    },
+    /// Hold recorded chats and print the text, speed and cache use of every answer, one JSON object
+    /// per line. For comparing cache settings on realistic loads.
+    Chats {
+        model: String,
+        /// File as for `trace --chats`.
+        chats: PathBuf,
         #[command(flatten)]
         config: ConfigArgs,
     },

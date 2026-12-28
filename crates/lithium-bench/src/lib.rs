@@ -284,10 +284,24 @@ pub fn record_chats(
     chats: &[Chat],
 ) -> Result<lithium_moe::sim::Trace, Error> {
     let model = load_for_trace(engine, reference, req)?;
-    let mut session = model.session()?;
     let mut marks = Vec::new();
     for c in chats {
         marks.push((routing(&model)?.visits.len(), c.label.clone()));
+        hold_chats(&model, std::slice::from_ref(c), &mut |_, _| {})?;
+    }
+    let mut t = routing(&model)?;
+    t.marks = marks;
+    Ok(t)
+}
+
+/// Hold `chats` one after the other and hand every answer to `on_answer`.
+pub fn hold_chats(
+    model: &std::sync::Arc<lithium_core::LoadedModel>,
+    chats: &[Chat],
+    on_answer: &mut dyn FnMut(&Chat, &lithium_core::Generation),
+) -> Result<(), Error> {
+    let mut session = model.session()?;
+    for c in chats {
         session.reset();
         for m in &c.messages {
             let opts = GenerateOptions {
@@ -295,13 +309,10 @@ pub fn record_chats(
                 sampling: SamplingParams::greedy(),
                 ..Default::default()
             };
-            session.chat(m, &opts, &mut |_| true)?;
+            on_answer(c, &session.chat(m, &opts, &mut |_| true)?);
         }
     }
-    drop(session);
-    let mut t = routing(&model)?;
-    t.marks = marks;
-    Ok(t)
+    Ok(())
 }
 
 fn load_for_trace(

@@ -122,7 +122,12 @@ fn streamed_experts_give_identical_logits() {
     let prompt = "The three most important ideas in computer science are";
     let expected = generate(&plain, prompt, 24);
     drop(plain);
-    for policy in [PolicyKind::Lru, PolicyKind::Lfru, PolicyKind::LayerLfru] {
+    for policy in [
+        PolicyKind::Lru,
+        PolicyKind::Lfru,
+        PolicyKind::Forecast,
+        PolicyKind::LayerLfru,
+    ] {
         let budget = 200 << 20;
         let m = load(
             MOE,
@@ -130,6 +135,7 @@ fn streamed_experts_give_identical_logits() {
                 budget,
                 policy,
                 io_threads: 4,
+                experts_used: 8,
                 record_trace: true,
             })),
         )

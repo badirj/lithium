@@ -8,6 +8,9 @@
 //! policies. All experts of a visit are needed at once, so they are looked up together and never evict
 //! each other. The cache size is a share of all experts of the model. Counting starts when the cache is
 //! full for the first time: until then no policy has made a decision.
+//!
+//! `--set budget` takes 40 % of the cache away and gives it back every 10,000 visits, as a phone does
+//! when other apps need memory.
 
 mod policies;
 
@@ -167,13 +170,14 @@ struct Run {
     full_at: usize,
 }
 
-fn run(load: &Load, slots: usize, p: &mut dyn Policy) -> Run {
-    let mut cache = Cache::new(load.keys(), slots);
+fn run(load: &Load, slots: impl Fn(usize) -> usize, p: &mut dyn Policy) -> Run {
+    let mut cache = Cache::new(load.keys(), slots(0));
     let mut out = Run {
         misses: Vec::with_capacity(load.events.len()),
         full_at: load.events.len(),
     };
     for (i, e) in load.events.iter().enumerate() {
+        cache.slots = slots(i);
         let missing = cache.missing(e);
         p.visit(load, i, &missing);
         out.misses.push(missing.len() as u32);
@@ -218,7 +222,15 @@ impl Policy for Belady {
 
 fn evaluate(load: &Load, slots: usize, set: &str) -> Vec<String> {
     let n = load.events.len();
-    let belady = run(load, slots, &mut Belady::new(load));
+    let widest = load.events.iter().map(|e| e.keys.len()).max().unwrap_or(0);
+    let room = |i: usize| {
+        if set == "budget" && i / 10_000 % 2 == 1 {
+            (slots * 6 / 10).max(widest)
+        } else {
+            slots
+        }
+    };
+    let belady = run(load, room, &mut Belady::new(load));
     let from = belady.full_at;
     let count = |r: &Run, a: usize, b: usize| r.misses[a..b].iter().map(|&m| u64::from(m)).sum();
     let lookups: usize = load.events[from..].iter().map(|e| e.keys.len()).sum();
@@ -232,7 +244,7 @@ fn evaluate(load: &Load, slots: usize, set: &str) -> Vec<String> {
         .filter(|&&h| all || h == 16.0)
         .map(|&h| {
             let mut p = policies::Rate::new(load, h, policies::Batch::AsOne);
-            let r = run(load, slots, &mut p);
+            let r = run(load, room, &mut p);
             rows.push((p.name(), count(&r, from, n)));
             r
         })
@@ -256,7 +268,7 @@ fn evaluate(load: &Load, slots: usize, set: &str) -> Vec<String> {
         rows.push(("= Best per part".into(), per_part));
     }
     for mut p in policies::candidates(load, slots, set) {
-        let r = run(load, slots, p.as_mut());
+        let r = run(load, room, p.as_mut());
         rows.push((p.name(), count(&r, from, n)));
     }
     let floor = count(&belady, from, n);

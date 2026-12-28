@@ -7,8 +7,9 @@ Compiled 2026-12-28. Numbers are the authors' claims unless a line says that we 
 
 - **Ternary weights are usable today.** Models with Apache-2.0 weights exist and run in Lithium without new
   kernels. What they do on our machines is in [benchmarks](../benchmarks/README.md#ternary-against-4-bits-at-equal-memory).
-- **On a CPU the gain is fewer bytes, not fewer multiplications.** Generation waits for memory. A ternary kernel
-  still runs on the multiply-add units of the CPU; it wins because 1.6 to 2.3 bits per weight are read instead of 4 to 5.
+- **On a CPU the gain is fewer bytes, not fewer multiplications.** A ternary kernel still runs on the multiply-add units of
+  the CPU. It helps where generation waits for memory, because about 2 bits per weight are read instead of 4 to 5. We saw
+  that on a desktop with slow memory, and the opposite on two servers.
 - **Models without matrix multiplication are research.** They need training from scratch, and their advantage was shown on
   neuromorphic hardware and FPGAs. We found no kernel for phones or CPUs to adopt.
 

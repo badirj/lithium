@@ -262,10 +262,38 @@ Two models of the same family and almost the same file size: a ternary one with 
 | Ternary Bonsai 2 2B `PTQ1_0` | 409 MiB | 15.8 (14.2 to 16.0) | 23.5 (23.1 to 23.9) | 536 MiB |
 | Qwen3.5 0.8B `Q4_K_M` | 507 MiB | 27.4 (27.2 to 27.4) | 294.9 (289.7 to 315.7) | 630 MiB |
 
-**Reading.** Generation reads all weights once per token, so equal bytes give nearly equal speed, and the ternary model
-brings 2.5 times the parameters. Prompts are limited by arithmetic, and there it is **6.4 times slower**: more
-weights to compute, and no kernel that handles several tokens at once. For a chat with short prompts that is fine; for
-summaries of long texts it is not. `PTQ1_0` has no SIMD kernel in llama.cpp b13735 and is slower at both.
+On hosted machines (4 threads, three processes of two runs each, taking turns; median, lowest to highest):
+
+| Model | File | Xeon 8370C: decode | Prompt | ARM64: decode | Prompt |
+|---|---:|---:|---:|---:|---:|
+| Ternary 2B `Q2_0` | 521 MiB | 17.4 (16.7 to 17.4) | 31.0 | 19.2 (19.2 to 19.3) | 29.0 |
+| Qwen3.5 0.8B `Q4_K_M` | 507 MiB | 32.0 (20.6 to 32.1) | 194.7 | 56.2 (50.9 to 57.9) | 216.3 |
+| Qwen3.5 2B 2-bit `IQ2_XXS` | 733 MiB | 10.1 (9.8 to 10.1) | 108.7 | 20.3 (20.1 to 20.4) | 30.1 |
+| Qwen3.5 2B `Q4_K_M` | 1221 MiB | 16.1 (15.9 to 16.3) | 87.7 | 27.4 (24.2 to 27.6) | 96.5 |
+
+Quality. *Questions*: the first 500 English questions of Belebele, four choices, chance is 25 %. *Text*: bits per byte on four files of this
+repository that no model can have seen (1800 tokens each; two English texts, two Rust files); lower is better.
+
+| Model | File | Questions right | English text | Rust code |
+|---|---:|---:|---:|---:|
+| Ternary 2B `Q2_0` | 521 MiB | **66.2 %** | 1.25 and 1.34 | 0.76 and 0.68 |
+| Qwen3.5 0.8B `Q4_K_M` | 507 MiB | 60.6 % | 1.19 and 1.27 | 0.66 and 0.60 |
+| Qwen3.5 2B 2-bit `IQ2_XXS` | 733 MiB | 40.6 % | | |
+| Qwen3.5 2B `Q4_K_M` | 1221 MiB | 76.2 % | | |
+
+**Reading.**
+
+- **Quality at equal size is mixed.** The ternary model answers more questions than the small 4-bit one (67 questions only it got
+  right, 39 only the other; exact McNemar test, p = 0.008), but predicts new text 5 to 14 % worse on all four files. One
+  measure alone would have given one or the other answer.
+- **Training for ternary weights matters.** Squeezing the finished 2 B model to 2 bits gives 40.6 %, far below the 4-bit model of
+  0.8 B, although the file is larger. If memory allows 1.2 GB, the 4-bit 2 B model is clearly best.
+- **Speed depends on what the machine waits for.** On the desktop with slow memory, equal bytes gave nearly equal
+  generation speed. On servers with fast memory, arithmetic decides, and the ternary model is 1.8 and 2.9 times slower.
+- **Prompts are always slower,** 6.3 to 7.5 times. b13735 has a ternary kernel for one row at a time only, while the 4-bit formats also
+  have kernels for several. This could be fixed in llama.cpp. `PTQ1_0` has no SIMD kernel at all and is slower still.
+
+**Limits.** One ternary family, one question set in English, one prompt format without examples. No phone and no energy.
 
 ## What did not work
 

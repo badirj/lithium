@@ -33,8 +33,9 @@ knowledge of the next tokens.
 **Does guessing tokens help?** Yes, if the text repeats itself and the model is in RAM: up to 3 times. With streamed
 experts rarely: up to 1.4 times with Granite, up to 18 % *slower* with OLMoE, because more tokens need more experts.
 
-**Are ternary weights worth it?** For generation they bring more parameters at the same speed and size. Prompts
-are several times slower with today's kernels.
+**Are ternary weights worth it?** Sometimes. At equal file size a ternary 2B model answered more questions than a 4-bit
+0.8B model, but predicted new text worse. It generates as fast only where memory is slow, and reads prompts six to seven
+times slower with today's kernels. [Details](../benchmarks/README.md#ternary-against-4-bits-at-equal-memory).
 
 **Is an expert cache new?** No. llama.cpp has one from RAM to GPU, and Edge0 runs one model on phones.
 What we did not find elsewhere is the combination of a CPU-only cache from storage, for general GGUF

@@ -118,6 +118,8 @@ over the default comes from choosing flags that llama.cpp also has. Lithium pick
 | Embedding models | Experimental: API exists, no model tested |
 | Speech, vision, reranking | [Planned](ROADMAP.md), with a [survey of candidates](docs/research/speech-and-vision.md) |
 
+Ternary models trade: at equal size, better answers, slower prompts. [Measured here](docs/benchmarks/README.md#ternary-against-4-bits-at-equal-memory).
+
 | Interface | Status |
 |---|---|
 | Rust, [C ABI](docs/sdk/c.md) | Working |

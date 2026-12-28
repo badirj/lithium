@@ -51,7 +51,9 @@ What was done, in order, and what comes next. Details are in the commits; result
 - **An experiment found a bug that no test had.** The first run on hosted machines stopped at a 2-bit model: our table said that
   an `IQ3_XXS` block has 104 bytes, it has 98, and the reader called a valid file corrupt since 0.1.0. We had typed the table
   by hand. It is now compared with ggml's own.
-- **Ternary weights** ran without changes, at the speed that their bytes predict. Prompts are 6.4 times slower.
+- **Ternary weights** ran without changes. On the desktop they generated at the speed that their bytes predict, and we nearly
+  wrote that down as a rule. Two servers disagreed. Two quality measures disagreed as well.
+- **Drafts lose with OLMoE.** They had helped Granite, so one model was not enough to recommend them with streaming.
 
 ## Next
 

@@ -1,0 +1,87 @@
+{
+ "tokens": 1800,
+ "context": 1024,
+ "note": "text files as of tag v0.1.0",
+ "rows": [
+  {
+   "model": "ternary-bonsai-2-2b-q2_0",
+   "text": {
+    "bits_per_byte": 1.2548710634436844,
+    "bytes": 4714,
+    "perplexity": 9.781281321160785,
+    "tokens": 1798
+   },
+   "text_file": "v0.1.0:docs/research/engines.md"
+  },
+  {
+   "model": "qwen3.5-0.8b-q4_k_m",
+   "text": {
+    "bits_per_byte": 1.1935390161445107,
+    "bytes": 4714,
+    "perplexity": 8.749635894946234,
+    "tokens": 1798
+   },
+   "text_file": "v0.1.0:docs/research/engines.md"
+  },
+  {
+   "model": "ternary-bonsai-2-2b-q2_0",
+   "text": {
+    "bits_per_byte": 1.3384431573464661,
+    "bytes": 4631,
+    "perplexity": 10.908245711940173,
+    "tokens": 1798
+   },
+   "text_file": "v0.1.0:docs/research/speech-and-vision.md"
+  },
+  {
+   "model": "qwen3.5-0.8b-q4_k_m",
+   "text": {
+    "bits_per_byte": 1.2683045262522241,
+    "bytes": 4631,
+    "perplexity": 9.624391717499615,
+    "tokens": 1798
+   },
+   "text_file": "v0.1.0:docs/research/speech-and-vision.md"
+  },
+  {
+   "model": "ternary-bonsai-2-2b-q2_0",
+   "text": {
+    "bits_per_byte": 0.7568222369275155,
+    "bytes": 6497,
+    "perplexity": 6.656419813592139,
+    "tokens": 1798
+   },
+   "text_file": "v0.1.0:crates/lithium-moe/src/store.rs"
+  },
+  {
+   "model": "qwen3.5-0.8b-q4_k_m",
+   "text": {
+    "bits_per_byte": 0.6616276264126417,
+    "bytes": 6497,
+    "perplexity": 5.244352157282012,
+    "tokens": 1798
+   },
+   "text_file": "v0.1.0:crates/lithium-moe/src/store.rs"
+  },
+  {
+   "model": "ternary-bonsai-2-2b-q2_0",
+   "text": {
+    "bits_per_byte": 0.6784376194335545,
+    "bytes": 4902,
+    "perplexity": 3.6041697699453143,
+    "tokens": 1798
+   },
+   "text_file": "v0.1.0:crates/lithium-storage/src/gguf.rs"
+  },
+  {
+   "model": "qwen3.5-0.8b-q4_k_m",
+   "text": {
+    "bits_per_byte": 0.5974447129735673,
+    "bytes": 4902,
+    "perplexity": 3.0926657889858196,
+    "tokens": 1798
+   },
+   "text_file": "v0.1.0:crates/lithium-storage/src/gguf.rs"
+  }
+ ]
+}

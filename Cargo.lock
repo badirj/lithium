@@ -591,6 +591,7 @@ dependencies = [
  "lithium-memory",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 2.0.24",
  "windows-sys 0.59.0",
 ]

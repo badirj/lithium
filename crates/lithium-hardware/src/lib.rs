@@ -4,6 +4,7 @@
 //! that take a few seconds, so it is stored and reused until the hardware or Lithium changes.
 
 mod cpu;
+mod energy;
 mod measure;
 mod power;
 
@@ -11,6 +12,7 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub use cpu::{CoreCluster, CpuInfo};
+pub use energy::{Energy, EnergyMeter, EnergySpan};
 use lithium_memory::SystemMemory;
 pub use measure::{MemoryBandwidth, measure_memory_bandwidth};
 pub use power::{BatteryState, PowerState, ThermalState, power_state};

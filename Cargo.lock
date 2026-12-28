@@ -616,6 +616,7 @@ dependencies = [
  "lithium-memory",
  "lithium-moe",
  "lithium-storage",
+ "tempfile",
  "thiserror 2.0.24",
  "tracing",
 ]

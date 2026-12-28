@@ -33,3 +33,4 @@ native = []
 
 [dev-dependencies]
 lithium-memory.workspace = true
+tempfile = "3"

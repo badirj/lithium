@@ -236,6 +236,66 @@ fn lent_memory_changes_no_result() {
     assert_eq!(models.1.moe_stats().unwrap().budget_bytes, budget);
 }
 
+#[test]
+fn a_restored_session_gives_identical_logits() {
+    let streamed = load_config(Some(ExpertStoreConfig {
+        budget: 400 << 20,
+        policy: PolicyKind::Forecast,
+        io_threads: 4,
+        experts_used: 8,
+        record_trace: false,
+    }));
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("state");
+    for (name, load_config, kv_type) in [
+        (DENSE, load_config(None), KvType::F16),
+        (MOE, streamed, KvType::Q8),
+    ] {
+        let Some(m) = load(name, &load_config) else {
+            return;
+        };
+        let ids = m
+            .tokenize(&"The harbour master keeps a log. ".repeat(60), true)
+            .unwrap();
+        let config = SessionConfig {
+            context: 1024,
+            batch: 512,
+            micro_batch: 512,
+            kv_type,
+            ..session_config(1)
+        };
+        let session = || {
+            m.clone()
+                .new_session(&config, CancelToken::default())
+                .unwrap()
+        };
+        let next = |s: &mut Box<dyn Session>| {
+            [300, 301].map(|i| {
+                s.decode(&ids[i..=i], i as u32, false).unwrap();
+                s.logits(0).unwrap().to_vec()
+            })
+        };
+        let mut s = session();
+        s.decode(&ids[..300], 0, false).unwrap();
+        s.save(&file, &ids[..300]).unwrap();
+        let expected = next(&mut s);
+        drop(s);
+
+        let mut s = session();
+        for used_before in [false, true] {
+            assert_eq!(s.restore(&file, 300).unwrap(), &ids[..300]);
+            assert!(
+                next(&mut s) == expected,
+                "{name}, used before: {used_before}"
+            );
+        }
+        assert!(
+            s.restore(&file, 299).is_err(),
+            "too many tokens in the file"
+        );
+    }
+}
+
 /// Rejected drafts must leave no trace. Batches of one size are compared, because kernels round
 /// differently for other sizes.
 #[test]

@@ -1,6 +1,6 @@
 # Inference engines: what exists, what is in the code, what Lithium should build
 
-Researched 2026-12-27 from source, docs, issues and PRs. **Nothing was built or run, so no performance number here is independently confirmed.**
+Researched 2026-12-27 from source, docs, issues and PRs. **Nothing was built or run for this survey, so no performance number here is independently confirmed.** Our own measurements of five engines came later: [results](../benchmarks/README.md#against-other-engines).
 
 Labels:
 
@@ -229,6 +229,8 @@ A grep of `src`, `common`, the public headers and the two example apps for `os_p
 - **Memory:** reserve policies per memory kind (host, wired and unwired unified, discrete) with OS pressure levels ([headroom.rs](https://github.com/magnitudedev/magnitude/blob/b0b7ff83d09c62fe817b439077c008d1aea18493/inference/engine/executor/src/memory/headroom.rs)), a planner that chooses between whole and streamed plans ([budget.rs](https://github.com/magnitudedev/magnitude/blob/b0b7ff83d09c62fe817b439077c008d1aea18493/inference/engine/executor/src/planning/budget.rs)), and an explicit reclaim order: spare, graph slots, tables, bank, prefix cache, drafter, vision ([cache.rs L62](https://github.com/magnitudedev/magnitude/blob/b0b7ff83d09c62fe817b439077c008d1aea18493/inference/engine/executor/src/experts/bank/cache.rs#L62-L63)).
 - **I/O:** a separate crate with no device dependency, covering `O_DIRECT`/io_uring, `F_NOCACHE` and Windows unbuffered reads, with a measured speed curve per volume ([seismic-io](https://github.com/magnitudedev/magnitude/blob/b0b7ff83d09c62fe817b439077c008d1aea18493/inference/seismic/io/src/lib.rs)).
 
+**On a CPU it streams nothing.** The bank needs a GPU; without one a model has to fit as a whole ([streaming_costs.rs L2600](https://github.com/magnitudedev/magnitude/blob/53a47b6bc15e792987bf7a11262d2a12187ce223/inference/engine/executor/src/assessment/streaming_costs.rs#L2600)) [S]. Confirmed by running 0.3.56: it refused Qwen3.6 35B.
+
 ### Published benchmarks [C]
 
 [magnitude.dev/benchmarks](https://magnitude.dev/benchmarks) (v0.3.40, dated 2026-12-18): 4k-token coding prompt, one stream, prompt cache off, **speculative decoding on**, median. Only Magnitude is measured, and no output length is given.
@@ -369,7 +371,7 @@ Suggested order [I]:
 
 ### Not verified
 
-- Every benchmark above; nothing was executed.
+- Every benchmark above. We later ran five of the engines ourselves: [results](../benchmarks/README.md#against-other-engines).
 - The expert cache on OpenCL, Hexagon or Android Vulkan.
 - Whether loading from inside `cb_eval` is fast enough to be useful.
 - The body of the Edge0 paper; the Magnitude benchmark page was read through a summarizing fetch.

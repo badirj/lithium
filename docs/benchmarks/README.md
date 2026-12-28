@@ -72,12 +72,108 @@ A hosted Mac (virtual Apple M1, 3 threads, CPU only) was too noisy to compare sp
 medians in both directions. Peak RSS was steady: Granite 1641 MiB for llama.cpp's default, 912 without
 mmap, 904 for Lithium; Qwen3 927, 678 and 662.
 
-**Reading.** Speed is equal within noise, as it should be with the same kernels. The default of
+**Reading.** Speed is equal within noise, as it should be with the same kernels, compiler and flags. The released programs are
+compiled for common processors and read prompts more slowly on some: see [below](#where-we-lose-and-what-we-know-about-it). The default of
 llama.cpp maps the file *and* keeps repacked copies, so its RSS is up to 70 % higher; both of its
 flags avoid that, and Lithium's planner always does. The remaining difference in private memory
 against `--repack 0` (163 and 48 MiB) grows with the vocabulary (152k and 49k entries). That fits its likely
 cause: Lithium reserves room for the logits of one token, llama-bench for a whole batch. We have not
 isolated it.
+
+## Against other engines
+
+Lithium 0.2.0 as released against the newest releases of 2026-12-28: llama.cpp b13755, MNN 3.6.2, LiteRT-LM 0.21.0, ONNX Runtime
+GenAI 0.20.0 and Magnitude 0.3.56. **Lithium is the fastest of them when a mixture-of-experts model does not fit in memory. It is not
+the fastest for a small model that fits.**
+
+Hosted Linux machines with 4 processors, 4 threads. Every run is a new process with an empty file cache in a control group with a hard memory
+limit, swap off. All engines continue the same text of about 660 tokens greedily with 128 tokens. Medians of 3 rounds (2 with
+Qwen3.6 35B) in rotating order. *First token* is without loading. Each model and limit ran on its own machine, so **compare only inside one
+column group of one table**: x86-64 machines differed a lot. We ran most of it three times; the raw data has all of it and the
+[processors](../../benchmarks/results/ci-linux-engines.json).
+
+```sh
+scripts/setup_engines.sh engines dense
+python3 scripts/compare_engines.py --engines engines/engines.json --limits 0,700 -o out.json
+```
+
+### Models that do not fit
+
+*Failed* means that the kernel ended the process because of the limit. Granite and OLMoE need `--no-repack` with llama.cpp, because its default copies the weights.
+
+| Model, limit | Engine | x86-64: load s | first token s | tok/s | ARM64: load s | first token s | tok/s |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Granite 3.1 1B (0.8 GB), 450 MiB | **Lithium** | 0.4 | 4.7 | **3.7** | 0.2 | 5.6 | **7.7** |
+| | llama.cpp, no repack | 4.3 | 5.3 | 0.8 (1 of 3 runs) | 3.4 | 6.8 | 1.1 |
+| Granite 3.1 1B, 600 MiB | **Lithium** | 0.9 | 4.5 | **10.0** | 0.2 | 5.6 | **21.6** |
+| | llama.cpp, no repack | 4.8 | 6.0 | 1.9 | 3.1 | 6.9 | 4.0 |
+| OLMoE 7B (4 GB), 1500 MiB | **Lithium** | 0.8 | 10.4 | **1.8** | 0.7 | 16.9 | **1.8** |
+| | llama.cpp, no repack | 13.4 | 18.1 | 1.2 | 13.2 | 21.2 | 1.2 |
+| OLMoE 7B, 2500 MiB | **Lithium** | 0.7 | 10.3 | **4.6** | 0.7 | 16.8 | **4.4** |
+| | llama.cpp, no repack | 12.0 | 15.5 | 2.6 | 11.9 | 18.5 | 2.9 |
+| Qwen3.6 35B, 2 bits (12.6 GB), 5000 MiB | **Lithium** | 3.1 | 20.8 | **6.5** | 4.6 | 50.6 | **4.5** |
+| | llama.cpp | 33.5 | 38.8 | 2.2 | 38.9 | 53.6 | 3.0 |
+| | llama.cpp, no repack | 33.2 | 43.6 | 2.4 | 44.3 | 66.4 | 2.5 |
+| Qwen3.6 35B, 2 bits, 8000 MiB | **Lithium** | 2.7 | 21.2 | **7.0** | 5.1 | 50.5 | **7.6** |
+| | llama.cpp | 30.7 | 28.7 | 5.2 | 39.6 | 51.8 | 6.5 |
+| | llama.cpp, no repack | 30.5 | 27.7 | 5.5 | 35.8 | 59.7 | 5.3 |
+
+- Over all runs, Lithium generated 4.1 to 7.0 times as fast as llama.cpp with Granite, 1.5 to 1.8 times with OLMoE and 1.2 to 2.7 times with
+  Qwen3.6 35B. The default of llama.cpp failed with Granite and OLMoE at every limit.
+- The lead shrinks as the limit approaches the size of the model. Without a limit, Granite is a tie in generation, and on x86-64 llama.cpp
+  without repacking reads prompts up to twice as fast as Lithium.
+- **Magnitude streams experts too, but only on GPUs.** Its own test says "the CPU streams nothing". On these machines it refused to load Qwen3.6
+  35B even without a limit: it asked for 13.6 GB and 13.0 GB were free. We did not compare on a GPU.
+- MNN, LiteRT-LM and ONNX Runtime are missing because we did not find or make files of these models for them. That is not a result about them.
+
+### A small dense model
+
+Qwen3 0.6B in 4 bits. Each engine needs its own file format, so **the weights are not the same**, and neither is the quality, which we did not compare.
+*Peak* counts file pages, which the system can take back.
+
+| Engine | x86-64: first token s | tok/s | peak MiB | ARM64: first token s | tok/s | peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| *No limit* | | | | | | |
+| Lithium | 3.34 | 31.0 | 979 | 2.74 | 46.4 | 1100 |
+| Lithium, compiled for the machine | 1.37 | 28.5 | 1107 | 5.59 | 45.2 | 1099 |
+| llama.cpp | 1.37 | 28.0 | 1002 | 5.36 | 44.7 | 991 |
+| llama.cpp, no repack | 1.64 | 28.9 | **626** | 6.99 | 36.4 | **618** |
+| MNN | 3.22 | 35.3 | 1277 | **1.38** | **83.5** | 1219 |
+| MNN, mmap | 3.43 | 35.6 | 876 | 1.84 | 82.8 | 706 |
+| LiteRT-LM | 1.91 | 29.6 | 969 | 2.48 | 38.5 | 970 |
+| ONNX Runtime | 3.35 | **38.2** | 1618 | 1.84 | 65.4 | 1515 |
+| *Limit 700 MiB* | | | | | | |
+| Lithium | 3.24 | 31.0 | 528 | 5.88 | 40.9 | 526 |
+| Lithium, `--kv f16` | 3.12 | **45.7** | 590 | 5.83 | 37.5 | 588 |
+| Lithium, compiled for the machine | 2.10 | 32.3 | 528 | 6.89 | 43.6 | 525 |
+| llama.cpp | 2.48 | 43.1 | 700 | 5.44 | 43.0 | 700 |
+| llama.cpp, no repack | **1.76** | 42.7 | 626 | 7.01 | 35.7 | 618 |
+| MNN, mmap | 3.91 | 2.6 | 700 | **1.93** | **79.6** | 700 |
+| LiteRT-LM | 5.86 | 1.2 | 700 | 5.57 | 1.2 | 700 |
+| MNN, ONNX Runtime | failed | | | failed | | |
+
+At 450 and 300 MiB, Lithium refuses to load this model and says how much it needs. Others either failed or generated 0.8 to 2.0 tokens per second,
+because a dense model reads all its weights for each token.
+
+Qwen3.5 0.8B, Q4_K_M, the same file for all, no limit, asked as a chat:
+
+| Engine | x86-64: first token s | tok/s | peak MiB | ARM64: first token s | tok/s | peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Lithium | 3.81 | **35.1** | 1189 | **3.07** | 55.7 | 1385 |
+| llama.cpp | 1.73 | 30.0 | 1250 | 3.70 | **55.8** | 1239 |
+| llama.cpp, no repack | 2.04 | 32.9 | **748** | 6.22 | 44.4 | **742** |
+| Magnitude | **0.89** | 29.2 | 1170 | 3.46 | 42.0 | 1155 |
+
+### Where we lose, and what we know about it
+
+- **ARM64: MNN generates 1.8 to 1.9 times as fast** and starts in half the time; ONNX Runtime is 1.4 to 1.5 times as fast. llama.cpp is as slow as we are, so
+  it is about the kernels. Compiling for the machine does not help. We have not found the cause.
+- **Prompts of Qwen3 0.6B on x86-64 took 1.5 to 2.4 times as long as with a build for the machine** on processors with AVX-512. Our release uses AVX2 so
+  that it runs everywhere; the others choose their code when they start.
+- **On ARM64 it is the reverse:** compiled for the machine, prompts took twice as long (5.6 instead of 2.7 s). A build for newer instructions is therefore not better by itself.
+- **The planner saves memory that is not short.** At 700 MiB it chose an 8-bit KV cache. On x86-64 that cost a third of the speed (31.0 instead of 45.7 tokens per second), and
+  16 bits would have fitted with 110 MiB to spare. On ARM64, 8 bits were 9 % faster.
+- **Without a limit we use more memory than llama.cpp needs** without repacking.
 
 ## Accuracy
 

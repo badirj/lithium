@@ -105,6 +105,19 @@ Seven surveys by region, then the best ideas in the order of what they could win
   the middle. The release workflow now joins wrapped lines and writes whole addresses. Its last step runs only for a tag, so a trial run cannot test it; we ran
   the same commands on the changelog by hand first. After 0.2.0 was published we downloaded all files, compared their checksums, verified the attestation and ran the Windows program.
 
+## 2026-12-28: against other engines
+
+- **We are not the best engine, and now we know where.** Best for expert models larger than memory, behind for small models that fit. Before this we had only compared with llama.cpp,
+  built with our own flags, which hides everything that our release does differently. [Tables](benchmarks/README.md#against-other-engines).
+- **Our explanation was wrong within the hour.** Prompts were slow on x86-64, our release has no AVX-512, so "compile for the machine" looked like the answer for ARM64 as
+  well. Measured, it made ARM64 prompts twice as slow.
+- **A mode that saves memory should ask whether memory is short.** With 700 MiB the planner took an 8-bit KV cache with 110 MiB to spare, and lost a third of the speed on x86-64.
+- **The first comparison with Qwen3.6 35B was unfair, in our favour.** Asked as a chat, the engines used different templates: ours answered in 41 to 43 tokens, llama.cpp
+  thought for 128. Repeated with plain text. The rows are kept in the raw data and marked.
+- **The only rival with the same idea could not take part.** Building Magnitude took 25 to 28 minutes. It then refused the model, and its source says that it streams nothing on a CPU. A
+  small model that fits gave at least one fair comparison.
+- **Hosted x86-64 machines are five different processors.** The same job gave 31 or 64 tokens per second depending on the machine. Only rows from one job may be compared.
+
 ## Next
 
 See the [roadmap](../ROADMAP.md). The most valuable single step is a run on a real phone.

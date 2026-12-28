@@ -5,6 +5,11 @@ before 1.0, minor versions may break APIs.
 
 ## [Unreleased]
 
+### Added
+
+- A [comparison with other engines](docs/benchmarks/README.md#against-other-engines) under the same memory limits, including where Lithium loses:
+  `scripts/compare_engines.py`, `scripts/setup_engines.sh` and the experiments `engines` and `magnitude`.
+
 ## [0.2.0] - 2026-12-28
 
 Models that stream their experts start sooner and keep a fixed memory limit. Still experimental, and not tested on a phone.

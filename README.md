@@ -80,7 +80,7 @@ story. With streamed experts, leave it off unless you measured a gain: it was 1.
 
 ## Compared with llama.cpp
 
-Same kernels, same speed. The difference is memory. Intel i5-10400F, Windows 10, 6 threads, 128
+Same kernels, same speed, if both are compiled for the machine. The difference is memory. Intel i5-10400F, Windows 10, 6 threads, 128
 prompt + 64 generated tokens, median of 10, processes interleaved:
 
 | Granite 3.1 1B A400M, Q4_K_M | Decode tok/s | Peak RSS | Peak private memory |
@@ -93,6 +93,17 @@ prompt + 64 generated tokens, median of 10, processes interleaved:
 Private memory is what the system cannot take back; the rest is the file mapping. Most of the gain
 over the default comes from choosing flags that llama.cpp also has. Lithium picks them for you.
 [All results, methods and failed experiments](docs/benchmarks/README.md).
+
+## Compared with other engines
+
+We ran Lithium 0.2.0, llama.cpp, MNN, LiteRT-LM, ONNX Runtime and Magnitude on the same hosted Linux machines with the same hard memory limits.
+
+- **A mixture-of-experts model that does not fit in memory:** Lithium was the fastest that ran. Qwen3.6 35B (12.6 GB) in 5 GB: 4.5 to 6.5 tokens per
+  second, llama.cpp 2.4 to 3.0. Granite 1B in 600 MiB: 4 to 5 times as fast as llama.cpp. We had no such files for MNN, LiteRT-LM and ONNX Runtime.
+- **A small model that fits:** others are faster. On ARM64, MNN generates 1.8 times as fast with Qwen3 0.6B. On newer x86-64 processors,
+  several read prompts twice as fast as our released program.
+
+[Tables, and what we know about the reasons](docs/benchmarks/README.md#against-other-engines).
 
 ## What works
 

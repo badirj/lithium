@@ -303,8 +303,15 @@ APRO-MoE ([2612.16084](https://arxiv.org/abs/2612.16084)), SliceMoE ([2512.12990
 Three things we did not find in them:
 
 - whether the same prompt gives the same answer twice, when precision depends on what the cache happened to hold;
-- how much quality is lost per router rank (is the eighth expert of eight worth its bytes?);
+- a control that drops or degrades the same number of experts at random ranks;
 - results on 1 to 7 B models on CPUs or phones.
+
+*Corrected on 2026-12-28.* We first listed quality per router rank as open. It is partly answered, mostly on models of 14 B parameters and more:
+
+- Replacing the first-ranked expert breaks a model; models with many experts tolerate changes from the second or third rank on ([2412.00099](https://arxiv.org/abs/2412.00099)).
+- In a 2-bit model, restoring the upper ranks helps far more than restoring the lower ones ([2512.17073](https://arxiv.org/abs/2512.17073)).
+- Rank is an imperfect measure of what an expert contributes ([2612.18209](https://arxiv.org/abs/2612.18209)), but complicated skipping rules did not beat a plain smaller top-k systematically ([2610.28369](https://arxiv.org/abs/2610.28369)).
+- With fewer experts, low-resource languages degrade first, partly because the remaining weights are scaled up again ([2612.13386](https://arxiv.org/abs/2612.13386)) **[s]**. A lossy mode must be tested in more than English.
 
 **Verdict: EXPERIMENT, but only with precision decided by the input alone**, so that output stays reproducible, and only as a mode that is requested by name ([ADR 3](../adr/0003-lossless-by-default.md)). Not implemented.
 

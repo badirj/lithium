@@ -9,6 +9,14 @@ on:
         type: choice
         options: [ternary, olmoe, routing, policies]
         required: true
+      half:
+        description: Questions for the routing traces. Tune on one half, judge on the other
+        type: choice
+        options: [test, tune]
+        default: test
+      models:
+        description: Models for the routing traces, as a JSON list
+        default: '["olmoe", "granite-3b", "gpt-oss", "qwen3-30b"]'
 
 permissions:
   contents: read
@@ -91,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: [olmoe, granite-3b, gpt-oss, qwen3-30b]
+        model: ${{ fromJSON(inputs.models) }}
         load: [phases, languages, mixed]
     runs-on: ubuntu-24.04
     timeout-minutes: 150
@@ -104,7 +112,7 @@ jobs:
       - name: Record
         run: |
           mkdir results; m=$(echo models/*.gguf); cache=; [ "$(stat -c %s "$m")" -lt 8000000000 ] || cache="--expert-cache 8G"
-          target/release/lithium moe trace "$m" -o "results/${{ matrix.model }}-${{ matrix.load }}-test.txt" --chats "chats/${{ matrix.load }}-test.jsonl" --routing-only --context 4096 $cache
+          target/release/lithium moe trace "$m" -o "results/${{ matrix.model }}-${{ matrix.load }}-${{ inputs.half }}.txt" --chats "chats/${{ matrix.load }}-${{ inputs.half }}.jsonl" --routing-only --context 4096 $cache
           gzip results/*.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "routing-${{ matrix.model }}-${{ matrix.load }}", path: results }

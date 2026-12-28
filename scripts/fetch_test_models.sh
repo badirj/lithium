@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Download the models used by the tests and benchmarks, at pinned revisions, and check them.
 #   scripts/fetch_test_models.sh DIR [dense|moe|all]      what the tests need (1.2 GB)
-#   scripts/fetch_test_models.sh DIR ternary|olmoe|granite-3b|gpt-oss|qwen3-30b
-#                                    for the experiments (3.0, 3.9, 1.9, 10.8 and 10.5 GB)
+#   scripts/fetch_test_models.sh DIR ternary|olmoe|granite-3b|granite-4-tiny|gpt-oss|qwen3-30b
+#                                    for the experiments (3.0, 3.9, 1.9, 4.0, 10.8 and 10.5 GB)
 set -euo pipefail
-dir=${1:?usage: fetch_test_models.sh DIR [dense|moe|all|ternary|olmoe|granite-3b|gpt-oss|qwen3-30b]}
+dir=${1:?usage: fetch_test_models.sh DIR [dense|moe|all|ternary|olmoe|granite-3b|granite-4-tiny|gpt-oss|qwen3-30b]}
 which=${2:-all}
 mkdir -p "$dir"
 sha() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
@@ -39,6 +39,10 @@ case $which in
   gpt-oss)
     get $hub/unsloth/gpt-oss-20b-GGUF/resolve/d449b42d93e1c2c7bda5312f5c25c8fb91dfa9b4/gpt-oss-20b-Q4_K_M.gguf \
       c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f
+    exit ;;
+  granite-4-tiny)
+    get $hub/unsloth/granite-4.0-h-tiny-GGUF/resolve/56b37fdc52891304726c4a0a8b140dd1fc1582d5/granite-4.0-h-tiny-Q4_K_M.gguf \
+      d9baffe0c4c061e699ddeb8a51271f1e1bab29579a27ad3f213bf621a30b24ee
     exit ;;
   qwen3-30b)
     get $hub/unsloth/Qwen3-30B-A3B-GGUF/resolve/d5b1d57bd0b504ac62ae6c725904e96ef228dc74/Qwen3-30B-A3B-Q2_K.gguf \

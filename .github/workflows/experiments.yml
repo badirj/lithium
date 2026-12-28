@@ -7,7 +7,7 @@ on:
     inputs:
       experiment:
         type: choice
-        options: [ternary, olmoe, routing, policies, versions]
+        options: [ternary, olmoe, routing, policies, versions, sanitizers]
         required: true
       half:
         description: Questions for the routing traces. Tune on one half, judge on the other
@@ -141,6 +141,40 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "policies-${{ matrix.os }}-${{ matrix.cache }}", path: results }
+
+  # Run the tests with real models under checkers for data races and memory errors, in Rust and C++.
+  sanitizers:
+    if: inputs.experiment == 'sanitizers'
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [thread, address]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      TOOLCHAIN: nightly-2026-12-15
+      LITHIUM_TEST_MODELS: ${{ github.workspace }}/test-models
+      CC: clang
+      CXX: clang++
+      CFLAGS: -fsanitize=${{ matrix.kind }} -fno-omit-frame-pointer -gline-tables-only
+      CXXFLAGS: -fsanitize=${{ matrix.kind }} -fno-omit-frame-pointer -gline-tables-only
+      RUSTFLAGS: -Zsanitizer=${{ matrix.kind }}
+      TSAN_OPTIONS: halt_on_error=0 second_deadlock_stack=1
+      ASAN_OPTIONS: detect_leaks=1 detect_stack_use_after_return=1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - run: rustup toolchain install "$TOOLCHAIN" --profile minimal --component rust-src
+      - run: scripts/fetch_test_models.sh test-models
+      # The checkers reserve fixed addresses, which collide with the kernel's default randomisation.
+      - run: sudo sysctl vm.mmap_rnd_bits=28
+      - name: Test
+        run: |
+          cargo "+$TOOLCHAIN" test -Zbuild-std --target x86_64-unknown-linux-gnu --release --no-fail-fast -p lithium-storage -p lithium-moe -p lithium-llama -p lithium-core --features lithium-core/native 2>&1 | tee sanitizer.txt
+          exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "sanitizer-${{ matrix.kind }}", path: sanitizer.txt }
 
   # Is this version faster than another one with the same memory limit?
   versions:

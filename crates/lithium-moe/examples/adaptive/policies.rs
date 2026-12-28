@@ -78,6 +78,9 @@ pub fn candidates(load: &Load, slots: usize, set: &str) -> Vec<Box<dyn Policy>> 
         ] {
             v.push(Box::new(Forecast::new(load, o)));
         }
+        let start = Some(FROM_GRANITE);
+        let fixed = Options { start, rate: 0.0, ..learned };
+        v.push(Box::new(Trust::new(load, slots, fixed, 2_000.0, false)));
     }
     if set == "limit" {
         let fixed = Options {

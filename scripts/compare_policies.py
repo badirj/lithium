@@ -61,9 +61,13 @@ def main():
                       f"{row['bytes_read'] / 1e9:7.2f} GB  wait {row['io_wait_ns'] / 1e9:6.2f} s  "
                       f"policy {row['policy_ns'] / 1e6:7.1f} ms  prefill {row['prefill_s']:6.2f} s  "
                       f"decode {row['decode_s']:6.2f} s", file=sys.stderr, flush=True)
+                save(a, rows)  # after every run, so that a long measurement is never lost
     os.remove(part)
     if len({r["text_sha256"] for r in rows}) != 1:
         sys.exit("the answers differ between runs")
+
+
+def save(a, rows):
     result = {"schema": 1, "model": os.path.basename(a.model), "chats": os.path.basename(a.chats),
               "count": a.count, "skip": a.skip, "system": f"{platform.system()} {platform.machine()}",
               "rows": rows}

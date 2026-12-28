@@ -11,6 +11,8 @@
 //!
 //! `--set budget` takes 40 % of the cache away and gives it back every 10,000 visits, as a phone does
 //! when other apps need memory.
+//!
+//! With `CHATS=1` in the environment, each row ends with the misses of every chat, for statistics.
 
 mod policies;
 
@@ -232,7 +234,8 @@ fn evaluate(load: &Load, slots: usize, set: &str) -> Vec<String> {
     };
     let belady = run(load, room, &mut Belady::new(load));
     let from = belady.full_at;
-    let count = |r: &Run, a: usize, b: usize| r.misses[a..b].iter().map(|&m| u64::from(m)).sum();
+    let count =
+        |r: &Run, a: usize, b: usize| -> u64 { r.misses[a..b].iter().map(|&m| u64::from(m)).sum() };
     let lookups: usize = load.events[from..].iter().map(|e| e.keys.len()).sum();
     let percent = |misses: u64| 100.0 * misses as f64 / lookups.max(1) as f64;
 
@@ -267,9 +270,18 @@ fn evaluate(load: &Load, slots: usize, set: &str) -> Vec<String> {
     if all {
         rows.push(("= Best per part".into(), per_part));
     }
+    let mut chats: HashMap<String, String> = HashMap::new();
+    let mut per_chat = |name: &str, r: &Run| {
+        let mut at: Vec<usize> = load.parts.iter().map(|p| p.0).filter(|&i| i > from).collect();
+        at.push(n);
+        let misses = at.windows(2).map(|w| count(r, w[0], w[1]).to_string());
+        chats.insert(name.into(), misses.collect::<Vec<_>>().join(","));
+    };
+    per_chat("Rate 16", &fixed[if all { 3 } else { 0 }]);
     for mut p in policies::candidates(load, slots, set) {
         let r = run(load, room, p.as_mut());
         rows.push((p.name(), count(&r, from, n)));
+        per_chat(&p.name(), &r);
     }
     let floor = count(&belady, from, n);
     rows.push(("= Belady".into(), floor));
@@ -277,7 +289,11 @@ fn evaluate(load: &Load, slots: usize, set: &str) -> Vec<String> {
         .map(|(name, m)| {
             let closed = 100.0 * (base as f64 - m as f64) / (base as f64 - floor as f64).max(1e-9);
             let ratio = m as f64 / (base as f64).max(1e-9);
-            format!("{name}\t{:.3}\t{ratio:.4}\t{closed:.1}", percent(m))
+            let row = format!("{name}\t{:.3}\t{ratio:.4}\t{closed:.1}", percent(m));
+            match (std::env::var_os("CHATS"), chats.get(&name)) {
+                (Some(_), Some(c)) => format!("{row}\t{c}"),
+                _ => row,
+            }
         })
         .collect()
 }

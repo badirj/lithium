@@ -134,6 +134,7 @@ jobs:
       - run: python3 scripts/fetch_chats.py -o chats
       - run: scripts/fetch_test_models.sh models olmoe
       - run: mkdir results && target/release/lithium --json device benchmark --file models/*.gguf > results/device.json
-      - run: python3 scripts/compare_policies.py --lithium target/release/lithium --model models/*.gguf --chats chats/mixed-test.jsonl --caches ${{ matrix.cache }} --count 10 --skip 2 --rounds 4 -o results/policies.json
+      - run: python3 scripts/compare_policies.py --lithium target/release/lithium --model models/*.gguf --chats chats/mixed-test.jsonl --caches ${{ matrix.cache }} --count 8 --skip 2 --rounds 2 -o results/policies.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with: { name: "policies-${{ matrix.os }}-${{ matrix.cache }}", path: results }

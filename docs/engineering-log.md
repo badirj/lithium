@@ -55,6 +55,23 @@ What was done, in order, and what comes next. Details are in the commits; result
   wrote that down as a rule. Two servers disagreed. Two quality measures disagreed as well.
 - **Drafts lose with OLMoE.** They had helped Granite, so one model was not enough to recommend them with streaming.
 
+## 2026-12-28: an adaptive expert cache
+
+The whole story with tables is in [the report](research/adaptive-cache.md).
+
+- **We wanted a controller and needed a better estimate.** Choosing among policies with imaginary caches won less than one good
+  estimate of the next use. Learning its weights online won nothing over constants from another model.
+- **The biggest gain was a mistake of ours.** LFRU counted a prompt of 100 tokens as one use. Our old test texts had no real chats,
+  so no test could show it. Correcting only this gives over half of the improvement.
+- **Two of three expectations in our frozen plan were wrong**, and the third on one model. A stronger variant of a rival (LCNU without
+  prompts) was missing at first and beat us on gpt-oss. That led to the choice about prompts.
+- **The adaptive part is worth little, and we say so.** It is never worse than the best constant on any model, but adds only about half a point.
+  We found this by checking a sentence of the draft, which was wrong as well.
+- **Capacity was computed from the experts seen in the trace.** Fixed. The effect was at most 0.2 points here.
+- **Hosted disks slow down in mid-test**, up to 1.7 times. Alternating order (A B B A) made it visible; one run of each would have given a false result.
+- **A run without partial results is lost at the time limit.** The comparison script now saves after every run.
+- **A rival gave other numbers on each run.** Our LeCaR walked through a hash map in random order. Found by comparing two result files.
+
 ## Next
 
 See the [roadmap](../ROADMAP.md). The most valuable single step is a run on a real phone.

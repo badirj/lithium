@@ -3,8 +3,8 @@
     lithium moe trace granite-1b-moe -o trace.txt --text FILE
     python lab/cache.py trace.txt --sizes 20,35,50
 
-A trace has one line per layer and evaluation: which experts the router chose, and optionally the
-router's score of every expert. `Lru`, `Lfu` and `Lfru` do what `lithium moe simulate` does and are
+A trace has one line per layer and evaluation: which experts the router chose, how many tokens chose
+each (`7*3`), and optionally the router's score of every expert. The policies here do what `lithium moe simulate` does and are
 checked against it, so a policy of your own is compared with numbers that you can trust.
 
 Your own policy: copy a class, change `score`, and pass it with --policy lab/my_policy.py:MyPolicy.
@@ -13,6 +13,7 @@ Your own policy: copy a class, change `score`, and pass it with --policy lab/my_
 import argparse
 import bisect
 import importlib.util
+import math
 from collections import defaultdict
 from typing import NamedTuple
 
@@ -21,17 +22,40 @@ class Visit(NamedTuple):
     layer: int
     experts: list
     scores: list
+    counts: list = ()
+
+
+class Trace(list):
+    """Visits, plus the number of experts of the whole model and the marks (visit, label)."""
+
+    experts, marks = 0, ()
+
+    def capacity(self):
+        """Experts that a full cache holds. Old traces do not name the model's number, so for them it
+        is what was seen, which is too small if the text did not use every expert."""
+        return max(self.experts, len({(v.layer, e) for v in self for e in v.experts}))
 
 
 def read_trace(path):
-    visits = []
+    trace = Trace()
+    trace.marks = []
     with open(path, encoding="utf-8") as f:
         for line in f:
+            if line.startswith("#"):
+                word, _, value = line[1:].strip().partition(" ")
+                if word == "experts":
+                    trace.experts = int(value)
+                elif word == "mark":
+                    trace.marks.append((len(trace), value))
+                continue
+            if line.startswith("@"):  # the tokens of the next evaluation
+                continue
             layer, rest = line.strip().split(":", 1)
             experts, _, scores = rest.partition("|")
-            visits.append(Visit(int(layer), [int(e) for e in experts.split(",")],
-                                [float(s) for s in scores.split(",") if s]))
-    return visits
+            items = [e.partition("*") for e in experts.split(",")]
+            trace.append(Visit(int(layer), [int(e) for e, _, _ in items],
+                               [float(s) for s in scores.split(",") if s], [int(n or 1) for _, _, n in items]))
+    return trace
 
 
 class Policy:
@@ -94,6 +118,57 @@ class Lfru(Policy):
         return self.rate[key] * self.decay ** (self.visits[key[0]] - self.seen[key])
 
 
+class Forecast(Policy):
+    """Longest expected wait: the known time until the layer runs again, plus the expected number of
+    rounds in which it does not choose the expert. See docs/research/adaptive-cache.md."""
+
+    rates = (1, 0.12), (16, 0.23), (64, 0.34), (256, 0.20)  # half-life in tokens, weight
+    memory = 2000
+
+    def __init__(self, visits):
+        self.layers = sorted({v.layer for v in visits})
+        self.width = max(visits.experts // len(self.layers), 1 + max(e for v in visits for e in v.experts))
+        self.per_token = min(len(v.experts) for v in visits)  # a constant of the model
+        size = len(self.layers) * self.width
+        self.rate = [[[0.0] * 4 for _ in range(size)] for _ in range(2)]  # with and without prompts
+        self.mass = [[[0.0] * 4 for _ in self.layers] for _ in range(2)]
+        self.chance = [[self.guess([0.0] * 4, [0.0] * 4)] * size for _ in range(2)]
+        self.lead, self.now = 0.0, 0
+
+    def guess(self, rate, mass):
+        x = 0.0
+        for r, m, (_, weight) in zip(rate, mass, self.rates):
+            p = min(max(r / max(m, 1), 0.002), 0.998)
+            x += weight * math.log(p / (1 - p))
+        return 1 / (1 + math.exp(-x))
+
+    def visit(self, v):
+        self.now = self.layers.index(v.layer)
+        first, tokens = self.now * self.width, max(sum(v.counts) // self.per_token, 1)
+        used = dict(zip(v.experts, v.counts))
+        self.lead *= 0.5 ** (1 / self.memory)
+        if tokens == 1:
+            for e in range(self.width):
+                a, b = (min(max(c[first + e], 0.002), 0.998) for c in self.chance)
+                self.lead += math.log(a / b if e in used else (1 - a) / (1 - b))
+        for rate, mass, chance in list(zip(self.rate, self.mass, self.chance))[:2 if tokens == 1 else 1]:
+            m = mass[self.now]
+            for h, (half_life, _) in enumerate(self.rates):
+                decay = 0.5 ** (1 / half_life)
+                keep = decay ** tokens
+                added = (1 - keep) / (1 - decay)
+                m[h] = m[h] * keep + added
+                for e in range(self.width):
+                    rate[first + e][h] = rate[first + e][h] * keep + added * used.get(e, 0) / tokens
+            for k in range(first, first + self.width):
+                chance[k] = self.guess(rate[k], m)
+
+    def score(self, key):
+        layer, n = self.layers.index(key[0]), len(self.layers)
+        p = self.chance[0 if self.lead >= 0 else 1][layer * self.width + key[1]]
+        return -(((layer - self.now) % n or n) + n * (1 - p) / p)
+
+
 class Optimal(Policy):
     """Belady's policy: evict what is needed last. It knows the future, so it is a bound."""
 
@@ -149,16 +224,16 @@ def main():
     a.add_argument("--sizes", default="20,35,50,65,80", help="cache sizes in percent of all experts")
     a.add_argument("--policy", action="append", default=[], metavar="FILE:CLASS")
     a = a.parse_args()
-    policies = [Lru, Lfu, Lfru] + [load_policy(p) for p in a.policy]
+    policies = [Lru, Lfu, Lfru, Forecast] + [load_policy(p) for p in a.policy]
     print("| Trace | Cache | " + " | ".join(p.__name__ for p in policies) + " | Optimal |")
     print("|---|---:|" + "---:|" * (len(policies) + 1))
     for path in a.traces:
         visits = read_trace(path)
-        experts = len({(v.layer, e) for v in visits for e in v.experts})
+        experts = visits.capacity()
         widest = max(len(v.experts) for v in visits)
         for size in map(int, a.sizes.split(",")):
             slots = max(experts * size // 100, widest)
-            rates = [simulate(visits, p(), slots) for p in policies] + [simulate(visits, Optimal(visits), slots)]
+            rates = [simulate(visits, p(visits) if p is Forecast else p(), slots) for p in policies] + [simulate(visits, Optimal(visits), slots)]
             print(f"| {path} | {size} % | " + " | ".join(f"{100 * r:.1f}" for r in rates) + " |")
 
 

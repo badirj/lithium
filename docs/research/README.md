@@ -4,6 +4,7 @@ Surveys from December 2026, with links to the sources:
 
 - [Inference engines](engines.md): llama.cpp internals, Magnitude, Edge0 and others.
 - [Papers](papers.md): PowerInfer-2, EdgeMoE, BigMoMo, LLM in a Flash and later work; bounds and hypotheses.
+- [An adaptive expert cache](adaptive-cache.md): our own study of six models, with 25 related papers, protocol and failures.
 - [Ternary weights and models without matrix multiplication](ternary-and-matmul-free.md): BitNet, MatMul-free LM, what runs today.
 - [Energy](energy.md): where it goes, what others measured, how to measure it.
 - [Speech and vision](speech-and-vision.md): engines, models, licence traps.
@@ -19,8 +20,8 @@ by compute instead.
 **What limits a model larger than RAM?** Storage. A dense model reads everything for every token, so
 paging it is hopeless. A MoE model reads a few experts; with a 90 % hit rate the rest is often bearable.
 
-**Which cache policy?** One that does not forget frequency. See
-[ADR 4](../adr/0004-lfru-eviction.md).
+**Which cache policy?** One that estimates when an expert is needed again, from several half-lives and the layer order. See
+[the study](adaptive-cache.md) and [ADR 7](../adr/0007-evict-by-expected-wait.md).
 
 **Does predicting experts help?** It hides waiting time but reads no fewer bytes. When storage is busy
 all the time, as in our tests, there is nothing to hide behind. Guessing the next layer's misses from

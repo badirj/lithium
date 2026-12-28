@@ -7,8 +7,16 @@ on:
     inputs:
       experiment:
         type: choice
-        options: [ternary, olmoe]
+        options: [ternary, olmoe, routing, policies]
         required: true
+      half:
+        description: Questions for the routing traces. Tune on one half, judge on the other
+        type: choice
+        options: [test, tune]
+        default: test
+      models:
+        description: Models for the routing traces, as a JSON list
+        default: '["olmoe", "granite-3b", "gpt-oss", "qwen3-30b"]'
 
 permissions:
   contents: read
@@ -84,3 +92,49 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "olmoe-${{ matrix.os }}", path: results }
+
+  # Which experts do models use in chats? Traces for docs/research/adaptive-cache.md.
+  routing:
+    if: inputs.experiment == 'routing'
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(inputs.models) }}
+        load: [phases, languages, mixed]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - run: cargo build --release --locked -p lithium-cli --features native
+      - run: python3 scripts/fetch_chats.py -o chats
+      - run: df -h . && scripts/fetch_test_models.sh models ${{ matrix.model }}
+      - name: Record
+        run: |
+          mkdir results; m=$(echo models/*.gguf); cache=; [ "$(stat -c %s "$m")" -lt 8000000000 ] || cache="--expert-cache 8G"
+          target/release/lithium moe trace "$m" -o "results/${{ matrix.model }}-${{ matrix.load }}-${{ inputs.half }}.txt" --chats "chats/${{ matrix.load }}-${{ inputs.half }}.jsonl" --routing-only --context 4096 $cache
+          gzip results/*.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "routing-${{ matrix.model }}-${{ matrix.load }}", path: results }
+
+  # Do fewer misses make chats faster? Same answers, same cache size, alternating runs.
+  policies:
+    if: inputs.experiment == 'policies'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        cache: [1200M, 1900M]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - run: cargo build --release --locked -p lithium-cli --features native
+      - run: python3 scripts/fetch_chats.py -o chats
+      - run: scripts/fetch_test_models.sh models olmoe
+      - run: mkdir results && target/release/lithium --json device benchmark --file models/*.gguf > results/device.json
+      - run: python3 scripts/compare_policies.py --lithium target/release/lithium --model models/*.gguf --chats chats/mixed-test.jsonl --caches ${{ matrix.cache }} --count 8 --skip 2 --rounds 2 -o results/policies.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "policies-${{ matrix.os }}-${{ matrix.cache }}", path: results }

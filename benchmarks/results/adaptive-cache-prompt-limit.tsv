@@ -1,0 +1,937 @@
+trace	cache	policy	miss_percent	against_rate16	gap_closed
+g1-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	55.575	0.9761	9.8
+g1-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	55.914	0.9821	7.3
+g1-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	55.875	0.9814	7.6
+g1-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	55.852	0.9810	7.8
+g1-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	55.824	0.9805	8.0
+g1-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	55.785	0.9798	8.3
+g1-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	55.739	0.9790	8.6
+g1-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	55.715	0.9786	8.8
+g1-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	55.651	0.9775	9.2
+g1-languages-test	20	Trust in prompts by log loss, memory 2000	55.575	0.9761	9.8
+g1-languages-test	20	Trust in prompts by misses, memory 2000	55.595	0.9765	9.6
+g1-languages-test	20	Trust in prompts by log loss, memory 20000	55.575	0.9761	9.8
+g1-languages-test	20	Trust in prompts by misses, memory 20000	55.582	0.9762	9.7
+g1-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	8.051	0.9170	17.0
+g1-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	8.243	0.9388	12.5
+g1-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	8.236	0.9380	12.7
+g1-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	8.230	0.9374	12.8
+g1-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	8.201	0.9340	13.5
+g1-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	8.171	0.9306	14.2
+g1-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	8.163	0.9297	14.4
+g1-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	8.168	0.9302	14.3
+g1-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	8.123	0.9252	15.3
+g1-languages-test	70	Trust in prompts by log loss, memory 2000	8.053	0.9172	16.9
+g1-languages-test	70	Trust in prompts by misses, memory 2000	8.065	0.9185	16.7
+g1-languages-test	70	Trust in prompts by log loss, memory 20000	8.051	0.9170	17.0
+g1-languages-test	70	Trust in prompts by misses, memory 20000	8.052	0.9170	17.0
+g1-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	60.030	0.9737	9.7
+g1-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	60.580	0.9826	6.4
+g1-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	60.515	0.9816	6.8
+g1-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	60.469	0.9808	7.1
+g1-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	60.397	0.9797	7.5
+g1-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	60.329	0.9786	7.9
+g1-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	60.237	0.9771	8.5
+g1-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	60.135	0.9754	9.1
+g1-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	60.052	0.9741	9.6
+g1-mixed-test	20	Trust in prompts by log loss, memory 2000	60.039	0.9739	9.6
+g1-mixed-test	20	Trust in prompts by misses, memory 2000	60.041	0.9739	9.6
+g1-mixed-test	20	Trust in prompts by log loss, memory 20000	60.030	0.9737	9.7
+g1-mixed-test	20	Trust in prompts by misses, memory 20000	60.030	0.9737	9.7
+g1-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	34.851	0.9553	13.0
+g1-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	35.384	0.9700	8.7
+g1-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	35.327	0.9684	9.2
+g1-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	35.303	0.9677	9.4
+g1-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	35.260	0.9665	9.7
+g1-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	35.206	0.9651	10.2
+g1-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	35.144	0.9634	10.7
+g1-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	35.077	0.9615	11.2
+g1-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	34.995	0.9593	11.8
+g1-languages-test	35	Trust in prompts by log loss, memory 2000	34.851	0.9554	13.0
+g1-languages-test	35	Trust in prompts by misses, memory 2000	34.851	0.9553	13.0
+g1-languages-test	35	Trust in prompts by log loss, memory 20000	34.851	0.9553	13.0
+g1-languages-test	35	Trust in prompts by misses, memory 20000	34.851	0.9553	13.0
+g1-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	20.352	0.9356	15.5
+g1-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	20.793	0.9559	10.6
+g1-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	20.723	0.9527	11.4
+g1-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	20.690	0.9512	11.7
+g1-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	20.656	0.9496	12.1
+g1-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	20.590	0.9466	12.8
+g1-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	20.540	0.9443	13.4
+g1-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	20.518	0.9433	13.6
+g1-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	20.441	0.9397	14.5
+g1-languages-test	50	Trust in prompts by log loss, memory 2000	20.353	0.9357	15.4
+g1-languages-test	50	Trust in prompts by misses, memory 2000	20.357	0.9359	15.4
+g1-languages-test	50	Trust in prompts by log loss, memory 20000	20.352	0.9356	15.5
+g1-languages-test	50	Trust in prompts by misses, memory 20000	20.353	0.9357	15.5
+g1-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	8.724	0.9098	17.0
+g1-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	9.041	0.9430	10.8
+g1-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	9.017	0.9404	11.2
+g1-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	9.005	0.9392	11.5
+g1-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	8.963	0.9348	12.3
+g1-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	8.911	0.9294	13.3
+g1-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	8.845	0.9225	14.6
+g1-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	8.787	0.9164	15.8
+g1-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	8.748	0.9123	16.5
+g1-mixed-test	70	Trust in prompts by log loss, memory 2000	8.722	0.9096	17.0
+g1-mixed-test	70	Trust in prompts by misses, memory 2000	8.749	0.9125	16.5
+g1-mixed-test	70	Trust in prompts by log loss, memory 20000	8.724	0.9098	17.0
+g1-mixed-test	70	Trust in prompts by misses, memory 20000	8.724	0.9099	17.0
+g1-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	59.859	0.9758	9.0
+g1-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	60.149	0.9806	7.3
+g1-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	60.094	0.9797	7.6
+g1-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	60.069	0.9793	7.8
+g1-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	60.029	0.9786	8.0
+g1-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	59.962	0.9775	8.4
+g1-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	59.918	0.9768	8.7
+g1-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	59.862	0.9759	9.0
+g1-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	59.819	0.9752	9.3
+g1-phases-test	20	Trust in prompts by log loss, memory 2000	59.829	0.9754	9.2
+g1-phases-test	20	Trust in prompts by misses, memory 2000	59.825	0.9753	9.2
+g1-phases-test	20	Trust in prompts by log loss, memory 20000	59.859	0.9758	9.0
+g1-phases-test	20	Trust in prompts by misses, memory 20000	59.861	0.9759	9.0
+g1-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	39.024	0.9510	12.7
+g1-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	39.735	0.9683	8.2
+g1-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	39.648	0.9662	8.8
+g1-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	39.595	0.9649	9.1
+g1-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	39.507	0.9628	9.7
+g1-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	39.409	0.9604	10.3
+g1-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	39.276	0.9571	11.1
+g1-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	39.134	0.9537	12.0
+g1-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	39.056	0.9518	12.5
+g1-mixed-test	35	Trust in prompts by log loss, memory 2000	39.029	0.9511	12.7
+g1-mixed-test	35	Trust in prompts by misses, memory 2000	39.033	0.9512	12.7
+g1-mixed-test	35	Trust in prompts by log loss, memory 20000	39.024	0.9510	12.7
+g1-mixed-test	35	Trust in prompts by misses, memory 20000	39.023	0.9510	12.7
+g1-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	22.755	0.9252	16.2
+g1-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	23.378	0.9505	10.8
+g1-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	23.281	0.9465	11.6
+g1-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	23.237	0.9447	12.0
+g1-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	23.157	0.9415	12.7
+g1-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	23.057	0.9374	13.6
+g1-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	22.943	0.9328	14.6
+g1-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	22.852	0.9291	15.4
+g1-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	22.767	0.9257	16.1
+g1-mixed-test	50	Trust in prompts by log loss, memory 2000	22.756	0.9252	16.2
+g1-mixed-test	50	Trust in prompts by misses, memory 2000	22.765	0.9255	16.2
+g1-mixed-test	50	Trust in prompts by log loss, memory 20000	22.755	0.9252	16.2
+g1-mixed-test	50	Trust in prompts by misses, memory 20000	22.756	0.9252	16.2
+g1-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	38.802	0.9545	12.0
+g1-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	39.225	0.9649	9.2
+g1-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	39.165	0.9635	9.6
+g1-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	39.120	0.9623	9.9
+g1-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	39.058	0.9608	10.3
+g1-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	38.981	0.9589	10.8
+g1-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	38.893	0.9568	11.4
+g1-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	38.811	0.9547	11.9
+g1-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	38.757	0.9534	12.3
+g1-phases-test	35	Trust in prompts by log loss, memory 2000	38.779	0.9540	12.1
+g1-phases-test	35	Trust in prompts by misses, memory 2000	38.769	0.9537	12.2
+g1-phases-test	35	Trust in prompts by log loss, memory 20000	38.802	0.9545	12.0
+g1-phases-test	35	Trust in prompts by misses, memory 20000	38.802	0.9545	12.0
+g1-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	8.597	0.9257	14.4
+g1-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	8.707	0.9375	12.1
+g1-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	8.695	0.9362	12.4
+g1-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	8.688	0.9354	12.5
+g1-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	8.668	0.9332	12.9
+g1-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	8.635	0.9297	13.6
+g1-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	8.609	0.9270	14.2
+g1-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	8.613	0.9273	14.1
+g1-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	8.593	0.9252	14.5
+g1-phases-test	70	Trust in prompts by log loss, memory 2000	8.566	0.9223	15.1
+g1-phases-test	70	Trust in prompts by misses, memory 2000	8.569	0.9226	15.0
+g1-phases-test	70	Trust in prompts by log loss, memory 20000	8.597	0.9257	14.4
+g1-phases-test	70	Trust in prompts by misses, memory 20000	8.597	0.9257	14.4
+g1-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	22.581	0.9341	14.6
+g1-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	22.937	0.9488	11.3
+g1-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	22.858	0.9456	12.1
+g1-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	22.826	0.9443	12.4
+g1-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	22.769	0.9419	12.9
+g1-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	22.706	0.9393	13.5
+g1-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	22.638	0.9365	14.1
+g1-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	22.596	0.9347	14.5
+g1-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	22.539	0.9324	15.0
+g1-phases-test	50	Trust in prompts by log loss, memory 2000	22.562	0.9333	14.8
+g1-phases-test	50	Trust in prompts by misses, memory 2000	22.561	0.9333	14.8
+g1-phases-test	50	Trust in prompts by log loss, memory 20000	22.581	0.9341	14.6
+g1-phases-test	50	Trust in prompts by misses, memory 20000	22.581	0.9341	14.6
+granite-3b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	50.044	0.9633	12.3
+granite-3b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	50.577	0.9736	8.9
+granite-3b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	50.526	0.9726	9.2
+granite-3b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	50.494	0.9720	9.4
+granite-3b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	50.447	0.9710	9.7
+granite-3b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	50.373	0.9696	10.2
+granite-3b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	50.281	0.9679	10.8
+granite-3b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	50.210	0.9665	11.3
+granite-3b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	50.126	0.9649	11.8
+granite-3b-languages-test	20	Trust in prompts by log loss, memory 2000	50.047	0.9634	12.3
+granite-3b-languages-test	20	Trust in prompts by misses, memory 2000	50.045	0.9633	12.3
+granite-3b-languages-test	20	Trust in prompts by log loss, memory 20000	50.044	0.9633	12.3
+granite-3b-languages-test	20	Trust in prompts by misses, memory 20000	50.044	0.9633	12.3
+granite-3b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	29.905	0.9381	15.8
+granite-3b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	30.444	0.9550	11.5
+granite-3b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	30.372	0.9527	12.0
+granite-3b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	30.330	0.9514	12.4
+granite-3b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	30.271	0.9496	12.9
+granite-3b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	30.193	0.9471	13.5
+granite-3b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	30.117	0.9447	14.1
+granite-3b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	30.061	0.9430	14.5
+granite-3b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	29.980	0.9404	15.2
+granite-3b-languages-test	35	Trust in prompts by log loss, memory 2000	29.908	0.9382	15.8
+granite-3b-languages-test	35	Trust in prompts by misses, memory 2000	29.919	0.9385	15.7
+granite-3b-languages-test	35	Trust in prompts by log loss, memory 20000	29.905	0.9381	15.8
+granite-3b-languages-test	35	Trust in prompts by misses, memory 20000	29.907	0.9381	15.8
+granite-3b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	16.825	0.9240	17.0
+granite-3b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	17.181	0.9436	12.6
+granite-3b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	17.113	0.9399	13.5
+granite-3b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	17.086	0.9384	13.8
+granite-3b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	17.052	0.9365	14.2
+granite-3b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	17.010	0.9342	14.7
+granite-3b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	16.970	0.9320	15.2
+granite-3b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	16.954	0.9311	15.4
+granite-3b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	16.890	0.9276	16.2
+granite-3b-languages-test	50	Trust in prompts by log loss, memory 2000	16.829	0.9243	17.0
+granite-3b-languages-test	50	Trust in prompts by misses, memory 2000	16.841	0.9249	16.8
+granite-3b-languages-test	50	Trust in prompts by log loss, memory 20000	16.825	0.9240	17.0
+granite-3b-languages-test	50	Trust in prompts by misses, memory 20000	16.826	0.9241	17.0
+granite-3b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	5.994	0.8938	20.9
+granite-3b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	6.082	0.9069	18.4
+granite-3b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	6.143	0.9159	16.6
+granite-3b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	6.146	0.9163	16.5
+granite-3b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	6.134	0.9145	16.8
+granite-3b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	6.107	0.9105	17.6
+granite-3b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	6.095	0.9087	18.0
+granite-3b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	6.095	0.9088	18.0
+granite-3b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	6.055	0.9028	19.2
+granite-3b-languages-test	70	Trust in prompts by log loss, memory 2000	5.997	0.8942	20.8
+granite-3b-languages-test	70	Trust in prompts by misses, memory 2000	5.986	0.8925	21.2
+granite-3b-languages-test	70	Trust in prompts by log loss, memory 20000	5.994	0.8938	20.9
+granite-3b-languages-test	70	Trust in prompts by misses, memory 20000	5.989	0.8929	21.1
+granite-3b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	54.395	0.9625	11.7
+granite-3b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	54.861	0.9707	9.1
+granite-3b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	54.775	0.9692	9.6
+granite-3b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	54.721	0.9683	9.9
+granite-3b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	54.648	0.9670	10.3
+granite-3b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	54.550	0.9653	10.8
+granite-3b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	54.465	0.9637	11.3
+granite-3b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	54.421	0.9630	11.5
+granite-3b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	54.372	0.9621	11.8
+granite-3b-mixed-test	20	Trust in prompts by log loss, memory 2000	54.399	0.9626	11.6
+granite-3b-mixed-test	20	Trust in prompts by misses, memory 2000	54.405	0.9627	11.6
+granite-3b-mixed-test	20	Trust in prompts by log loss, memory 20000	54.395	0.9625	11.7
+granite-3b-mixed-test	20	Trust in prompts by misses, memory 20000	54.401	0.9626	11.6
+granite-3b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	33.807	0.9383	14.7
+granite-3b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	34.344	0.9532	11.1
+granite-3b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	34.238	0.9502	11.8
+granite-3b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	34.175	0.9485	12.2
+granite-3b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	34.097	0.9463	12.7
+granite-3b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	33.997	0.9436	13.4
+granite-3b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	33.897	0.9408	14.1
+granite-3b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	33.845	0.9393	14.4
+granite-3b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	33.791	0.9378	14.8
+granite-3b-mixed-test	35	Trust in prompts by log loss, memory 2000	33.798	0.9380	14.7
+granite-3b-mixed-test	35	Trust in prompts by misses, memory 2000	33.814	0.9385	14.6
+granite-3b-mixed-test	35	Trust in prompts by log loss, memory 20000	33.807	0.9383	14.7
+granite-3b-mixed-test	35	Trust in prompts by misses, memory 20000	33.814	0.9385	14.6
+granite-3b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	7.045	0.9068	17.1
+granite-3b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	7.199	0.9267	13.5
+granite-3b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	7.237	0.9316	12.6
+granite-3b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	7.224	0.9300	12.9
+granite-3b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	7.205	0.9275	13.3
+granite-3b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	7.157	0.9213	14.4
+granite-3b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	7.115	0.9160	15.4
+granite-3b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	7.090	0.9126	16.0
+granite-3b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	7.056	0.9084	16.8
+granite-3b-mixed-test	70	Trust in prompts by log loss, memory 2000	7.032	0.9052	17.4
+granite-3b-mixed-test	70	Trust in prompts by misses, memory 2000	7.048	0.9073	17.0
+granite-3b-mixed-test	70	Trust in prompts by log loss, memory 20000	7.045	0.9068	17.1
+granite-3b-mixed-test	70	Trust in prompts by misses, memory 20000	7.052	0.9078	16.9
+granite-3b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	54.238	0.9655	10.9
+granite-3b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	54.483	0.9699	9.5
+granite-3b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	54.406	0.9685	9.9
+granite-3b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	54.361	0.9677	10.2
+granite-3b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	54.307	0.9667	10.5
+granite-3b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	54.229	0.9654	10.9
+granite-3b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	54.192	0.9647	11.1
+granite-3b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	54.200	0.9648	11.1
+granite-3b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	54.181	0.9645	11.2
+granite-3b-phases-test	20	Trust in prompts by log loss, memory 2000	54.184	0.9645	11.2
+granite-3b-phases-test	20	Trust in prompts by misses, memory 2000	54.195	0.9647	11.1
+granite-3b-phases-test	20	Trust in prompts by log loss, memory 20000	54.239	0.9655	10.9
+granite-3b-phases-test	20	Trust in prompts by misses, memory 20000	54.241	0.9656	10.9
+granite-3b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	19.159	0.9213	16.5
+granite-3b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	19.649	0.9449	11.5
+granite-3b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	19.576	0.9414	12.3
+granite-3b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	19.539	0.9396	12.6
+granite-3b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	19.466	0.9361	13.4
+granite-3b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	19.377	0.9318	14.3
+granite-3b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	19.270	0.9267	15.3
+granite-3b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	19.200	0.9233	16.0
+granite-3b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	19.151	0.9209	16.5
+granite-3b-mixed-test	50	Trust in prompts by log loss, memory 2000	19.153	0.9210	16.5
+granite-3b-mixed-test	50	Trust in prompts by misses, memory 2000	19.176	0.9222	16.3
+granite-3b-mixed-test	50	Trust in prompts by log loss, memory 20000	19.159	0.9213	16.5
+granite-3b-mixed-test	50	Trust in prompts by misses, memory 20000	19.167	0.9217	16.4
+granite-3b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	33.695	0.9456	13.1
+granite-3b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	33.941	0.9525	11.5
+granite-3b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	33.848	0.9499	12.1
+granite-3b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	33.811	0.9488	12.3
+granite-3b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	33.755	0.9473	12.7
+granite-3b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	33.692	0.9455	13.1
+granite-3b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	33.637	0.9439	13.5
+granite-3b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	33.652	0.9444	13.4
+granite-3b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	33.631	0.9438	13.6
+granite-3b-phases-test	35	Trust in prompts by log loss, memory 2000	33.617	0.9434	13.7
+granite-3b-phases-test	35	Trust in prompts by misses, memory 2000	33.621	0.9435	13.6
+granite-3b-phases-test	35	Trust in prompts by log loss, memory 20000	33.685	0.9453	13.2
+granite-3b-phases-test	35	Trust in prompts by misses, memory 20000	33.706	0.9459	13.1
+granite-3b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	6.910	0.9194	15.2
+granite-3b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	6.869	0.9138	16.2
+granite-3b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	6.916	0.9201	15.0
+granite-3b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	6.917	0.9202	15.0
+granite-3b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	6.908	0.9190	15.2
+granite-3b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	6.883	0.9158	15.8
+granite-3b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	6.880	0.9153	15.9
+granite-3b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	6.901	0.9181	15.4
+granite-3b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	6.888	0.9164	15.7
+granite-3b-phases-test	70	Trust in prompts by log loss, memory 2000	6.826	0.9082	17.3
+granite-3b-phases-test	70	Trust in prompts by misses, memory 2000	6.810	0.9060	17.7
+granite-3b-phases-test	70	Trust in prompts by log loss, memory 20000	6.898	0.9178	15.5
+granite-3b-phases-test	70	Trust in prompts by misses, memory 20000	6.862	0.9129	16.4
+granite-3b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	19.047	0.9334	14.2
+granite-3b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	19.248	0.9432	12.1
+granite-3b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	19.174	0.9396	12.9
+granite-3b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	19.140	0.9379	13.2
+granite-3b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	19.094	0.9357	13.7
+granite-3b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	19.042	0.9331	14.3
+granite-3b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	18.995	0.9309	14.8
+granite-3b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	18.994	0.9308	14.8
+granite-3b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	18.990	0.9306	14.8
+granite-3b-phases-test	50	Trust in prompts by log loss, memory 2000	18.980	0.9301	14.9
+granite-3b-phases-test	50	Trust in prompts by misses, memory 2000	18.979	0.9301	14.9
+granite-3b-phases-test	50	Trust in prompts by log loss, memory 20000	19.039	0.9330	14.3
+granite-3b-phases-test	50	Trust in prompts by misses, memory 20000	19.042	0.9332	14.3
+olmoe-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	46.753	0.9414	17.9
+olmoe-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	47.878	0.9640	11.0
+olmoe-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	47.790	0.9622	11.5
+olmoe-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	47.724	0.9609	11.9
+olmoe-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	47.633	0.9591	12.5
+olmoe-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	47.501	0.9564	13.3
+olmoe-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	47.290	0.9522	14.6
+olmoe-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	47.052	0.9474	16.1
+olmoe-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	46.865	0.9436	17.2
+olmoe-languages-test	20	Trust in prompts by log loss, memory 2000	46.753	0.9414	17.9
+olmoe-languages-test	20	Trust in prompts by misses, memory 2000	46.752	0.9413	17.9
+olmoe-languages-test	20	Trust in prompts by log loss, memory 20000	46.753	0.9414	17.9
+olmoe-languages-test	20	Trust in prompts by misses, memory 20000	46.752	0.9413	17.9
+olmoe-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	7.864	0.8452	28.6
+olmoe-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	8.078	0.8682	24.3
+olmoe-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	8.247	0.8863	21.0
+olmoe-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	8.268	0.8886	20.6
+olmoe-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	8.270	0.8889	20.5
+olmoe-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	8.213	0.8827	21.6
+olmoe-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	8.139	0.8748	23.1
+olmoe-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	8.047	0.8649	24.9
+olmoe-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	7.967	0.8563	26.5
+olmoe-languages-test	70	Trust in prompts by log loss, memory 2000	7.864	0.8452	28.6
+olmoe-languages-test	70	Trust in prompts by misses, memory 2000	7.917	0.8509	27.5
+olmoe-languages-test	70	Trust in prompts by log loss, memory 20000	7.864	0.8452	28.6
+olmoe-languages-test	70	Trust in prompts by misses, memory 20000	7.864	0.8452	28.5
+olmoe-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	53.842	0.9269	19.1
+olmoe-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	55.140	0.9492	13.3
+olmoe-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	54.994	0.9467	13.9
+olmoe-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	54.894	0.9450	14.4
+olmoe-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	54.728	0.9421	15.1
+olmoe-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	54.526	0.9386	16.0
+olmoe-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	54.227	0.9335	17.4
+olmoe-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	53.922	0.9282	18.8
+olmoe-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	53.796	0.9261	19.3
+olmoe-mixed-test	20	Trust in prompts by log loss, memory 2000	53.833	0.9267	19.2
+olmoe-mixed-test	20	Trust in prompts by misses, memory 2000	53.833	0.9267	19.2
+olmoe-mixed-test	20	Trust in prompts by log loss, memory 20000	53.842	0.9269	19.1
+olmoe-mixed-test	20	Trust in prompts by misses, memory 20000	53.842	0.9269	19.1
+olmoe-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	30.220	0.9174	20.0
+olmoe-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	31.159	0.9459	13.1
+olmoe-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	31.137	0.9452	13.3
+olmoe-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	31.096	0.9440	13.6
+olmoe-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	31.008	0.9413	14.2
+olmoe-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	30.884	0.9375	15.2
+olmoe-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	30.701	0.9320	16.5
+olmoe-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	30.478	0.9252	18.1
+olmoe-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	30.307	0.9200	19.4
+olmoe-languages-test	35	Trust in prompts by log loss, memory 2000	30.220	0.9174	20.0
+olmoe-languages-test	35	Trust in prompts by misses, memory 2000	30.223	0.9175	20.0
+olmoe-languages-test	35	Trust in prompts by log loss, memory 20000	30.220	0.9174	20.0
+olmoe-languages-test	35	Trust in prompts by misses, memory 20000	30.223	0.9175	20.0
+olmoe-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	18.747	0.8983	21.7
+olmoe-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	19.291	0.9244	16.2
+olmoe-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	19.477	0.9333	14.2
+olmoe-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	19.468	0.9329	14.3
+olmoe-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	19.408	0.9300	15.0
+olmoe-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	19.289	0.9243	16.2
+olmoe-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	19.151	0.9177	17.6
+olmoe-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	18.990	0.9100	19.2
+olmoe-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	18.858	0.9037	20.6
+olmoe-languages-test	50	Trust in prompts by log loss, memory 2000	18.747	0.8983	21.7
+olmoe-languages-test	50	Trust in prompts by misses, memory 2000	18.773	0.8995	21.5
+olmoe-languages-test	50	Trust in prompts by log loss, memory 20000	18.747	0.8983	21.7
+olmoe-languages-test	50	Trust in prompts by misses, memory 20000	18.752	0.8985	21.7
+olmoe-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	9.473	0.8974	17.4
+olmoe-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	9.864	0.9345	11.1
+olmoe-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	10.037	0.9509	8.4
+olmoe-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	10.046	0.9518	8.2
+olmoe-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	9.994	0.9469	9.0
+olmoe-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	9.907	0.9386	10.5
+olmoe-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	9.786	0.9271	12.4
+olmoe-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	9.630	0.9124	14.9
+olmoe-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	9.502	0.9002	17.0
+olmoe-mixed-test	70	Trust in prompts by log loss, memory 2000	9.476	0.8978	17.4
+olmoe-mixed-test	70	Trust in prompts by misses, memory 2000	9.506	0.9006	16.9
+olmoe-mixed-test	70	Trust in prompts by log loss, memory 20000	9.473	0.8974	17.4
+olmoe-mixed-test	70	Trust in prompts by misses, memory 20000	9.472	0.8974	17.5
+olmoe-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	53.840	0.9341	17.5
+olmoe-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	54.738	0.9497	13.4
+olmoe-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	54.631	0.9478	13.9
+olmoe-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	54.558	0.9466	14.2
+olmoe-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	54.434	0.9444	14.8
+olmoe-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	54.278	0.9417	15.5
+olmoe-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	54.073	0.9382	16.4
+olmoe-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	53.868	0.9346	17.4
+olmoe-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	53.803	0.9335	17.7
+olmoe-phases-test	20	Trust in prompts by log loss, memory 2000	53.826	0.9339	17.6
+olmoe-phases-test	20	Trust in prompts by misses, memory 2000	53.840	0.9341	17.5
+olmoe-phases-test	20	Trust in prompts by log loss, memory 20000	53.840	0.9341	17.5
+olmoe-phases-test	20	Trust in prompts by misses, memory 20000	53.840	0.9341	17.5
+olmoe-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	35.441	0.9045	20.3
+olmoe-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	36.599	0.9340	14.0
+olmoe-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	36.467	0.9307	14.7
+olmoe-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	36.372	0.9282	15.3
+olmoe-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	36.226	0.9245	16.0
+olmoe-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	36.023	0.9193	17.2
+olmoe-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	35.750	0.9124	18.6
+olmoe-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	35.528	0.9067	19.8
+olmoe-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	35.399	0.9034	20.5
+olmoe-mixed-test	35	Trust in prompts by log loss, memory 2000	35.430	0.9042	20.4
+olmoe-mixed-test	35	Trust in prompts by misses, memory 2000	35.411	0.9037	20.5
+olmoe-mixed-test	35	Trust in prompts by log loss, memory 20000	35.441	0.9045	20.3
+olmoe-mixed-test	35	Trust in prompts by misses, memory 20000	35.453	0.9048	20.2
+olmoe-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	22.169	0.9079	17.6
+olmoe-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	22.918	0.9386	11.8
+olmoe-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	22.982	0.9412	11.3
+olmoe-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	22.950	0.9399	11.5
+olmoe-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	22.821	0.9346	12.5
+olmoe-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	22.663	0.9282	13.8
+olmoe-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	22.482	0.9207	15.2
+olmoe-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	22.300	0.9133	16.6
+olmoe-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	22.158	0.9075	17.7
+olmoe-mixed-test	50	Trust in prompts by log loss, memory 2000	22.166	0.9078	17.6
+olmoe-mixed-test	50	Trust in prompts by misses, memory 2000	22.154	0.9073	17.7
+olmoe-mixed-test	50	Trust in prompts by log loss, memory 20000	22.169	0.9079	17.6
+olmoe-mixed-test	50	Trust in prompts by misses, memory 20000	22.173	0.9081	17.6
+olmoe-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	35.271	0.9124	19.1
+olmoe-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	36.087	0.9336	14.5
+olmoe-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	35.973	0.9306	15.1
+olmoe-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	35.908	0.9289	15.5
+olmoe-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	35.798	0.9261	16.1
+olmoe-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	35.649	0.9222	16.9
+olmoe-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	35.461	0.9174	18.0
+olmoe-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	35.302	0.9133	18.9
+olmoe-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	35.235	0.9115	19.3
+olmoe-phases-test	35	Trust in prompts by log loss, memory 2000	35.258	0.9121	19.1
+olmoe-phases-test	35	Trust in prompts by misses, memory 2000	35.256	0.9121	19.1
+olmoe-phases-test	35	Trust in prompts by log loss, memory 20000	35.271	0.9124	19.1
+olmoe-phases-test	35	Trust in prompts by misses, memory 20000	35.271	0.9125	19.1
+olmoe-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	9.194	0.9016	17.1
+olmoe-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	9.176	0.8998	17.5
+olmoe-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	9.345	0.9165	14.6
+olmoe-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	9.356	0.9175	14.4
+olmoe-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	9.350	0.9169	14.5
+olmoe-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	9.306	0.9126	15.2
+olmoe-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	9.263	0.9084	16.0
+olmoe-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	9.225	0.9047	16.6
+olmoe-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	9.189	0.9011	17.2
+olmoe-phases-test	70	Trust in prompts by log loss, memory 2000	9.182	0.9004	17.4
+olmoe-phases-test	70	Trust in prompts by misses, memory 2000	9.085	0.8910	19.0
+olmoe-phases-test	70	Trust in prompts by log loss, memory 20000	9.194	0.9016	17.1
+olmoe-phases-test	70	Trust in prompts by misses, memory 20000	9.150	0.8973	17.9
+olmoe-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	21.926	0.9154	16.6
+olmoe-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	22.214	0.9274	14.3
+olmoe-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	22.312	0.9315	13.5
+olmoe-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	22.295	0.9308	13.6
+olmoe-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	22.231	0.9281	14.1
+olmoe-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	22.119	0.9234	15.0
+olmoe-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	22.028	0.9196	15.8
+olmoe-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	21.923	0.9153	16.6
+olmoe-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	21.896	0.9141	16.9
+olmoe-phases-test	50	Trust in prompts by log loss, memory 2000	21.899	0.9142	16.8
+olmoe-phases-test	50	Trust in prompts by misses, memory 2000	21.929	0.9155	16.6
+olmoe-phases-test	50	Trust in prompts by log loss, memory 20000	21.926	0.9154	16.6
+olmoe-phases-test	50	Trust in prompts by misses, memory 20000	21.926	0.9154	16.6
+granite-4-tiny-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	3.298	0.6674	52.2
+granite-4-tiny-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	3.990	0.8076	30.2
+granite-4-tiny-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	3.943	0.7981	31.7
+granite-4-tiny-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	3.935	0.7965	32.0
+granite-4-tiny-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	3.900	0.7894	33.1
+granite-4-tiny-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	3.851	0.7794	34.7
+granite-4-tiny-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	3.764	0.7618	37.4
+granite-4-tiny-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	3.644	0.7376	41.2
+granite-4-tiny-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	3.517	0.7119	45.3
+granite-4-tiny-languages-test	70	Trust in prompts by log loss, memory 2000	3.298	0.6674	52.2
+granite-4-tiny-languages-test	70	Trust in prompts by misses, memory 2000	3.308	0.6696	51.9
+granite-4-tiny-languages-test	70	Trust in prompts by log loss, memory 20000	3.298	0.6674	52.2
+granite-4-tiny-languages-test	70	Trust in prompts by misses, memory 20000	3.298	0.6674	52.2
+granite-4-tiny-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	9.893	0.8345	33.0
+granite-4-tiny-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	11.159	0.9413	11.7
+granite-4-tiny-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	11.189	0.9438	11.2
+granite-4-tiny-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	11.153	0.9408	11.8
+granite-4-tiny-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	11.066	0.9335	13.3
+granite-4-tiny-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	10.938	0.9227	15.4
+granite-4-tiny-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	10.771	0.9086	18.3
+granite-4-tiny-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	10.539	0.8890	22.2
+granite-4-tiny-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	10.250	0.8647	27.0
+granite-4-tiny-languages-test	50	Trust in prompts by log loss, memory 2000	9.893	0.8345	33.0
+granite-4-tiny-languages-test	50	Trust in prompts by misses, memory 2000	9.905	0.8355	32.8
+granite-4-tiny-languages-test	50	Trust in prompts by log loss, memory 20000	9.893	0.8345	33.0
+granite-4-tiny-languages-test	50	Trust in prompts by misses, memory 20000	9.894	0.8346	33.0
+granite-4-tiny-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	33.060	0.8770	30.5
+granite-4-tiny-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	35.329	0.9372	15.6
+granite-4-tiny-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	35.099	0.9311	17.1
+granite-4-tiny-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	34.937	0.9268	18.1
+granite-4-tiny-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	34.686	0.9202	19.8
+granite-4-tiny-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	34.317	0.9104	22.2
+granite-4-tiny-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	33.946	0.9006	24.6
+granite-4-tiny-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	33.570	0.8906	27.1
+granite-4-tiny-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	33.232	0.8816	29.3
+granite-4-tiny-languages-test	20	Trust in prompts by log loss, memory 2000	33.060	0.8770	30.5
+granite-4-tiny-languages-test	20	Trust in prompts by misses, memory 2000	33.060	0.8770	30.5
+granite-4-tiny-languages-test	20	Trust in prompts by log loss, memory 20000	33.060	0.8770	30.5
+granite-4-tiny-languages-test	20	Trust in prompts by misses, memory 20000	33.060	0.8770	30.5
+granite-4-tiny-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	18.577	0.8671	29.6
+granite-4-tiny-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	20.285	0.9468	11.8
+granite-4-tiny-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	20.219	0.9437	12.5
+granite-4-tiny-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	20.118	0.9390	13.6
+granite-4-tiny-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	19.940	0.9307	15.4
+granite-4-tiny-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	19.711	0.9200	17.8
+granite-4-tiny-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	19.503	0.9103	19.9
+granite-4-tiny-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	19.254	0.8987	22.5
+granite-4-tiny-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	18.896	0.8820	26.2
+granite-4-tiny-languages-test	35	Trust in prompts by log loss, memory 2000	18.577	0.8671	29.6
+granite-4-tiny-languages-test	35	Trust in prompts by misses, memory 2000	18.579	0.8672	29.5
+granite-4-tiny-languages-test	35	Trust in prompts by log loss, memory 20000	18.577	0.8671	29.6
+granite-4-tiny-languages-test	35	Trust in prompts by misses, memory 20000	18.576	0.8671	29.6
+granite-4-tiny-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	39.527	0.9024	21.7
+granite-4-tiny-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	41.221	0.9411	13.1
+granite-4-tiny-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	40.967	0.9353	14.4
+granite-4-tiny-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	40.798	0.9314	15.3
+granite-4-tiny-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	40.517	0.9250	16.7
+granite-4-tiny-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	40.155	0.9167	18.5
+granite-4-tiny-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	39.814	0.9090	20.3
+granite-4-tiny-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	39.571	0.9034	21.5
+granite-4-tiny-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	39.448	0.9006	22.1
+granite-4-tiny-mixed-test	20	Trust in prompts by log loss, memory 2000	39.490	0.9016	21.9
+granite-4-tiny-mixed-test	20	Trust in prompts by misses, memory 2000	39.468	0.9011	22.0
+granite-4-tiny-mixed-test	20	Trust in prompts by log loss, memory 20000	39.527	0.9024	21.7
+granite-4-tiny-mixed-test	20	Trust in prompts by misses, memory 20000	39.532	0.9025	21.7
+granite-4-tiny-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	4.237	0.8133	28.1
+granite-4-tiny-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	4.958	0.9516	7.3
+granite-4-tiny-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	4.952	0.9505	7.4
+granite-4-tiny-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	4.913	0.9430	8.6
+granite-4-tiny-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	4.857	0.9323	10.2
+granite-4-tiny-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	4.757	0.9131	13.1
+granite-4-tiny-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	4.599	0.8827	17.6
+granite-4-tiny-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	4.423	0.8490	22.7
+granite-4-tiny-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	4.310	0.8272	26.0
+granite-4-tiny-mixed-test	70	Trust in prompts by log loss, memory 2000	4.256	0.8169	27.5
+granite-4-tiny-mixed-test	70	Trust in prompts by misses, memory 2000	4.293	0.8240	26.5
+granite-4-tiny-mixed-test	70	Trust in prompts by log loss, memory 20000	4.237	0.8133	28.1
+granite-4-tiny-mixed-test	70	Trust in prompts by misses, memory 20000	4.243	0.8144	27.9
+granite-4-tiny-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	12.373	0.9082	16.3
+granite-4-tiny-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	13.448	0.9871	2.3
+granite-4-tiny-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	13.475	0.9891	1.9
+granite-4-tiny-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	13.429	0.9857	2.5
+granite-4-tiny-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	13.306	0.9766	4.2
+granite-4-tiny-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	13.101	0.9616	6.8
+granite-4-tiny-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	12.875	0.9450	9.8
+granite-4-tiny-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	12.592	0.9242	13.5
+granite-4-tiny-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	12.411	0.9110	15.8
+granite-4-tiny-mixed-test	50	Trust in prompts by log loss, memory 2000	12.367	0.9077	16.4
+granite-4-tiny-mixed-test	50	Trust in prompts by misses, memory 2000	12.395	0.9098	16.0
+granite-4-tiny-mixed-test	50	Trust in prompts by log loss, memory 20000	12.373	0.9082	16.3
+granite-4-tiny-mixed-test	50	Trust in prompts by misses, memory 20000	12.386	0.9091	16.2
+granite-4-tiny-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	38.930	0.9151	19.4
+granite-4-tiny-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	39.946	0.9390	14.0
+granite-4-tiny-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	39.744	0.9342	15.0
+granite-4-tiny-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	39.606	0.9310	15.8
+granite-4-tiny-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	39.407	0.9263	16.9
+granite-4-tiny-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	39.172	0.9208	18.1
+granite-4-tiny-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	38.965	0.9159	19.2
+granite-4-tiny-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	38.860	0.9134	19.8
+granite-4-tiny-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	38.797	0.9119	20.1
+granite-4-tiny-phases-test	20	Trust in prompts by log loss, memory 2000	38.872	0.9137	19.7
+granite-4-tiny-phases-test	20	Trust in prompts by misses, memory 2000	38.858	0.9134	19.8
+granite-4-tiny-phases-test	20	Trust in prompts by log loss, memory 20000	38.930	0.9151	19.4
+granite-4-tiny-phases-test	20	Trust in prompts by misses, memory 20000	38.930	0.9151	19.4
+granite-4-tiny-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	22.788	0.9004	19.3
+granite-4-tiny-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	24.316	0.9608	7.6
+granite-4-tiny-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	24.206	0.9565	8.4
+granite-4-tiny-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	24.092	0.9519	9.3
+granite-4-tiny-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	23.875	0.9434	11.0
+granite-4-tiny-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	23.575	0.9315	13.2
+granite-4-tiny-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	23.284	0.9200	15.5
+granite-4-tiny-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	22.990	0.9084	17.7
+granite-4-tiny-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	22.789	0.9004	19.2
+granite-4-tiny-mixed-test	35	Trust in prompts by log loss, memory 2000	22.763	0.8994	19.4
+granite-4-tiny-mixed-test	35	Trust in prompts by misses, memory 2000	22.756	0.8992	19.5
+granite-4-tiny-mixed-test	35	Trust in prompts by log loss, memory 20000	22.788	0.9004	19.3
+granite-4-tiny-mixed-test	35	Trust in prompts by misses, memory 20000	22.795	0.9007	19.2
+granite-4-tiny-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	22.094	0.9191	16.2
+granite-4-tiny-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	22.748	0.9463	10.7
+granite-4-tiny-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	22.710	0.9448	11.0
+granite-4-tiny-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	22.640	0.9419	11.6
+granite-4-tiny-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	22.495	0.9358	12.8
+granite-4-tiny-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	22.322	0.9286	14.3
+granite-4-tiny-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	22.194	0.9233	15.3
+granite-4-tiny-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	22.123	0.9203	15.9
+granite-4-tiny-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	22.024	0.9162	16.8
+granite-4-tiny-phases-test	35	Trust in prompts by log loss, memory 2000	22.011	0.9157	16.9
+granite-4-tiny-phases-test	35	Trust in prompts by misses, memory 2000	22.015	0.9158	16.8
+granite-4-tiny-phases-test	35	Trust in prompts by log loss, memory 20000	22.094	0.9191	16.2
+granite-4-tiny-phases-test	35	Trust in prompts by misses, memory 20000	22.097	0.9193	16.1
+granite-4-tiny-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	11.717	0.9271	13.4
+granite-4-tiny-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	12.112	0.9583	7.7
+granite-4-tiny-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	12.203	0.9655	6.3
+granite-4-tiny-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	12.181	0.9638	6.7
+granite-4-tiny-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	12.109	0.9581	7.7
+granite-4-tiny-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	12.009	0.9502	9.2
+granite-4-tiny-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	11.908	0.9422	10.6
+granite-4-tiny-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	11.800	0.9337	12.2
+granite-4-tiny-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	11.716	0.9270	13.4
+granite-4-tiny-phases-test	50	Trust in prompts by log loss, memory 2000	11.636	0.9207	14.6
+granite-4-tiny-phases-test	50	Trust in prompts by misses, memory 2000	11.641	0.9211	14.5
+granite-4-tiny-phases-test	50	Trust in prompts by log loss, memory 20000	11.717	0.9271	13.4
+granite-4-tiny-phases-test	50	Trust in prompts by misses, memory 20000	11.725	0.9278	13.3
+granite-4-tiny-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	3.652	0.8052	30.1
+granite-4-tiny-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	3.998	0.8813	18.3
+granite-4-tiny-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	4.018	0.8858	17.7
+granite-4-tiny-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	4.010	0.8840	17.9
+granite-4-tiny-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	3.978	0.8770	19.0
+granite-4-tiny-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	3.927	0.8658	20.7
+granite-4-tiny-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	3.845	0.8476	23.6
+granite-4-tiny-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	3.752	0.8272	26.7
+granite-4-tiny-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	3.695	0.8145	28.7
+granite-4-tiny-phases-test	70	Trust in prompts by log loss, memory 2000	3.632	0.8007	30.8
+granite-4-tiny-phases-test	70	Trust in prompts by misses, memory 2000	3.673	0.8098	29.4
+granite-4-tiny-phases-test	70	Trust in prompts by log loss, memory 20000	3.652	0.8052	30.1
+granite-4-tiny-phases-test	70	Trust in prompts by misses, memory 20000	3.656	0.8060	30.0
+gpt-oss-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	3.105	0.8150	31.1
+gpt-oss-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	3.029	0.7951	34.5
+gpt-oss-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	3.080	0.8085	32.2
+gpt-oss-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	3.082	0.8089	32.1
+gpt-oss-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	3.072	0.8064	32.6
+gpt-oss-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	3.065	0.8044	32.9
+gpt-oss-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	3.055	0.8019	33.3
+gpt-oss-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	3.031	0.7955	34.4
+gpt-oss-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	3.017	0.7919	35.0
+gpt-oss-languages-test	70	Trust in prompts by log loss, memory 2000	2.995	0.7862	36.0
+gpt-oss-languages-test	70	Trust in prompts by misses, memory 2000	3.005	0.7888	35.5
+gpt-oss-languages-test	70	Trust in prompts by log loss, memory 20000	2.998	0.7868	35.9
+gpt-oss-languages-test	70	Trust in prompts by misses, memory 20000	3.013	0.7908	35.2
+gpt-oss-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	10.918	0.9653	7.5
+gpt-oss-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	10.154	0.8978	22.2
+gpt-oss-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	10.224	0.9040	20.8
+gpt-oss-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	10.235	0.9050	20.6
+gpt-oss-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	10.239	0.9053	20.5
+gpt-oss-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	10.257	0.9069	20.2
+gpt-oss-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	10.332	0.9135	18.8
+gpt-oss-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	10.460	0.9248	16.3
+gpt-oss-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	10.648	0.9414	12.7
+gpt-oss-languages-test	50	Trust in prompts by log loss, memory 2000	10.227	0.9042	20.8
+gpt-oss-languages-test	50	Trust in prompts by misses, memory 2000	10.153	0.8977	22.2
+gpt-oss-languages-test	50	Trust in prompts by log loss, memory 20000	10.214	0.9031	21.0
+gpt-oss-languages-test	50	Trust in prompts by misses, memory 20000	10.153	0.8977	22.2
+gpt-oss-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	43.033	0.9615	9.4
+gpt-oss-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	41.736	0.9325	16.5
+gpt-oss-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	41.660	0.9308	16.9
+gpt-oss-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	41.638	0.9303	17.0
+gpt-oss-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	41.607	0.9297	17.2
+gpt-oss-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	41.586	0.9292	17.3
+gpt-oss-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	41.596	0.9294	17.2
+gpt-oss-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	41.787	0.9337	16.2
+gpt-oss-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	42.216	0.9432	13.9
+gpt-oss-languages-test	20	Trust in prompts by log loss, memory 2000	41.846	0.9350	15.9
+gpt-oss-languages-test	20	Trust in prompts by misses, memory 2000	41.757	0.9330	16.4
+gpt-oss-languages-test	20	Trust in prompts by log loss, memory 20000	41.855	0.9352	15.8
+gpt-oss-languages-test	20	Trust in prompts by misses, memory 20000	41.742	0.9327	16.4
+gpt-oss-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	22.955	0.9803	4.3
+gpt-oss-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	21.760	0.9293	15.6
+gpt-oss-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	21.740	0.9284	15.8
+gpt-oss-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	21.708	0.9271	16.1
+gpt-oss-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	21.650	0.9246	16.7
+gpt-oss-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	21.628	0.9236	16.9
+gpt-oss-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	21.636	0.9240	16.8
+gpt-oss-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	21.832	0.9324	14.9
+gpt-oss-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	22.182	0.9473	11.6
+gpt-oss-languages-test	35	Trust in prompts by log loss, memory 2000	21.818	0.9318	15.1
+gpt-oss-languages-test	35	Trust in prompts by misses, memory 2000	21.777	0.9300	15.5
+gpt-oss-languages-test	35	Trust in prompts by log loss, memory 20000	21.862	0.9337	14.6
+gpt-oss-languages-test	35	Trust in prompts by misses, memory 20000	21.763	0.9294	15.6
+gpt-oss-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	45.266	0.9486	12.8
+gpt-oss-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	45.586	0.9554	11.2
+gpt-oss-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	45.455	0.9526	11.9
+gpt-oss-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	45.360	0.9506	12.3
+gpt-oss-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	45.234	0.9480	13.0
+gpt-oss-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	45.063	0.9444	13.9
+gpt-oss-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	44.872	0.9404	14.9
+gpt-oss-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	44.823	0.9394	15.2
+gpt-oss-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	44.982	0.9427	14.3
+gpt-oss-mixed-test	20	Trust in prompts by log loss, memory 2000	45.182	0.9469	13.3
+gpt-oss-mixed-test	20	Trust in prompts by misses, memory 2000	45.123	0.9456	13.6
+gpt-oss-mixed-test	20	Trust in prompts by log loss, memory 20000	45.267	0.9487	12.8
+gpt-oss-mixed-test	20	Trust in prompts by misses, memory 20000	45.223	0.9477	13.1
+gpt-oss-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	3.933	0.8595	23.6
+gpt-oss-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	4.183	0.9143	14.4
+gpt-oss-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	4.207	0.9196	13.5
+gpt-oss-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	4.189	0.9155	14.2
+gpt-oss-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	4.154	0.9080	15.5
+gpt-oss-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	4.106	0.8975	17.2
+gpt-oss-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	4.051	0.8854	19.3
+gpt-oss-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	3.962	0.8659	22.5
+gpt-oss-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	3.921	0.8570	24.0
+gpt-oss-mixed-test	70	Trust in prompts by log loss, memory 2000	3.907	0.8540	24.6
+gpt-oss-mixed-test	70	Trust in prompts by misses, memory 2000	3.894	0.8512	25.0
+gpt-oss-mixed-test	70	Trust in prompts by log loss, memory 20000	3.931	0.8591	23.7
+gpt-oss-mixed-test	70	Trust in prompts by misses, memory 20000	3.925	0.8578	23.9
+gpt-oss-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	24.303	0.9460	11.9
+gpt-oss-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	24.572	0.9564	9.6
+gpt-oss-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	24.485	0.9530	10.3
+gpt-oss-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	24.414	0.9503	10.9
+gpt-oss-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	24.320	0.9466	11.7
+gpt-oss-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	24.153	0.9401	13.2
+gpt-oss-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	23.983	0.9335	14.6
+gpt-oss-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	23.935	0.9316	15.0
+gpt-oss-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	24.030	0.9353	14.2
+gpt-oss-mixed-test	35	Trust in prompts by log loss, memory 2000	24.193	0.9417	12.8
+gpt-oss-mixed-test	35	Trust in prompts by misses, memory 2000	24.180	0.9411	12.9
+gpt-oss-mixed-test	35	Trust in prompts by log loss, memory 20000	24.304	0.9460	11.9
+gpt-oss-mixed-test	35	Trust in prompts by misses, memory 20000	24.257	0.9442	12.3
+gpt-oss-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	12.157	0.9392	12.4
+gpt-oss-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	12.385	0.9569	8.8
+gpt-oss-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	12.393	0.9575	8.7
+gpt-oss-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	12.354	0.9545	9.3
+gpt-oss-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	12.286	0.9493	10.4
+gpt-oss-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	12.172	0.9405	12.2
+gpt-oss-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	12.091	0.9342	13.5
+gpt-oss-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	12.041	0.9303	14.3
+gpt-oss-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	12.054	0.9313	14.0
+gpt-oss-mixed-test	50	Trust in prompts by log loss, memory 2000	12.074	0.9328	13.7
+gpt-oss-mixed-test	50	Trust in prompts by misses, memory 2000	12.097	0.9347	13.4
+gpt-oss-mixed-test	50	Trust in prompts by log loss, memory 20000	12.157	0.9393	12.4
+gpt-oss-mixed-test	50	Trust in prompts by misses, memory 20000	12.145	0.9383	12.6
+gpt-oss-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	44.923	0.9524	12.1
+gpt-oss-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	44.854	0.9509	12.5
+gpt-oss-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	44.765	0.9491	12.9
+gpt-oss-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	44.688	0.9474	13.4
+gpt-oss-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	44.591	0.9454	13.9
+gpt-oss-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	44.437	0.9421	14.7
+gpt-oss-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	44.315	0.9395	15.4
+gpt-oss-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	44.378	0.9409	15.0
+gpt-oss-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	44.581	0.9451	13.9
+gpt-oss-phases-test	20	Trust in prompts by log loss, memory 2000	44.732	0.9483	13.1
+gpt-oss-phases-test	20	Trust in prompts by misses, memory 2000	44.671	0.9471	13.5
+gpt-oss-phases-test	20	Trust in prompts by log loss, memory 20000	44.870	0.9513	12.4
+gpt-oss-phases-test	20	Trust in prompts by misses, memory 20000	44.831	0.9504	12.6
+gpt-oss-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	24.061	0.9552	10.1
+gpt-oss-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	23.871	0.9476	11.8
+gpt-oss-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	23.803	0.9449	12.4
+gpt-oss-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	23.756	0.9431	12.8
+gpt-oss-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	23.686	0.9403	13.4
+gpt-oss-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	23.572	0.9357	14.4
+gpt-oss-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	23.514	0.9334	14.9
+gpt-oss-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	23.585	0.9363	14.3
+gpt-oss-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	23.734	0.9422	13.0
+gpt-oss-phases-test	35	Trust in prompts by log loss, memory 2000	23.806	0.9451	12.3
+gpt-oss-phases-test	35	Trust in prompts by misses, memory 2000	23.771	0.9436	12.7
+gpt-oss-phases-test	35	Trust in prompts by log loss, memory 20000	23.995	0.9525	10.7
+gpt-oss-phases-test	35	Trust in prompts by misses, memory 20000	23.872	0.9477	11.7
+gpt-oss-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	3.645	0.8565	24.8
+gpt-oss-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	3.656	0.8590	24.3
+gpt-oss-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	3.681	0.8649	23.3
+gpt-oss-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	3.683	0.8653	23.3
+gpt-oss-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	3.669	0.8621	23.8
+gpt-oss-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	3.646	0.8567	24.8
+gpt-oss-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	3.626	0.8519	25.6
+gpt-oss-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	3.605	0.8470	26.4
+gpt-oss-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	3.600	0.8457	26.6
+gpt-oss-phases-test	70	Trust in prompts by log loss, memory 2000	3.553	0.8347	28.5
+gpt-oss-phases-test	70	Trust in prompts by misses, memory 2000	3.548	0.8335	28.8
+gpt-oss-phases-test	70	Trust in prompts by log loss, memory 20000	3.631	0.8531	25.4
+gpt-oss-phases-test	70	Trust in prompts by misses, memory 20000	3.619	0.8502	25.9
+gpt-oss-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	11.818	0.9530	10.0
+gpt-oss-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	11.594	0.9350	13.8
+gpt-oss-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	11.647	0.9393	12.9
+gpt-oss-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	11.627	0.9377	13.2
+gpt-oss-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	11.579	0.9338	14.1
+gpt-oss-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	11.532	0.9300	14.9
+gpt-oss-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	11.528	0.9296	14.9
+gpt-oss-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	11.572	0.9332	14.2
+gpt-oss-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	11.653	0.9398	12.8
+gpt-oss-phases-test	50	Trust in prompts by log loss, memory 2000	11.618	0.9369	13.4
+gpt-oss-phases-test	50	Trust in prompts by misses, memory 2000	11.541	0.9307	14.7
+gpt-oss-phases-test	50	Trust in prompts by log loss, memory 20000	11.786	0.9505	10.5
+gpt-oss-phases-test	50	Trust in prompts by misses, memory 20000	11.613	0.9365	13.5
+qwen3-30b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	1.618	0.7388	37.4
+qwen3-30b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	1.803	0.8231	25.3
+qwen3-30b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	1.796	0.8197	25.8
+qwen3-30b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	1.779	0.8121	26.9
+qwen3-30b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	1.746	0.7969	29.1
+qwen3-30b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	1.690	0.7713	32.8
+qwen3-30b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	1.628	0.7430	36.8
+qwen3-30b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	1.593	0.7272	39.1
+qwen3-30b-languages-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	1.610	0.7348	38.0
+qwen3-30b-languages-test	70	Trust in prompts by log loss, memory 2000	1.687	0.7702	32.9
+qwen3-30b-languages-test	70	Trust in prompts by misses, memory 2000	1.641	0.7492	35.9
+qwen3-30b-languages-test	70	Trust in prompts by log loss, memory 20000	1.742	0.7951	29.4
+qwen3-30b-languages-test	70	Trust in prompts by misses, memory 20000	1.624	0.7411	37.1
+qwen3-30b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	6.197	0.8140	35.3
+qwen3-30b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	6.548	0.8601	26.6
+qwen3-30b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	6.512	0.8554	27.5
+qwen3-30b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	6.497	0.8534	27.8
+qwen3-30b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	6.447	0.8469	29.1
+qwen3-30b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	6.372	0.8370	31.0
+qwen3-30b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	6.298	0.8272	32.8
+qwen3-30b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	6.227	0.8179	34.6
+qwen3-30b-languages-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	6.196	0.8138	35.4
+qwen3-30b-languages-test	50	Trust in prompts by log loss, memory 2000	6.285	0.8256	33.1
+qwen3-30b-languages-test	50	Trust in prompts by misses, memory 2000	6.264	0.8229	33.7
+qwen3-30b-languages-test	50	Trust in prompts by log loss, memory 20000	6.378	0.8378	30.8
+qwen3-30b-languages-test	50	Trust in prompts by misses, memory 20000	6.210	0.8156	35.0
+qwen3-30b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	14.715	0.9502	11.7
+qwen3-30b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	14.181	0.9158	19.7
+qwen3-30b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	14.165	0.9147	20.0
+qwen3-30b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	14.154	0.9141	20.2
+qwen3-30b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	14.141	0.9132	20.3
+qwen3-30b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	14.146	0.9135	20.3
+qwen3-30b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	14.216	0.9181	19.2
+qwen3-30b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	14.387	0.9291	16.6
+qwen3-30b-languages-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	14.452	0.9333	15.7
+qwen3-30b-languages-test	35	Trust in prompts by log loss, memory 2000	14.077	0.9091	21.3
+qwen3-30b-languages-test	35	Trust in prompts by misses, memory 2000	14.089	0.9098	21.1
+qwen3-30b-languages-test	35	Trust in prompts by log loss, memory 20000	14.127	0.9123	20.6
+qwen3-30b-languages-test	35	Trust in prompts by misses, memory 20000	14.106	0.9110	20.9
+qwen3-30b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	33.405	0.9682	7.4
+qwen3-30b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	32.157	0.9320	15.7
+qwen3-30b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	32.101	0.9304	16.1
+qwen3-30b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	32.038	0.9286	16.5
+qwen3-30b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	31.935	0.9256	17.2
+qwen3-30b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	31.843	0.9229	17.8
+qwen3-30b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	31.921	0.9252	17.3
+qwen3-30b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	32.290	0.9359	14.8
+qwen3-30b-languages-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	32.648	0.9462	12.4
+qwen3-30b-languages-test	20	Trust in prompts by log loss, memory 2000	32.138	0.9315	15.9
+qwen3-30b-languages-test	20	Trust in prompts by misses, memory 2000	32.108	0.9306	16.1
+qwen3-30b-languages-test	20	Trust in prompts by log loss, memory 20000	32.256	0.9349	15.1
+qwen3-30b-languages-test	20	Trust in prompts by misses, memory 20000	32.155	0.9320	15.7
+qwen3-30b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	31.873	0.9229	17.6
+qwen3-30b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	32.602	0.9440	12.8
+qwen3-30b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	32.456	0.9398	13.8
+qwen3-30b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	32.333	0.9362	14.6
+qwen3-30b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	32.112	0.9298	16.0
+qwen3-30b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	31.807	0.9210	18.0
+qwen3-30b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	31.614	0.9154	19.3
+qwen3-30b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	31.562	0.9139	19.7
+qwen3-30b-mixed-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	31.583	0.9145	19.5
+qwen3-30b-mixed-test	20	Trust in prompts by log loss, memory 2000	31.653	0.9165	19.1
+qwen3-30b-mixed-test	20	Trust in prompts by misses, memory 2000	31.646	0.9163	19.1
+qwen3-30b-mixed-test	20	Trust in prompts by log loss, memory 20000	31.779	0.9202	18.2
+qwen3-30b-mixed-test	20	Trust in prompts by misses, memory 20000	31.741	0.9191	18.5
+qwen3-30b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	6.814	0.8643	24.1
+qwen3-30b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	7.498	0.9509	8.7
+qwen3-30b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	7.364	0.9339	11.7
+qwen3-30b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	7.298	0.9256	13.2
+qwen3-30b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	7.193	0.9122	15.6
+qwen3-30b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	7.064	0.8960	18.4
+qwen3-30b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	6.921	0.8778	21.7
+qwen3-30b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	6.786	0.8606	24.7
+qwen3-30b-mixed-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	6.758	0.8570	25.3
+qwen3-30b-mixed-test	50	Trust in prompts by log loss, memory 2000	6.712	0.8513	26.4
+qwen3-30b-mixed-test	50	Trust in prompts by misses, memory 2000	6.711	0.8511	26.4
+qwen3-30b-mixed-test	50	Trust in prompts by log loss, memory 20000	6.827	0.8659	23.8
+qwen3-30b-mixed-test	50	Trust in prompts by misses, memory 20000	6.768	0.8584	25.1
+qwen3-30b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	2.068	0.9027	15.1
+qwen3-30b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	2.486	1.0851	-13.2
+qwen3-30b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	2.422	1.0572	-8.9
+qwen3-30b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	2.394	1.0451	-7.0
+qwen3-30b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	2.347	1.0247	-3.8
+qwen3-30b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	2.284	0.9970	0.5
+qwen3-30b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	2.205	0.9628	5.8
+qwen3-30b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	2.137	0.9330	10.4
+qwen3-30b-mixed-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	2.101	0.9172	12.9
+qwen3-30b-mixed-test	70	Trust in prompts by log loss, memory 2000	2.064	0.9009	15.4
+qwen3-30b-mixed-test	70	Trust in prompts by misses, memory 2000	2.066	0.9019	15.3
+qwen3-30b-mixed-test	70	Trust in prompts by log loss, memory 20000	2.116	0.9237	11.9
+qwen3-30b-mixed-test	70	Trust in prompts by misses, memory 20000	2.065	0.9016	15.3
+qwen3-30b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	14.705	0.9215	17.0
+qwen3-30b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	15.102	0.9463	11.6
+qwen3-30b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	14.957	0.9373	13.6
+qwen3-30b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	14.877	0.9322	14.7
+qwen3-30b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	14.757	0.9248	16.3
+qwen3-30b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	14.615	0.9159	18.3
+qwen3-30b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	14.541	0.9112	19.3
+qwen3-30b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	14.539	0.9111	19.3
+qwen3-30b-mixed-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	14.542	0.9113	19.3
+qwen3-30b-mixed-test	35	Trust in prompts by log loss, memory 2000	14.459	0.9061	20.4
+qwen3-30b-mixed-test	35	Trust in prompts by misses, memory 2000	14.544	0.9114	19.2
+qwen3-30b-mixed-test	35	Trust in prompts by log loss, memory 20000	14.570	0.9130	18.9
+qwen3-30b-mixed-test	35	Trust in prompts by misses, memory 20000	14.552	0.9119	19.1
+qwen3-30b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	31.377	0.9332	15.5
+qwen3-30b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	31.482	0.9364	14.8
+qwen3-30b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	31.429	0.9348	15.2
+qwen3-30b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	31.352	0.9325	15.7
+qwen3-30b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	31.204	0.9281	16.7
+qwen3-30b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	30.991	0.9218	18.2
+qwen3-30b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	30.898	0.9190	18.8
+qwen3-30b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	30.972	0.9212	18.3
+qwen3-30b-phases-test	20	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	31.052	0.9236	17.8
+qwen3-30b-phases-test	20	Trust in prompts by log loss, memory 2000	31.039	0.9232	17.9
+qwen3-30b-phases-test	20	Trust in prompts by misses, memory 2000	31.084	0.9245	17.6
+qwen3-30b-phases-test	20	Trust in prompts by log loss, memory 20000	31.247	0.9294	16.4
+qwen3-30b-phases-test	20	Trust in prompts by misses, memory 20000	31.227	0.9288	16.6
+qwen3-30b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	14.192	0.9343	14.7
+qwen3-30b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	14.057	0.9254	16.7
+qwen3-30b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	13.978	0.9201	17.8
+qwen3-30b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	13.930	0.9170	18.5
+qwen3-30b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	13.858	0.9123	19.6
+qwen3-30b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	13.784	0.9074	20.7
+qwen3-30b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	13.810	0.9091	20.3
+qwen3-30b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	13.909	0.9156	18.8
+qwen3-30b-phases-test	35	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	13.979	0.9202	17.8
+qwen3-30b-phases-test	35	Trust in prompts by log loss, memory 2000	13.839	0.9110	19.9
+qwen3-30b-phases-test	35	Trust in prompts by misses, memory 2000	13.974	0.9199	17.9
+qwen3-30b-phases-test	35	Trust in prompts by log loss, memory 20000	13.998	0.9215	17.5
+qwen3-30b-phases-test	35	Trust in prompts by misses, memory 20000	13.905	0.9154	18.9
+qwen3-30b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	1.671	0.9110	13.9
+qwen3-30b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	1.945	1.0603	-9.4
+qwen3-30b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	1.904	1.0381	-5.9
+qwen3-30b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	1.873	1.0210	-3.3
+qwen3-30b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	1.831	0.9983	0.3
+qwen3-30b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	1.795	0.9787	3.3
+qwen3-30b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	1.749	0.9537	7.2
+qwen3-30b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	1.698	0.9257	11.6
+qwen3-30b-phases-test	70	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	1.676	0.9137	13.4
+qwen3-30b-phases-test	70	Trust in prompts by log loss, memory 2000	1.654	0.9020	15.3
+qwen3-30b-phases-test	70	Trust in prompts by misses, memory 2000	1.634	0.8908	17.0
+qwen3-30b-phases-test	70	Trust in prompts by log loss, memory 20000	1.693	0.9228	12.0
+qwen3-30b-phases-test	70	Trust in prompts by misses, memory 20000	1.680	0.9161	13.1
+qwen3-30b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite	6.333	0.8627	24.6
+qwen3-30b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 0	6.579	0.8962	18.6
+qwen3-30b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 1	6.484	0.8832	20.9
+qwen3-30b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 2	6.450	0.8786	21.7
+qwen3-30b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 4	6.394	0.8710	23.1
+qwen3-30b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 8	6.321	0.8610	24.8
+qwen3-30b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 16	6.263	0.8531	26.3
+qwen3-30b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 32	6.235	0.8493	26.9
+qwen3-30b-phases-test	50	Forecast [1.0, 4.0, 16.0, 64.0, 256.0] rate 0 from Granite batch at most 64	6.253	0.8517	26.5
+qwen3-30b-phases-test	50	Trust in prompts by log loss, memory 2000	6.212	0.8462	27.5
+qwen3-30b-phases-test	50	Trust in prompts by misses, memory 2000	6.212	0.8461	27.5
+qwen3-30b-phases-test	50	Trust in prompts by log loss, memory 20000	6.337	0.8631	24.5
+qwen3-30b-phases-test	50	Trust in prompts by misses, memory 20000	6.338	0.8633	24.4

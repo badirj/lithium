@@ -20,6 +20,8 @@ pub struct ExpertStoreConfig {
     pub budget: u64,
     pub policy: PolicyKind,
     pub io_threads: usize,
+    /// Experts that each token uses in a layer.
+    pub experts_used: u32,
     /// Record routing decisions for offline analysis.
     pub record_trace: bool,
 }
@@ -47,6 +49,8 @@ pub struct MoeStats {
     pub reads: u64,
     /// Time inference waited for storage.
     pub io_wait_ns: u64,
+    /// Time spent on deciding what to evict.
+    pub policy_ns: u64,
     pub resident_bytes: u64,
     pub peak_resident_bytes: u64,
     pub budget_bytes: u64,
@@ -65,6 +69,7 @@ impl MoeStats {
             bytes_read: self.bytes_read - earlier.bytes_read,
             reads: self.reads - earlier.reads,
             io_wait_ns: self.io_wait_ns - earlier.io_wait_ns,
+            policy_ns: self.policy_ns - earlier.policy_ns,
             ..*self
         }
     }
@@ -166,11 +171,16 @@ impl ExpertStore {
                 minimum,
             });
         }
+        let mut shape: Vec<(u16, usize)> = layers
+            .iter()
+            .map(|(&l, slabs)| (l, slabs[0].info.experts as usize))
+            .collect();
+        shape.sort_unstable();
         Ok(Self {
             file: Arc::new(DirectFile::open(path)?),
             pool: ReadPool::new(config.io_threads),
             state: Mutex::new(State {
-                policy: Policy::new(config.policy),
+                policy: Policy::new(config.policy, &shape),
                 resident: HashSet::new(),
                 layer_use: HashMap::new(),
                 stats: MoeStats {
@@ -232,6 +242,15 @@ impl ExpertStore {
         self.file.is_direct()
     }
 
+    /// Tell the store which tokens the next evaluation processes.
+    pub fn begin(&self, tokens: &[i32]) {
+        if self.config.record_trace {
+            let mut s = self.lock();
+            let at = s.trace.visits.len();
+            s.trace.batches.push((at, tokens.to_vec()));
+        }
+    }
+
     /// Make the experts resident. When this returns Ok, their weights can be read until the next
     /// call. `scores` is the router's score of every expert; it is only recorded.
     pub fn ensure(
@@ -246,14 +265,24 @@ impl ExpertStore {
             return Ok(());
         };
         let n = slabs[0].info.experts as usize;
-        let mut wanted = vec![false; n];
+        // How many tokens want each expert.
+        let mut wanted = vec![0u32; n];
         for &expert in ids {
             match usize::try_from(expert).ok().and_then(|e| wanted.get_mut(e)) {
-                Some(w) => *w = true,
+                Some(w) => *w += 1,
                 None => return Err(ExpertStoreError::BadExpert { layer, expert }),
             }
         }
-        let experts: Vec<u16> = (0..n).filter(|&e| wanted[e]).map(|e| e as u16).collect();
+        let experts: Vec<u16> = (0..n)
+            .filter(|&e| wanted[e] > 0)
+            .map(|e| e as u16)
+            .collect();
+        let counts: Vec<u32> = if ids.len() == experts.len() {
+            Vec::new()
+        } else {
+            experts.iter().map(|&e| wanted[usize::from(e)]).collect()
+        };
+        let tokens = (ids.len() as u32 / self.config.experts_used.max(1)).max(1);
         let key = |expert| ExpertKey {
             layer: key_layer,
             expert,
@@ -261,11 +290,14 @@ impl ExpertStore {
 
         let mut guard = self.lock();
         let s = &mut *guard;
-        s.policy.visit(key_layer, &experts);
+        let started = Instant::now();
+        s.policy.visit(key_layer, n, &experts, &counts, tokens);
+        s.stats.policy_ns += started.elapsed().as_nanos() as u64;
         if self.config.record_trace {
             s.trace.visits.push(Visit {
                 layer: key_layer,
                 experts: experts.clone(),
+                counts,
                 scores: scores.map(<[f32]>::to_vec).unwrap_or_default(),
             });
         }
@@ -288,9 +320,12 @@ impl ExpertStore {
         let candidates = s
             .resident
             .iter()
-            .filter(|k| k.layer != key_layer || !wanted[usize::from(k.expert)])
+            .filter(|k| k.layer != key_layer || wanted[usize::from(k.expert)] == 0)
             .map(|&k| (k, self.cost[&k.layer]));
-        for (k, bytes) in s.policy.victims(candidates, &s.layer_use, over) {
+        let victims = s.policy.victims(candidates, &s.layer_use, over);
+        let chosen = started.elapsed().as_nanos() as u64;
+        s.stats.policy_ns += chosen;
+        for (k, bytes) in victims {
             self.evict(&mut s.resident, k)?;
             *s.layer_use.entry(k.layer).or_default() -= bytes;
             s.stats.resident_bytes -= bytes;
@@ -306,7 +341,7 @@ impl ExpertStore {
         s.stats.peak_resident_bytes = s.stats.peak_resident_bytes.max(s.stats.resident_bytes);
         s.stats.bytes_read += bytes;
         s.stats.reads += reads;
-        s.stats.io_wait_ns += started.elapsed().as_nanos() as u64;
+        s.stats.io_wait_ns += started.elapsed().as_nanos() as u64 - chosen;
         Ok(())
     }
 
@@ -384,7 +419,13 @@ impl ExpertStore {
 
     /// Routing decisions recorded so far; empty unless `record_trace` is set.
     pub fn trace(&self) -> Trace {
-        self.lock().trace.clone()
+        let mut t = self.lock().trace.clone();
+        t.experts = self
+            .layers
+            .values()
+            .map(|slabs| slabs[0].info.experts as usize)
+            .sum();
+        t
     }
 }
 
@@ -441,6 +482,7 @@ mod tests {
                 budget,
                 policy,
                 io_threads: 3,
+                experts_used: 2,
                 record_trace: true,
             },
         )

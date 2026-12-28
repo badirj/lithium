@@ -12,20 +12,63 @@ use crate::policy::{ExpertKey, Policy, PolicyKind};
 pub struct Visit {
     pub layer: u16,
     pub experts: Vec<u16>,
+    /// How many tokens of the evaluation chose each expert; empty if every count is one.
+    pub counts: Vec<u32>,
     /// The router's score of every expert of the layer; empty if it was not recorded.
     pub scores: Vec<f32>,
 }
 
+impl Visit {
+    /// Tokens of the evaluation, if every token chooses `per_token` experts.
+    fn tokens(&self, per_token: u32) -> u32 {
+        if self.counts.is_empty() {
+            1
+        } else {
+            (self.counts.iter().sum::<u32>() / per_token).max(1)
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Trace {
+    /// Experts of the whole model, used or not. 0 in old traces, which do not say.
+    pub experts: usize,
     pub visits: Vec<Visit>,
+    /// Index of a visit and a label for what starts there, such as a conversation.
+    pub marks: Vec<(usize, String)>,
+    /// First visit and tokens of each evaluation. They make the text readable: a trace is as private
+    /// as the text that it was recorded from.
+    pub batches: Vec<(usize, Vec<i32>)>,
 }
 
 impl Trace {
-    /// One visit per line: `layer:e1,e2,...`, then `|s0,s1,...` if router scores were recorded.
+    /// One visit per line: `layer:e1,e2*3,...`, where `*3` means that three tokens chose the expert,
+    /// then `|s0,s1,...` if router scores were recorded. `# experts N` is the size of the model and
+    /// `# mark LABEL` the start of a part. `@t1,t2,...` are the tokens of the evaluation that follows.
     pub fn write(&self, mut w: impl Write) -> io::Result<()> {
-        for v in &self.visits {
-            let e: Vec<String> = v.experts.iter().map(u16::to_string).collect();
+        if self.experts > 0 {
+            writeln!(w, "# experts {}", self.experts)?;
+        }
+        let mut marks = self.marks.iter().peekable();
+        let mut batches = self.batches.iter().peekable();
+        for (i, v) in self.visits.iter().enumerate() {
+            while let Some((_, label)) = marks.next_if(|m| m.0 <= i) {
+                writeln!(w, "# mark {label}")?;
+            }
+            while let Some((_, tokens)) = batches.next_if(|b| b.0 <= i) {
+                let t: Vec<String> = tokens.iter().map(i32::to_string).collect();
+                writeln!(w, "@{}", t.join(","))?;
+            }
+            let count = |j: usize| v.counts.get(j).copied().unwrap_or(1);
+            let e: Vec<String> = v
+                .experts
+                .iter()
+                .enumerate()
+                .map(|(j, e)| match count(j) {
+                    1 => e.to_string(),
+                    n => format!("{e}*{n}"),
+                })
+                .collect();
             write!(w, "{}:{}", v.layer, e.join(","))?;
             if !v.scores.is_empty() {
                 let s: Vec<String> = v.scores.iter().map(|s| format!("{s:.4e}")).collect();
@@ -43,17 +86,38 @@ impl Trace {
                 format!("bad trace line `{line}`"),
             )
         };
-        let mut visits = Vec::new();
+        let mut out = Self::default();
         for line in r.lines() {
             let line = line?;
+            if let Some(note) = line.strip_prefix('#') {
+                match note.trim().split_once(' ') {
+                    Some(("experts", n)) => out.experts = n.parse().map_err(|_| bad(&line))?,
+                    Some(("mark", label)) => out.marks.push((out.visits.len(), label.into())),
+                    _ => {}
+                }
+                continue;
+            }
+            if let Some(tokens) = line.strip_prefix('@') {
+                let tokens: Result<_, _> = tokens.split(',').map(str::parse).collect();
+                out.batches
+                    .push((out.visits.len(), tokens.map_err(|_| bad(&line))?));
+                continue;
+            }
             let (layer, rest) = line.split_once(':').ok_or_else(|| bad(&line))?;
             let (experts, scores) = rest.split_once('|').unwrap_or((rest, ""));
-            visits.push(Visit {
+            let (mut ids, mut counts) = (Vec::new(), Vec::new());
+            for item in experts.split(',') {
+                let (e, n) = item.split_once('*').unwrap_or((item, "1"));
+                ids.push(e.parse().map_err(|_| bad(&line))?);
+                counts.push(n.parse().map_err(|_| bad(&line))?);
+            }
+            if counts.iter().all(|&n| n == 1) {
+                counts.clear();
+            }
+            out.visits.push(Visit {
                 layer: layer.parse().map_err(|_| bad(&line))?,
-                experts: experts
-                    .split(',')
-                    .map(|e| e.parse().map_err(|_| bad(&line)))
-                    .collect::<io::Result<_>>()?,
+                experts: ids,
+                counts,
                 scores: scores
                     .split(',')
                     .filter(|s| !s.is_empty())
@@ -61,7 +125,29 @@ impl Trace {
                     .collect::<io::Result<_>>()?,
             });
         }
-        Ok(Self { visits })
+        Ok(out)
+    }
+
+    /// Experts that a full cache would hold: all of the model, or, for old traces, those that occur.
+    pub fn capacity(&self) -> usize {
+        self.experts.max(self.distinct_experts())
+    }
+
+    /// Experts that each token uses in a layer. A constant of the model, read off the smallest visit.
+    fn per_token(&self) -> u32 {
+        let sizes = self.visits.iter().map(|v| v.experts.len());
+        sizes.min().unwrap_or(1).max(1) as u32
+    }
+
+    /// Layers in the order in which they run, each with the largest number of experts that a layer has.
+    fn shape(&self) -> Vec<(u16, usize)> {
+        let mut layers: Vec<u16> = self.visits.iter().map(|v| v.layer).collect();
+        layers.sort_unstable();
+        layers.dedup();
+        let seen = self.visits.iter().flat_map(|v| &v.experts).max();
+        let width =
+            (self.experts / layers.len().max(1)).max(seen.map_or(0, |&e| usize::from(e) + 1));
+        layers.into_iter().map(|l| (l, width)).collect()
     }
 
     pub fn distinct_experts(&self) -> usize {
@@ -98,12 +184,15 @@ impl SimResult {
 /// Replay `trace` with room for `slots` experts. Lookups in the first `warmup` visits train the
 /// policy but are not counted.
 pub fn simulate(trace: &Trace, kind: PolicyKind, slots: usize, warmup: usize) -> SimResult {
-    let mut policy = Policy::new(kind);
+    let shape = trace.shape();
+    let width = shape.first().map_or(0, |s| s.1);
+    let per_token = trace.per_token();
+    let mut policy = Policy::new(kind, &shape);
     let mut resident: HashSet<ExpertKey> = HashSet::new();
     let mut layer_use: HashMap<u16, u64> = HashMap::new();
     let mut out = SimResult::default();
     for (i, v) in trace.visits.iter().enumerate() {
-        policy.visit(v.layer, &v.experts);
+        policy.visit(v.layer, width, &v.experts, &v.counts, v.tokens(per_token));
         let need: HashSet<ExpertKey> = v
             .experts
             .iter()
@@ -194,7 +283,10 @@ pub fn simulate_prediction(
     warmup: usize,
 ) -> PredictionResult {
     let mut co: HashMap<(ExpertKey, u16), u32> = HashMap::new();
-    let mut policy = Policy::new(kind);
+    let shape = trace.shape();
+    let width = shape.first().map_or(0, |s| s.1);
+    let per_token = trace.per_token();
+    let mut policy = Policy::new(kind, &shape);
     let mut resident: HashSet<ExpertKey> = HashSet::new();
     let mut layer_use: HashMap<u16, u64> = HashMap::new();
     let (mut used, mut found, mut misses, mut covered) = (0u64, 0u64, 0u64, 0u64);
@@ -259,7 +351,7 @@ pub fn simulate_prediction(
                 }
             }
         }
-        policy.visit(v.layer, &v.experts);
+        policy.visit(v.layer, width, &v.experts, &v.counts, v.tokens(per_token));
         let missing: Vec<_> = need
             .iter()
             .map(|&e| key(e))
@@ -306,11 +398,17 @@ mod tests {
                 Visit {
                     layer: i % 2,
                     experts: vec![a, b],
+                    counts: if i % 3 == 0 { vec![1, 4] } else { Vec::new() },
                     scores: vec![0.5, 0.25],
                 }
             })
             .collect();
-        Trace { visits }
+        Trace {
+            experts: 24,
+            visits,
+            marks: vec![(0, "first part".into()), (700, "second".into())],
+            batches: vec![(0, vec![5]), (2, vec![7, 8])],
+        }
     }
 
     #[test]
@@ -334,7 +432,14 @@ mod tests {
         let t = trace();
         let mut b = Vec::new();
         t.write(&mut b).unwrap();
-        assert_eq!(Trace::read(&b[..]).unwrap().visits, t.visits);
+        let r = Trace::read(&b[..]).unwrap();
+        assert_eq!(
+            (&r.visits, &r.marks, &r.batches, r.experts),
+            (&t.visits, &t.marks, &t.batches, t.experts)
+        );
+        assert_eq!((t.distinct_experts(), t.capacity()), (16, 24));
+        // The format before 2026-12-28 had only visits.
+        assert_eq!(Trace::read(&b"0:1,2\n"[..]).unwrap().capacity(), 2);
         assert!(Trace::read(&b"1;2"[..]).is_err());
     }
 
@@ -344,10 +449,14 @@ mod tests {
             .map(|i| Visit {
                 layer: i % 2,
                 experts: vec![(i / 2) % 4],
-                scores: Vec::new(),
+                ..Default::default()
             })
             .collect();
-        let r = simulate_prediction(&Trace { visits }, PolicyKind::Lru, 2, 100);
+        let t = Trace {
+            visits,
+            ..Default::default()
+        };
+        let r = simulate_prediction(&t, PolicyKind::Lru, 2, 100);
         assert!(r.recall_all > 0.99, "{r:?}");
     }
 }

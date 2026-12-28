@@ -7,6 +7,10 @@ before 1.0, minor versions may break APIs.
 
 ### Added
 
+- Expert cache policy `forecast`, the new default: evicts what will probably be needed last, and learns while the model runs
+  whether prompts say something about answers. 6 to 14 % fewer misses than `lfru` on test traces of six models.
+- `lithium moe chats`: speed, cache use and text of recorded chats, to compare settings on realistic loads.
+- `lithium moe trace --chats`, and traces with token counts, tokens, chat boundaries and the number of experts of the model.
 - `--speculate N` (`speculate` in load requests): drafts from the text itself, checked by the model. Off by default.
 - `lithium eval`: bits per byte on a text and accuracy on multiple-choice questions.
 - Energy per token in `lithium bench`, from RAPL or the battery on Linux and Android. Not tested on a device.
@@ -17,6 +21,8 @@ before 1.0, minor versions may break APIs.
 
 ### Changed
 
+- `moe simulate` measures cache sizes as a share of all experts of the model, not of those that the trace used. In its JSON,
+  `experts` and `experts_seen` replace `distinct_experts`.
 - `SessionConfig::max_outputs` replaces `all_logits` in the backend API.
 
 ### Fixed

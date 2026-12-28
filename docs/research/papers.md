@@ -36,7 +36,7 @@ Compiled 2026-12-27 for Lithium, from arXiv abstract/HTML pages.
 
 ### 1.2 EdgeMoE ([2308.14352](https://arxiv.org/abs/2308.14352))
 
-- **Mechanism:** non-experts stay in RAM, experts on storage. (a) Per-expert bitwidth chosen offline by sensitivity; (b) preload from a table of P(expert | experts in the two previous layers); (c) eviction score `-f / ((S - i + I) mod S)`: evict infrequent experts whose layer is far from execution.
+- **Mechanism:** non-experts stay in RAM, experts on storage. (a) Per-expert bitwidth chosen offline by sensitivity; (b) preload from a table of P(expert | experts in the two previous layers); (c) eviction score `-f / ((S - i + I) mod S)`: evict infrequent experts whose layer is far from execution. The printed formula gives the distance *since* the layer ran; what the text describes is `(i - I) mod S`.
 - **Conditions:** Switch Transformers (top-1) and GPTSAN on Jetson TX2 (SATA SSD, 550 MB/s spec) and Raspberry Pi 4B (SD card); buffer of 10 experts; 2% tolerated loss. One phone test: MiniCPM-MoE 8x2B on Xiaomi 14.
 - **Reported:** 2.63-3.01x over on-demand loading on SSD, 4.49-4.76x on HDD; 1.19-2.12x over INT4 on-demand loading. Phone: only 25% faster than INT4 on-demand, 63% less memory than fully resident. Ablation (ST-base-8, TX2): 0.789 s; quantization 0.392; preload 0.305; cache 0.245 s/token.
 - **Quality:** **not** lossless. Rouge-2 loss 0.89-1.95%; all of it from quantization, since mispredicted experts are reloaded.
@@ -77,9 +77,10 @@ Hit rates are **not comparable across rows**: models, capacity, batch and replay
 | same | Kimi-K3 (896 experts), 32 slots/layer | LRU 44, static 23, Belady 62% |
 | [2608.07911](https://arxiv.org/abs/2608.07911) | Qwen3-30B, 40% resident, 8 streams, simulated | miss: LRU 19.30, Least-Stale 19.30, LFU 19.14, **LFRU 18.01**, Belady 9.93% |
 | same | same, 2 streams | miss: static 21.50, LFRU 12.84, Belady 6.37% |
+| same | **not our LFRU:** theirs is frequency divided by age, ours a decayed use rate (LRFU with a fixed decay) | |
 | [2611.15842](https://arxiv.org/abs/2611.15842) | OLMoE, 32 of 64 slots, L40S, real copies | copies/token: LRU 9.6, farthest-future 4.6 |
 | [2504.05897](https://arxiv.org/abs/2504.05897) HybriMoE | 25% cached | score-based vs LRU hit: Mixtral 36.2 vs 30.2, Qwen2 52.8 vs 45.0, DeepSeek-V2-Lite 52.7 vs 47.7% |
-| [2601.17063](https://arxiv.org/abs/2601.17063) FlashMoE | OLMoE, Qwen3-30B; PCIe 5 SSD, RTX 5070 Ti | small MLP on recency+frequency: up to 21% better hit rate than LRU, 51% than LFU; speed +22% (OLMoE), +7% (Qwen3) |
+| [2601.17063](https://arxiv.org/abs/2601.17063) FlashMoE | OLMoE, Qwen3-30B; PCIe 5 SSD, RTX 5070 Ti | small MLP on recency+frequency: up to 21% better hit rate than LRU, 51% than LFU; also ahead of ARC and LeCaR; speed +22% (OLMoE), +7% (Qwen3) |
 | [2602.03921](https://arxiv.org/abs/2602.03921) SpecMD | OLMoE, 5% capacity, A100 | collision misses: Least-Stale 1.6-1.9, LRU 4.5-12.6, **score-based 42.6-60.9%** |
 
 **How we reconcile the conflicts** (interpretation, not a cited result):
@@ -295,6 +296,10 @@ Read again with a question in mind: what should Lithium build next? **[s]** mark
 - FlashMoE ([2601.17063](https://arxiv.org/abs/2601.17063)) ranks experts with one small network per layer (about 113 KB), trained to imitate the optimal policy from recency and frequency. No code or energy figures.
 - SpecMD ([2602.03921](https://arxiv.org/abs/2602.03921)) evicts what earlier passes used first. The rule is not fully specified, and the paper gives several different factors for the same improvement (from 2.6 to 85). No code.
 - **Our test.** Neither uses the router's scores for experts that were *not* chosen. We recorded them and asked how much they help to predict the next use: nothing that matters. [Result](../benchmarks/README.md#what-did-not-work). **SKIP** learned eviction for this model size.
+
+- **Corrected on the same day.** We wrote here that eviction is close to its limit and that learned eviction should be skipped.
+  Better use of the same signals, several half-lives and the size of prompts, did help. The third pass is in
+  [an adaptive expert cache](adaptive-cache.md), with 25 more papers.
 
 ### 10.2 Precision that depends on the cache
 

@@ -42,7 +42,7 @@ On Windows, start with `git -c core.longpaths=true clone`, because llama.cpp con
 | `lithium bench MODEL`, `lithium bench compare A B` | Reproducible benchmarks as JSON and Markdown |
 | `lithium serve MODEL` | OpenAI-compatible server on localhost, with streaming, and a demo page with chat and live memory use |
 | `lithium eval MODEL --questions FILE` | Quality: right answers, or bits per byte of a text |
-| `lithium moe trace`, `simulate` | Records expert routing and compares cache policies |
+| `lithium moe trace`, `simulate`, `chats` | Records expert routing, compares cache policies in a simulator and in real chats |
 
 All commands take `--json`, `--memory 900M` (a limit for everything models use) and `--log debug`.
 

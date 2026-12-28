@@ -637,18 +637,24 @@ impl App {
                 text,
                 output,
                 tokens,
+                chats,
+                routing_only,
                 config,
             } => {
                 let e = self.engine()?;
                 self.ensure_installed(&e, &model)?;
                 let text = text.map(fs::read_to_string).transpose()?;
-                let n = lithium_bench::record_trace(
-                    &e,
-                    &model,
-                    &config.request(),
-                    tokens,
-                    text.as_deref(),
-                )?;
+                let mut n = if let Some(path) = chats {
+                    let chats = read_chats(&path)?;
+                    lithium_bench::record_chats(&e, &model, &config.request(), &chats)?
+                } else {
+                    let req = config.request();
+                    lithium_bench::record_trace(&e, &model, &req, tokens, text.as_deref())?
+                };
+                if routing_only {
+                    n.visits.iter_mut().for_each(|v| v.scores.clear());
+                    n.batches.clear();
+                }
                 n.write(std::io::BufWriter::new(fs::File::create(&output)?))?;
                 println!(
                     "{} layer visits written to {}",
@@ -656,6 +662,24 @@ impl App {
                     output.display()
                 );
                 Ok(())
+            }
+            MoeCmd::Chats {
+                model,
+                chats,
+                config,
+            } => {
+                let e = self.engine()?;
+                self.ensure_installed(&e, &model)?;
+                let chats = read_chats(&chats)?;
+                let m = e.load(&model, &config.request())?;
+                let mut printed = Ok(());
+                lithium_bench::hold_chats(&m, &chats, &mut |c, g| {
+                    let line = json!({"label": c.label, "text": g.text, "stats": g.stats});
+                    if printed.is_ok() {
+                        printed = writeln!(std::io::stdout(), "{line}");
+                    }
+                })?;
+                Ok(printed?)
             }
             MoeCmd::Simulate { trace, sizes } => {
                 let t = Trace::read(BufReader::new(fs::File::open(trace)?))?;
@@ -665,7 +689,7 @@ impl App {
     }
 
     fn simulate(&self, t: &Trace, sizes: &[u32]) -> Result {
-        let total = t.distinct_experts();
+        let total = t.capacity();
         let warmup = t.visits.len() / 5;
         let layer_max = t.visits.iter().map(|v| v.experts.len()).max().unwrap_or(0);
         let mut rows = Vec::new();
@@ -681,12 +705,15 @@ impl App {
             rows.push(row);
         }
         if self.json {
-            return print_json(&json!({"distinct_experts": total, "rows": rows}));
+            return print_json(
+                &json!({"experts": total, "experts_seen": t.distinct_experts(), "rows": rows}),
+            );
         }
         let mut columns: Vec<&str> = PolicyKind::ALL.iter().map(|p| p.name()).collect();
         columns.extend(["optimal", "next_layer_miss_recall"]);
         println!(
-            "{total} distinct experts, {} visits, hit rate in percent\n",
+            "{total} experts, {} of them used, {} visits, hit rate in percent\n",
+            t.distinct_experts(),
             t.visits.len()
         );
         println!("| cache | {} |", columns.join(" | "));
@@ -728,4 +755,13 @@ fn print_stats(g: &Generation) {
             m.io_wait_ns as f64 / 1e9
         );
     }
+}
+
+fn read_chats(path: &Path) -> Result<Vec<lithium_bench::Chat>> {
+    let chats = fs::read_to_string(path)?
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(serde_json::from_str)
+        .collect::<std::result::Result<_, _>>()?;
+    Ok(chats)
 }

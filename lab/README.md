@@ -14,11 +14,15 @@ Small tools for your own experiments. Python 3.9 or newer, no packages. Read the
 
 ```sh
 lithium moe trace granite-1b-moe -o trace.txt --text my_text.txt
+lithium moe trace granite-1b-moe -o trace.txt --chats my_chats.jsonl   # or chats, one JSON object per line
 python lab/cache.py trace.txt
 ```
 
 Copy `Lfru` into your own file, change `score`, run again with `--policy my_policy.py:MyPolicy`. Write down
 what you expect *before* you run it. Tune on one text and report another one.
+The bar is `Forecast`: [how it was found](../docs/research/adaptive-cache.md), including what did not work.
+
+`python scripts/fetch_chats.py -o chats` makes chats like those of the study. Cache sizes are a share of all experts of the model.
 
 **Compare the quality of two models.**
 

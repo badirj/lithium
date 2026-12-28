@@ -16,7 +16,7 @@ LITHIUM = None
 
 
 def routing(visits=1500, layers=4, experts=16, used=4):
-    """Random routing with favourites that change, so that the policies differ."""
+    """Random routing with favourites that change, so that the policies differ, and some prompts."""
     rng = random.Random(7)
     weights = [[rng.random() ** 3 for _ in range(experts)] for _ in range(layers)]
     for i in range(visits):
@@ -24,13 +24,17 @@ def routing(visits=1500, layers=4, experts=16, used=4):
         if rng.random() < 0.02:
             rng.shuffle(weights[layer])
         w = weights[layer]
-        yield layer, sorted(sorted(range(experts), key=lambda e: rng.random() ** (1 / (w[e] + 1e-3)))[-used:])
+        counts = [0] * experts
+        for _ in range(20 if i // layers % 30 == 0 else 1):  # tokens
+            for e in sorted(range(experts), key=lambda e: rng.random() ** (1 / (w[e] + 1e-3)))[-used:]:
+                counts[e] += 1
+        yield layer, [f"{e}*{n}" if n > 1 else str(e) for e, n in enumerate(counts) if n]
 
 
 class Lab(unittest.TestCase):
     def setUp(self):
         with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
-            f.writelines(f"{l}:{','.join(map(str, e))}\n" for l, e in routing())
+            f.writelines(f"{l}:{','.join(e)}\n" for l, e in routing())
         self.path = f.name
         self.addCleanup(os.remove, f.name)
 
@@ -55,6 +59,7 @@ class Lab(unittest.TestCase):
         visits = cache.read_trace(self.path)
         for row in json.loads(out)["rows"]:
             for name, policy in (("lru", cache.Lru()), ("lfu", cache.Lfu()), ("lfru", cache.Lfru()),
+                                 ("forecast", cache.Forecast(visits)),
                                  ("optimal", cache.Optimal(visits))):
                 self.assertAlmostEqual(cache.simulate(visits, policy, row["slots"]), row[name], places=9, msg=name)
 

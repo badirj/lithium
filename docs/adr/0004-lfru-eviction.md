@@ -1,5 +1,7 @@
 # 4. LFRU is the default eviction policy
 
+*Replaced by [ADR 7](0007-evict-by-expected-wait.md).*
+
 **Context.** Layers run in a cycle. With LRU, a cache that holds less than one cycle evicts each
 expert just before it is needed again.
 

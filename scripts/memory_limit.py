@@ -39,7 +39,7 @@ def main():
         budget = f"{limit - 60}M"
         variants = {
             "page cache (mmap)": bench + ["--memory", "64G"] + work + ["--profile", "low-memory"],
-            "lithium lfru": bench + ["--memory", budget] + work + ["--profile", "maximum-capacity"],
+            "lithium": bench + ["--memory", budget] + work + ["--profile", "maximum-capacity"],
             "lithium lru": bench + ["--memory", budget] + work
             + ["--profile", "maximum-capacity", "--expert-policy", "lru"],
         }

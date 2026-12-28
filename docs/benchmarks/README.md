@@ -159,6 +159,10 @@ reason, not tested: OLMoE's experts are about four times larger, so single page 
 
 ## Expert cache policies
 
+Since December 2026 the default is `forecast`. On test traces of six models it has 6 to 14 % fewer misses than LFRU, and in real chats with two
+of them it read 5 to 9 % fewer bytes and generated 5 to 9 % faster: [report](../research/adaptive-cache.md). The tables below are older. They
+explain why we left LRU, and contain no chats. The streaming results above were measured with LFRU, too.
+
 Hit rate in percent, simulated on routing recorded from `granite-1b-moe` (600 to 768 tokens, the first
 fifth is warm-up). *Capacity* is the share of all 768 experts. *Optimal* knows the future.
 
@@ -299,7 +303,7 @@ repository that no model can have seen (1800 tokens each; two English texts, two
 
 | Tried | Expected | Result |
 |---|---|---|
-| Evicting by predicted next use (layer distance plus use rate, one or two half-lives) | Closer to the optimum | At most 1 point better than LFRU on the tuning text. Dropped |
+| Evicting by predicted next use (layer distance plus use rate, one or two half-lives) | Closer to the optimum | At most 1 point better than LFRU on the tuning text. Dropped, then [taken up again](../research/adaptive-cache.md): with prompts counted per token and more half-lives it is the default |
 | Spinning worker threads (`poll` 50 instead of 0) | Faster decode | 36.2, 36.4, 34.0 against 36.0, 35.7, 34.1 tokens/s. No gain. Off by default |
 | Skipping expert data while loading by triggering llama.cpp's rule against prefetching | Instant load | The rule only applies with GPU layers. Not possible without a patch |
 | Router scores as an eviction signal: a model fitted on two texts predicts the next use on the third | Closer to the optimum, because the router also scores experts that it does not choose | No effect. Hit rates with and without the scores differ by at most 0.3 points at 20, 35, 50 and 65 % capacity. The best fit is about 1 point above LFRU, the optimum 3 to 17 points. [`lab/`](../../lab) has the simulator |

@@ -250,13 +250,7 @@ pub fn record_trace(
     tokens: u32,
     text: Option<&str>,
 ) -> Result<lithium_moe::sim::Trace, Error> {
-    let gguf = lithium_storage::Gguf::open(&engine.registry().locate(reference)?)?;
-    let mut req = req.clone();
-    req.record_trace = true;
-    // The trace does not depend on the cache size, so use as much as there is.
-    req.expert_cache = req.expert_cache.or(Some(gguf.summary().expert_bytes));
-    let model = engine.load(reference, &req)?;
-    let unsupported = || BackendError::Unsupported("expert routing of this model".into());
+    let model = load_for_trace(engine, reference, req)?;
     let mut ids = match text {
         Some(t) => model.backend().tokenize(t, true)?,
         None => prompt(&model, tokens, 0)?,
@@ -270,6 +264,72 @@ pub fn record_trace(
         s.decode(&[*t], i as u32, false)?;
     }
     drop(s);
+    routing(&model)
+}
+
+/// A conversation to record: the user's messages, and how many tokens each answer gets at most.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Chat {
+    pub label: String,
+    pub messages: Vec<String>,
+    pub tokens: u32,
+}
+
+/// Hold `chats` one after the other, as an application would: prompts are evaluated in batches, the
+/// model writes the answers, and a new chat starts without history but with the same expert cache.
+pub fn record_chats(
+    engine: &Engine,
+    reference: &str,
+    req: &Request,
+    chats: &[Chat],
+) -> Result<lithium_moe::sim::Trace, Error> {
+    let model = load_for_trace(engine, reference, req)?;
+    let mut marks = Vec::new();
+    for c in chats {
+        marks.push((routing(&model)?.visits.len(), c.label.clone()));
+        hold_chats(&model, std::slice::from_ref(c), &mut |_, _| {})?;
+    }
+    let mut t = routing(&model)?;
+    t.marks = marks;
+    Ok(t)
+}
+
+/// Hold `chats` one after the other and hand every answer to `on_answer`.
+pub fn hold_chats(
+    model: &std::sync::Arc<lithium_core::LoadedModel>,
+    chats: &[Chat],
+    on_answer: &mut dyn FnMut(&Chat, &lithium_core::Generation),
+) -> Result<(), Error> {
+    let mut session = model.session()?;
+    for c in chats {
+        session.reset();
+        for m in &c.messages {
+            let opts = GenerateOptions {
+                max_tokens: c.tokens,
+                sampling: SamplingParams::greedy(),
+                ..Default::default()
+            };
+            on_answer(c, &session.chat(m, &opts, &mut |_| true)?);
+        }
+    }
+    Ok(())
+}
+
+fn load_for_trace(
+    engine: &Engine,
+    reference: &str,
+    req: &Request,
+) -> Result<std::sync::Arc<lithium_core::LoadedModel>, Error> {
+    let gguf = lithium_storage::Gguf::open(&engine.registry().locate(reference)?)?;
+    let mut req = req.clone();
+    req.record_trace = true;
+    // The trace does not depend on the cache size, so use as much as there is.
+    req.expert_cache = req.expert_cache.or(Some(gguf.summary().expert_bytes));
+    engine.load(reference, &req)
+}
+
+fn routing(model: &lithium_core::LoadedModel) -> Result<lithium_moe::sim::Trace, Error> {
+    let unsupported = || BackendError::Unsupported("expert routing of this model".into());
     Ok(model.backend().moe_trace().ok_or_else(unsupported)?)
 }
 

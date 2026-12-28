@@ -127,7 +127,7 @@ struct ConfigArgs {
     /// Stream experts through a cache of this size, for example 300M.
     #[arg(long, value_parser = parse_bytes)]
     expert_cache: Option<u64>,
-    /// lru, lfu, lfru, layer-lru or layer-lfru.
+    /// forecast, lfru, lfu, lru, layer-lfru or layer-lru [default: forecast].
     #[arg(long)]
     expert_policy: Option<PolicyKind>,
     /// Guess up to this many tokens from the text itself and check them together. Helps when
@@ -267,6 +267,23 @@ enum MoeCmd {
         output: PathBuf,
         #[arg(long, default_value_t = 512)]
         tokens: u32,
+        /// Record chats instead of a text: a file with one {"label", "messages": [user messages],
+        /// "tokens": length of an answer} per line. The model answers; the cache is kept between chats.
+        #[arg(long, conflicts_with_all = ["text", "tokens"])]
+        chats: Option<PathBuf>,
+        /// Leave out the router's scores, which are most of the file, and the tokens, from which the text
+        /// could be read.
+        #[arg(long)]
+        routing_only: bool,
+        #[command(flatten)]
+        config: ConfigArgs,
+    },
+    /// Hold recorded chats and print the text, speed and cache use of every answer, one JSON object
+    /// per line. For comparing cache settings on realistic loads.
+    Chats {
+        model: String,
+        /// File as for `trace --chats`.
+        chats: PathBuf,
         #[command(flatten)]
         config: ConfigArgs,
     },

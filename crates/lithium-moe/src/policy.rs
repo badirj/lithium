@@ -2,6 +2,8 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
+use crate::forecast::{Forecast, Visit};
+
 /// Expert `expert` of layer `layer`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct ExpertKey {
@@ -20,15 +22,18 @@ pub enum PolicyKind {
     Lfu,
     /// Lowest exponentially decayed use rate: frequency that forgets.
     Lfru,
+    /// Longest expected time until the next use. The chance of a use is learned while the model runs.
+    Forecast,
     LayerLru,
     LayerLfru,
 }
 
 impl PolicyKind {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Lru,
         Self::Lfu,
         Self::Lfru,
+        Self::Forecast,
         Self::LayerLru,
         Self::LayerLfru,
     ];
@@ -38,6 +43,7 @@ impl PolicyKind {
             Self::Lru => "lru",
             Self::Lfu => "lfu",
             Self::Lfru => "lfru",
+            Self::Forecast => "forecast",
             Self::LayerLru => "layer-lru",
             Self::LayerLfru => "layer-lfru",
         }
@@ -58,65 +64,111 @@ impl std::str::FromStr for PolicyKind {
     }
 }
 
-#[derive(Clone, Copy, Default)]
-struct Usage {
-    count: u64,
-    /// Decayed use rate as of layer visit `seen`.
-    rate: f64,
-    /// Visit of the own layer at which the expert was last used.
-    seen: u64,
-    /// Global order of the last use.
-    tick: u64,
-}
-
 /// Usage history and victim selection, shared by the live store and the simulator. History is
 /// kept for evicted experts too, so an expert that returns is not treated as new.
 pub(crate) struct Policy {
     kind: PolicyKind,
-    decay: f64,
-    usage: HashMap<ExpertKey, Usage>,
-    visits: HashMap<u16, u64>,
+    /// Index of each layer and of its first expert in the arrays below.
+    layers: HashMap<u16, (usize, usize)>,
+    /// Per expert: what decides about eviction, as of the last visit of its layer. See `score`.
+    value: Vec<f64>,
+    /// Decayed use rate, only for `Lfru`.
+    rate: Vec<f64>,
+    /// Only for `Forecast`.
+    forecast: Forecast,
+    /// Counts used experts, for the order of last use.
     tick: u64,
+    /// Index of the layer that was visited last.
+    current: usize,
 }
 
+/// Half of the weight of LFRU's use rate is on the last 16 visits of the layer.
+const LFRU_HALF_LIFE: f64 = 16.0;
+
 impl Policy {
-    pub fn new(kind: PolicyKind) -> Self {
+    /// `shape` lists the layers with experts in the order in which they run, and their experts.
+    pub fn new(kind: PolicyKind, shape: &[(u16, usize)]) -> Self {
+        let mut layers = HashMap::new();
+        let mut total = 0;
+        for (index, &(layer, experts)) in shape.iter().enumerate() {
+            layers.insert(layer, (index, total));
+            total += experts;
+        }
         Self {
             kind,
-            // Half of the weight is on the last 16 visits of the layer.
-            decay: 0.5f64.powf(1.0 / 16.0),
-            usage: HashMap::new(),
-            visits: HashMap::new(),
+            layers,
+            // Never used: evicted before everything else.
+            value: vec![f64::NEG_INFINITY; total],
+            rate: vec![0.0; total],
+            forecast: Forecast::new(if kind == PolicyKind::Forecast {
+                shape
+            } else {
+                &[]
+            }),
             tick: 0,
+            current: 0,
         }
     }
 
-    pub fn visit(&mut self, layer: u16, experts: &[u16]) {
-        let v = self.visits.entry(layer).or_default();
-        *v += 1;
-        for &expert in experts {
-            self.tick += 1;
-            let u = self.usage.entry(ExpertKey { layer, expert }).or_default();
-            u.rate = u.rate * self.decay.powf((*v - u.seen) as f64) + 1.0;
-            u.count += 1;
-            u.seen = *v;
-            u.tick = self.tick;
+    /// `counts` says how many tokens of the evaluation chose each of `experts`; empty means one each.
+    /// `width` is the number of experts of the layer and `tokens` the size of the evaluation.
+    pub fn visit(
+        &mut self,
+        layer: u16,
+        width: usize,
+        experts: &[u16],
+        counts: &[u32],
+        tokens: u32,
+    ) {
+        let Some(&(index, first)) = self.layers.get(&layer) else {
+            return;
+        };
+        self.current = index;
+        let used = experts.iter().map(|&e| first + usize::from(e));
+        match self.kind {
+            PolicyKind::Lru | PolicyKind::LayerLru => {
+                for k in used {
+                    self.tick += 1;
+                    self.value[k] = self.tick as f64;
+                }
+            }
+            PolicyKind::Lfu => used.for_each(|k| self.value[k] = self.value[k].max(0.0) + 1.0),
+            PolicyKind::Lfru | PolicyKind::LayerLfru => {
+                let keep = 0.5f64.powf(1.0 / LFRU_HALF_LIFE);
+                let all = first..first + width;
+                self.rate[all.clone()].iter_mut().for_each(|r| *r *= keep);
+                used.for_each(|k| self.rate[k] += 1.0);
+                self.value[all.clone()].copy_from_slice(&self.rate[all]);
+            }
+            PolicyKind::Forecast => {
+                self.forecast.visit(&Visit {
+                    layer: index,
+                    first,
+                    width,
+                    experts,
+                    counts,
+                    tokens,
+                });
+            }
         }
     }
 
     /// Lower scores are evicted first.
     fn score(&self, key: ExpertKey) -> f64 {
-        let Some(u) = self.usage.get(&key) else {
-            return -1.0;
+        let Some(&(index, first)) = self.layers.get(&key.layer) else {
+            return f64::NEG_INFINITY;
         };
-        match self.kind {
-            PolicyKind::Lru | PolicyKind::LayerLru => u.tick as f64,
-            PolicyKind::Lfu => u.count as f64,
-            PolicyKind::Lfru | PolicyKind::LayerLfru => {
-                let v = self.visits.get(&key.layer).copied().unwrap_or(0);
-                u.rate * self.decay.powf((v - u.seen) as f64)
-            }
+        let expert = first + usize::from(key.expert);
+        if self.kind != PolicyKind::Forecast {
+            return self.value[expert];
         }
+        // Layer steps until the layer runs again, and then until the expert is wanted.
+        let n = self.layers.len();
+        let ahead = match (index + n - self.current) % n {
+            0 => n,
+            d => d,
+        };
+        -(ahead as f64 + self.forecast.wait(expert))
     }
 
     /// Choose experts to evict until at least `need` units are free. `resident` yields (key, size);
@@ -131,10 +183,20 @@ impl Policy {
             return Vec::new();
         }
         let mut c: Vec<_> = resident.map(|(k, b)| (self.score(k), k, b)).collect();
-        c.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        let order = |a: &(f64, ExpertKey, u64), b: &(f64, ExpertKey, u64)| {
+            a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))
+        };
         let mut out = Vec::new();
         let mut freed = 0;
         if !self.kind.per_layer() {
+            // Usually a few of thousands are needed: find them first and sort only those.
+            let smallest = c.iter().map(|x| x.2).min().unwrap_or(1).max(1);
+            let most = need.div_ceil(smallest) as usize;
+            if most < c.len() {
+                c.select_nth_unstable_by(most - 1, order);
+                c.truncate(most);
+            }
+            c.sort_unstable_by(order);
             for (_, k, b) in c {
                 if freed >= need {
                     break;
@@ -144,6 +206,7 @@ impl Policy {
             }
             return out;
         }
+        c.sort_unstable_by(order);
         let mut by_layer: HashMap<u16, std::collections::VecDeque<(ExpertKey, u64)>> =
             HashMap::new();
         for (_, k, b) in c {
@@ -184,9 +247,9 @@ mod tests {
         visits: &[(u16, &[u16])],
         resident: &[ExpertKey],
     ) -> ExpertKey {
-        let mut p = Policy::new(kind);
+        let mut p = Policy::new(kind, &[(0, 16), (1, 16)]);
         for (l, e) in visits {
-            p.visit(*l, e);
+            p.visit(*l, 16, e, &[], 1);
         }
         let mut layer_use = HashMap::new();
         for r in resident {

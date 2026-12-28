@@ -55,6 +55,11 @@ impl std::str::FromStr for Profile {
 /// Longer drafts are rarely right to the end.
 const MAX_DRAFT: u32 = 32;
 
+/// Memory of the process that [`estimate`] leaves out: code, vocabulary, stacks. Measured with
+/// Qwen3 0.6B on Linux: 48 MiB. A dense model that misses its limit by this much reads its weights
+/// again for every token.
+const UNCOUNTED: u64 = 64 * MIB;
+
 /// What the caller asked for. None leaves the choice to the planner.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -261,9 +266,6 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
         reserved: 0,
     };
     session.batch = session.batch.max(session.micro_batch);
-    if session.kv_type == KvType::Q8 {
-        why.push("8-bit KV cache: halves its size for a small numerical error.".into());
-    }
 
     let mut load = LoadConfig {
         gpu_layers: 0,
@@ -392,6 +394,25 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
                     .into(),
             );
         }
+    }
+
+    // An 8-bit KV cache is lossy, and slow on x86, so it has to be needed: because the caller wants
+    // little memory, or 16 bits do not fit, or streamed experts can use the difference.
+    if session.kv_type == KvType::Q8 && req.kv_type.is_none() && req.profile != Profile::LowMemory {
+        let exact = SessionConfig {
+            kv_type: KvType::F16,
+            ..session.clone()
+        };
+        if load.expert_store.is_none()
+            && load.gpu_layers == 0
+            && estimate(sit, &load, &exact).total() + UNCOUNTED <= sit.memory_free
+        {
+            session = exact;
+            why.push("16-bit KV cache: there is room for it.".into());
+        }
+    }
+    if session.kv_type == KvType::Q8 {
+        why.push("8-bit KV cache: halves its size for a small numerical error.".into());
     }
 
     if load.load_mode == LoadMode::Mmap && load.gpu_layers == 0 {
@@ -581,6 +602,41 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn the_kv_cache_is_8_bit_only_when_that_is_needed() {
+        let (c, dense, moe) = (cpu(), model(false), model(true));
+        let kv = |req: &Request, m, free| {
+            let p = plan(req, &sit(&c, m, free)).unwrap();
+            (p.session.kv_type, p.memory.total() / MIB)
+        };
+        let auto = Request::default();
+        // Every limit at which the automatic choice is to save memory.
+        let tight: Vec<_> = (4000..6000)
+            .filter(|&free| {
+                plan(&auto, &sit(&c, &dense, free)).is_ok_and(|p| p.profile == Profile::LowMemory)
+            })
+            .map(|free| (free, kv(&auto, &dense, free)))
+            .collect();
+        assert_eq!(tight[0].1.0, KvType::Q8);
+        assert_eq!(tight.last().unwrap().1.0, KvType::F16);
+        assert!(tight.is_sorted_by_key(|(_, (kv_type, _))| *kv_type == KvType::F16));
+        for (free, (kv_type, total)) in tight {
+            assert!(kv_type == KvType::Q8 || total + 64 <= free, "{free}");
+        }
+        // Whoever asks for little memory or for 8 bits gets it, and streamed experts use the difference.
+        let q8 = Request {
+            kv_type: Some(KvType::Q8),
+            ..Default::default()
+        };
+        for (req, m, free) in [
+            (&with(Profile::LowMemory), &dense, 16_000),
+            (&q8, &dense, 16_000),
+            (&auto, &moe, 2_000),
+        ] {
+            assert_eq!(kv(req, m, free).0, KvType::Q8);
         }
     }
 

@@ -5,6 +5,10 @@ before 1.0, minor versions may break APIs.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-28
+
+Fixes how `auto` chooses when memory is short. Still experimental, and not tested on a phone.
+
 ### Added
 
 - A [comparison with other engines](docs/benchmarks/README.md#against-other-engines) under the same memory limits, including where Lithium loses:
@@ -19,6 +23,11 @@ before 1.0, minor versions may break APIs.
 
 - The `auto` profile refused models that a memory-saving profile can run, for example Qwen3 0.6B with 750 to 890 MiB, although it loaded with less. It now
   falls back to that profile. A profile that you ask for is still refused if it does not fit.
+
+### Known limits
+
+- After falling back, `auto` leaves memory unused: Qwen3 0.6B plans 521 MiB, also with a limit of 890 MiB.
+- The limits of 0.2.0 still apply.
 
 ## [0.2.0] - 2026-12-28
 

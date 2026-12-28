@@ -366,7 +366,12 @@ void lth_init(lth_log_fn log, void * user) {
     });
 }
 
-const char * lth_system_info(void) { return llama_print_system_info(); }
+const char * lth_system_info(void) {
+    // llama.cpp writes its answer into the same string at every call, so two threads that ask at the
+    // same time corrupt the heap. C++ initialises this copy once.
+    static const std::string info = llama_print_system_info();
+    return info.c_str();
+}
 
 size_t lth_devices(lth_device * out, size_t cap) {
     const call c;

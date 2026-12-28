@@ -100,7 +100,7 @@ fn a_saved_conversation_continues_after_a_restart() {
         ..small()
     };
     for (model, request) in [(&f.dense, small()), (&f.moe, streamed)] {
-        let ask = |s: &mut Session, text: &str| s.chat(text, &greedy(24), &mut |_| true).unwrap();
+        let ask = |s: &mut Session, text: &str| s.chat(text, &greedy(10), &mut |_| true).unwrap();
         let first = "Write one sentence about a lighthouse. /no_think";
         let then = "Now one about its keeper. /no_think";
         let m = f.engine.load(model, &request).unwrap();

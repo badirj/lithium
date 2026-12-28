@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::forecast::Forecast;
+use crate::forecast::{Forecast, Visit};
 
 /// Expert `expert` of layer `layer`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -74,7 +74,8 @@ pub(crate) struct Policy {
     value: Vec<f64>,
     /// Decayed use rate, only for `Lfru`.
     rate: Vec<f64>,
-    forecast: Option<Forecast>,
+    /// Only for `Forecast`.
+    forecast: Forecast,
     /// Counts used experts, for the order of last use.
     tick: u64,
     /// Index of the layer that was visited last.
@@ -99,7 +100,11 @@ impl Policy {
             // Never used: evicted before everything else.
             value: vec![f64::NEG_INFINITY; total],
             rate: vec![0.0; total],
-            forecast: (kind == PolicyKind::Forecast).then(|| Forecast::new(shape)),
+            forecast: Forecast::new(if kind == PolicyKind::Forecast {
+                shape
+            } else {
+                &[]
+            }),
             tick: 0,
             current: 0,
         }
@@ -136,9 +141,14 @@ impl Policy {
                 self.value[all.clone()].copy_from_slice(&self.rate[all]);
             }
             PolicyKind::Forecast => {
-                let f = self.forecast.as_mut().expect("made in new");
-                let wait = &mut self.value[first..first + width];
-                f.visit(index, first, experts, counts, tokens, wait);
+                self.forecast.visit(&Visit {
+                    layer: index,
+                    first,
+                    width,
+                    experts,
+                    counts,
+                    tokens,
+                });
             }
         }
     }
@@ -148,9 +158,9 @@ impl Policy {
         let Some(&(index, first)) = self.layers.get(&key.layer) else {
             return f64::NEG_INFINITY;
         };
-        let value = self.value[first + usize::from(key.expert)];
+        let expert = first + usize::from(key.expert);
         if self.kind != PolicyKind::Forecast {
-            return value;
+            return self.value[expert];
         }
         // Layer steps until the layer runs again, and then until the expert is wanted.
         let n = self.layers.len();
@@ -158,7 +168,7 @@ impl Policy {
             0 => n,
             d => d,
         };
-        value - ahead as f64
+        -(ahead as f64 + self.forecast.wait(expert))
     }
 
     /// Choose experts to evict until at least `need` units are free. `resident` yields (key, size);

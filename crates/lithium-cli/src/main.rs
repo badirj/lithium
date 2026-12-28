@@ -127,7 +127,7 @@ struct ConfigArgs {
     /// Stream experts through a cache of this size, for example 300M.
     #[arg(long, value_parser = parse_bytes)]
     expert_cache: Option<u64>,
-    /// lru, lfu, lfru, forecast, layer-lru or layer-lfru.
+    /// forecast, lfru, lfu, lru, layer-lfru or layer-lru [default: forecast].
     #[arg(long)]
     expert_policy: Option<PolicyKind>,
     /// Guess up to this many tokens from the text itself and check them together. Helps when

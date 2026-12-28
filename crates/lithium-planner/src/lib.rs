@@ -342,7 +342,7 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
         load.load_mode = LoadMode::Read;
         load.expert_store = Some(ExpertStoreConfig {
             budget,
-            policy: req.expert_policy.unwrap_or(PolicyKind::Lfru),
+            policy: req.expert_policy.unwrap_or(PolicyKind::Forecast),
             io_threads: 4,
             experts_used: m.experts_used,
             record_trace: req.record_trace,

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Download the models used by the tests and benchmarks, at pinned revisions, and check them.
 #   scripts/fetch_test_models.sh DIR [dense|moe|all]      what the tests need (1.2 GB)
-#   scripts/fetch_test_models.sh DIR ternary|olmoe|granite-3b|granite-4-tiny|gpt-oss|qwen3-30b
-#                                    for the experiments (3.0, 3.9, 1.9, 4.0, 10.8 and 10.5 GB)
+#   scripts/fetch_test_models.sh DIR ternary|olmoe|granite-3b|granite-4-tiny|gpt-oss|qwen3-30b|qwen3.6-35b
+#                                    for the experiments (3.0, 3.9, 1.9, 4.0, 10.8, 10.5 and 12.6 GB)
 set -euo pipefail
-dir=${1:?usage: fetch_test_models.sh DIR [dense|moe|all|ternary|olmoe|granite-3b|granite-4-tiny|gpt-oss|qwen3-30b]}
+dir=${1:?usage: fetch_test_models.sh DIR [dense|moe|all|ternary|olmoe|granite-3b|granite-4-tiny|gpt-oss|qwen3-30b|qwen3.6-35b]}
 which=${2:-all}
 mkdir -p "$dir"
 sha() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
@@ -47,6 +47,10 @@ case $which in
   qwen3-30b)
     get $hub/unsloth/Qwen3-30B-A3B-GGUF/resolve/d5b1d57bd0b504ac62ae6c725904e96ef228dc74/Qwen3-30B-A3B-Q2_K.gguf \
       db3ce897ccc9e7d9dbf17fe083cae7880a2092aa473b45eba8b77715aa9ca170
+    exit ;;
+  qwen3.6-35b)
+    get $hub/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/resolve/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d/Qwen3.6-35B-A3B-UD-Q2_K_XL.gguf \
+      ed7cda7e38985b4fcff76475865135039641d2bfbac3c169df15ca770f37fb0c
     exit ;;
 esac
 if [ "$which" != moe ]; then

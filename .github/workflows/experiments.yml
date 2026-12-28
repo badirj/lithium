@@ -7,7 +7,7 @@ on:
     inputs:
       experiment:
         type: choice
-        options: [ternary, olmoe, routing, policies, versions, sanitizers]
+        options: [ternary, olmoe, routing, policies, versions, sanitizers, engines, magnitude]
         required: true
       half:
         description: Questions for the routing traces. Tune on one half, judge on the other
@@ -203,3 +203,63 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "versions-${{ matrix.os }}-${{ matrix.memory }}-${{ matrix.context }}-${{ matrix.load }}", path: results }
+
+  # Lithium against other engines, with the same model and the same hard memory limit.
+  engines:
+    if: inputs.experiment == 'engines'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        run:
+          - { name: dense, models: dense, engines: engines, limits: "0" }
+          - { name: dense-700, models: dense, engines: engines, limits: "700" }
+          - { name: dense-450, models: dense, engines: engines, limits: "450" }
+          - { name: dense-300, models: dense, engines: engines, limits: "300" }
+          - { name: granite, models: moe, engines: granite, limits: "0,600,450" }
+          - { name: olmoe, models: moe, engines: olmoe, limits: "2500,1500" }
+          - { name: qwen3.6-35b, models: qwen3.6-35b, engines: qwen3.6-35b, limits: "8000,5000", options: "--rounds 2 --timeout 600" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { submodules: true }
+      - run: cargo build --release --locked -p lithium-cli --features native
+      - run: NATIVE="$PWD/target/release/lithium" scripts/setup_engines.sh engines ${{ matrix.run.models }}
+      - run: python3 scripts/compare_engines.py --engines "engines/${{ matrix.run.engines }}.json" --limits "${{ matrix.run.limits }}" ${{ matrix.run.options }} -o engines.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "engines-${{ matrix.run.name }}-${{ matrix.os }}", path: engines.json }
+
+  # The same against Magnitude, which has to be built. It streams experts only on GPUs, so with a small model.
+  magnitude-build:
+    if: inputs.experiment == 'magnitude'
+    strategy: { matrix: { os: [ubuntu-24.04, ubuntu-24.04-arm] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - run: |
+          git clone -q --filter=blob:none https://github.com/magnitudedev/magnitude m
+          git -C m checkout -q 53a47b6bc15e792987bf7a11262d2a12187ce223 # cli 0.3.56
+          cd m/inference && cargo build --release --locked -p magnitude-engine-cli
+          strip --strip-debug target/release/magnitude-engine
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "magnitude-${{ matrix.os }}", path: m/inference/target/release/magnitude-engine }
+
+  magnitude:
+    needs: magnitude-build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "magnitude-${{ matrix.os }}", path: engines }
+      - run: scripts/setup_engines.sh engines magnitude
+      - run: python3 scripts/compare_engines.py --engines engines/magnitude.json --limits 0,1500,900 --ask "Write a long story about this river." -o engines.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "engines-magnitude-${{ matrix.os }}", path: engines.json }

@@ -14,6 +14,7 @@
 //! # Ok::<(), lithium_core::Error>(())
 //! ```
 
+mod draft;
 mod engine;
 mod session;
 mod text;

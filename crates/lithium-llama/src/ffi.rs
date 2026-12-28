@@ -22,7 +22,8 @@ pub type AbortFn = extern "C" fn(*mut c_void) -> bool;
 #[repr(C)]
 pub struct ExpertHost {
     pub place: extern "C" fn(*const c_char, usize, *mut c_void) -> *mut c_void,
-    pub route: extern "C" fn(i32, *const i32, usize, *mut c_void) -> bool,
+    pub route: extern "C" fn(i32, *const i32, usize, *const f32, usize, *mut c_void) -> bool,
+    pub want_scores: bool,
     pub user: *mut c_void,
 }
 
@@ -66,6 +67,7 @@ pub struct ModelInfo {
     pub size_bytes: u64,
     pub has_encoder: bool,
     pub has_decoder: bool,
+    pub can_rewind: bool,
 }
 
 #[repr(C)]

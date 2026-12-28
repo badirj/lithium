@@ -44,7 +44,7 @@ fn exit_during_generation() {
         poll: 0,
         kv_type: KvType::F16,
         embeddings: false,
-        all_logits: false,
+        max_outputs: 1,
     };
     let mut s = model.new_session(&session, CancelToken::default()).unwrap();
     std::thread::spawn(move || {

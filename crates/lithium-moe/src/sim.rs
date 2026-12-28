@@ -8,10 +8,12 @@ use serde::Serialize;
 use crate::policy::{ExpertKey, Policy, PolicyKind};
 
 /// Distinct experts used by one layer in one graph evaluation.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Visit {
     pub layer: u16,
     pub experts: Vec<u16>,
+    /// The router's score of every expert of the layer; empty if it was not recorded.
+    pub scores: Vec<f32>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -20,11 +22,16 @@ pub struct Trace {
 }
 
 impl Trace {
-    /// One visit per line: `layer:e1,e2,...`.
+    /// One visit per line: `layer:e1,e2,...`, then `|s0,s1,...` if router scores were recorded.
     pub fn write(&self, mut w: impl Write) -> io::Result<()> {
         for v in &self.visits {
             let e: Vec<String> = v.experts.iter().map(u16::to_string).collect();
-            writeln!(w, "{}:{}", v.layer, e.join(","))?;
+            write!(w, "{}:{}", v.layer, e.join(","))?;
+            if !v.scores.is_empty() {
+                let s: Vec<String> = v.scores.iter().map(|s| format!("{s:.4e}")).collect();
+                write!(w, "|{}", s.join(","))?;
+            }
+            writeln!(w)?;
         }
         Ok(())
     }
@@ -39,12 +46,18 @@ impl Trace {
         let mut visits = Vec::new();
         for line in r.lines() {
             let line = line?;
-            let (layer, experts) = line.split_once(':').ok_or_else(|| bad(&line))?;
+            let (layer, rest) = line.split_once(':').ok_or_else(|| bad(&line))?;
+            let (experts, scores) = rest.split_once('|').unwrap_or((rest, ""));
             visits.push(Visit {
                 layer: layer.parse().map_err(|_| bad(&line))?,
                 experts: experts
                     .split(',')
                     .map(|e| e.parse().map_err(|_| bad(&line)))
+                    .collect::<io::Result<_>>()?,
+                scores: scores
+                    .split(',')
+                    .filter(|s| !s.is_empty())
+                    .map(|s| s.parse().map_err(|_| bad(&line)))
                     .collect::<io::Result<_>>()?,
             });
         }
@@ -293,6 +306,7 @@ mod tests {
                 Visit {
                     layer: i % 2,
                     experts: vec![a, b],
+                    scores: vec![0.5, 0.25],
                 }
             })
             .collect();
@@ -330,6 +344,7 @@ mod tests {
             .map(|i| Visit {
                 layer: i % 2,
                 experts: vec![(i / 2) % 4],
+                scores: Vec::new(),
             })
             .collect();
         let r = simulate_prediction(&Trace { visits }, PolicyKind::Lru, 2, 100);

@@ -97,8 +97,8 @@ pub struct SessionConfig {
     pub poll: u32,
     pub kv_type: KvType,
     pub embeddings: bool,
-    /// Allow logits for every token of a batch, not only the last. Costs memory.
-    pub all_logits: bool,
+    /// Most tokens of one batch that can have logits. Each costs four bytes per vocabulary entry.
+    pub max_outputs: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -197,6 +197,8 @@ pub struct ModelInfo {
     pub experts: u32,
     pub parameters: u64,
     pub weight_bytes: u64,
+    /// The KV cache can go back to any earlier position. Recurrent state cannot.
+    pub can_rewind: bool,
 }
 
 /// Buffer sizes of a session as allocated, in bytes. `host_*` is everything in RAM, also when a GPU
@@ -260,6 +262,9 @@ pub trait Session: Send {
     fn set_sampling(&mut self, params: &SamplingParams) -> Result<()>;
     /// Pick the next token from the last logits.
     fn sample(&mut self) -> Result<Token>;
+    /// Pick a token from the logits of the token at `index` in the last batch. Sampling advances
+    /// the sampler, so call this in the order of the text.
+    fn sample_at(&mut self, index: usize) -> Result<Token>;
     /// Forget everything from `position` on. False if the model cannot rewind; the session is then
     /// empty.
     fn truncate(&mut self, position: u32) -> bool;

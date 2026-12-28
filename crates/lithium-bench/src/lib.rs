@@ -1,5 +1,6 @@
 //! Reproducible benchmarks and the autotuner built on them.
 
+mod eval;
 mod report;
 mod stats;
 mod tune;
@@ -7,8 +8,9 @@ mod tune;
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+pub use eval::{ChoiceScore, Question, TextScore, score_choices, score_text};
 use lithium_core::backend::{SessionMemory, Token};
-use lithium_core::hardware::{HardwareInfo, PowerState, power_state};
+use lithium_core::hardware::{Energy, EnergyMeter, HardwareInfo, PowerState, power_state};
 use lithium_core::memory::{MemorySampler, MemoryTrace};
 use lithium_core::{
     BackendError, Engine, Error, GenerateOptions, GenerationStats, MoeStats, Plan, Request,
@@ -58,6 +60,19 @@ pub struct SustainedPoint {
     pub decode_tok_s: f64,
 }
 
+/// Energy of the measured repetitions, prompts included.
+#[derive(Clone, Copy, Debug, Serialize)]
+pub struct EnergyReport {
+    pub total: Energy,
+    /// Power just before the model was loaded. The counter sees more than this process.
+    pub idle_watts: f64,
+    pub joules_per_token: f64,
+    /// Without what the idle machine would have used in the same time.
+    pub net_joules_per_token: f64,
+}
+
+const IDLE_MEASUREMENT: Duration = Duration::from_secs(3);
+
 /// One benchmark run with everything needed to repeat it.
 #[derive(Clone, Debug, Serialize)]
 pub struct Report {
@@ -80,6 +95,7 @@ pub struct Report {
     /// Expert cache activity of the measured repetitions.
     pub moe: Option<MoeStats>,
     pub sustained: Vec<SustainedPoint>,
+    pub energy: Option<EnergyReport>,
     pub power_before: PowerState,
     pub power_after: PowerState,
     pub not_measured: Vec<&'static str>,
@@ -115,6 +131,12 @@ fn options(max_tokens: u32) -> GenerateOptions {
 /// Load a model and measure it. The model is loaded by this call, so its load time is included.
 pub fn run(engine: &Engine, reference: &str, req: &Request, w: &Workload) -> Result<Report, Error> {
     let power_before = power_state();
+    let meter = EnergyMeter::detect();
+    let idle_watts = meter.as_ref().and_then(|m| {
+        let span = m.start();
+        std::thread::sleep(IDLE_MEASUREMENT);
+        Some(span.stop()?.watts())
+    });
     let sampler = MemorySampler::start(Duration::from_millis(5));
     let t = Instant::now();
     let model = engine.load(reference, req)?;
@@ -132,9 +154,26 @@ pub fn run(engine: &Engine, reference: &str, req: &Request, w: &Workload) -> Res
         once(1000 + i, w.generated_tokens.min(16))?;
     }
     let moe_before = model.backend().moe_stats();
+    let span = meter.map(|m| m.start());
     let runs = (0..w.repetitions.max(1))
         .map(|i| once(i, w.generated_tokens))
         .collect::<Result<Vec<_>, _>>()?;
+    let energy = span
+        .and_then(|s| s.stop())
+        .zip(idle_watts)
+        .map(|(total, idle_watts)| {
+            let tokens: u32 = runs
+                .iter()
+                .map(|r| r.prompt_tokens - r.cached_tokens + r.generated_tokens)
+                .sum();
+            let per_token = |j: f64| j / f64::from(tokens.max(1));
+            EnergyReport {
+                total,
+                idle_watts,
+                joules_per_token: per_token(total.joules),
+                net_joules_per_token: per_token(total.joules - idle_watts * total.seconds),
+            }
+        });
     let moe = model
         .backend()
         .moe_stats()
@@ -186,9 +225,13 @@ pub fn run(engine: &Engine, reference: &str, req: &Request, w: &Workload) -> Res
         buffers: session.memory(),
         moe,
         sustained,
+        energy,
         power_before,
         power_after: power_state(),
-        not_measured: vec!["energy per token: no energy counter is read by this version"],
+        not_measured: match energy {
+            Some(_) => Vec::new(),
+            None => vec!["energy: this process cannot read an energy counter here"],
+        },
     })
 }
 
@@ -239,27 +282,7 @@ pub fn perplexity(
     tokens: u32,
 ) -> Result<f64, Error> {
     let model = engine.load(reference, req)?;
-    let mut cfg = model.plan().session.clone();
-    cfg.all_logits = true;
+    let cfg = &model.plan().session;
     let ids = prompt(&model, tokens.min(cfg.context - 1), 0)?;
-    let mut s = model
-        .backend()
-        .clone()
-        .new_session(&cfg, Default::default())?;
-    let (mut nll, mut n, mut pos) = (0.0f64, 0u32, 0usize);
-    for chunk in ids.chunks(cfg.micro_batch as usize) {
-        s.decode(chunk, pos as u32, true)?;
-        for i in 0..chunk.len() {
-            let Some(&next) = ids.get(pos + i + 1) else {
-                break;
-            };
-            let l = s.logits(i).expect("logits were requested for every token");
-            let max = l.iter().copied().fold(f32::MIN, f32::max);
-            let sum: f64 = l.iter().map(|&x| f64::from(x - max).exp()).sum();
-            nll -= f64::from(l[next as usize] - max) - sum.ln();
-            n += 1;
-        }
-        pos += chunk.len();
-    }
-    Ok((nll / f64::from(n.max(1))).exp())
+    Ok(eval::score_tokens(model.backend(), cfg, &ids)?.perplexity)
 }

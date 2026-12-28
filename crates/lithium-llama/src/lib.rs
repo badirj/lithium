@@ -137,6 +137,7 @@ impl Backend for LlamaBackend {
         let host = experts.as_ref().map(|b| ffi::ExpertHost {
             place: on_place,
             route: on_route,
+            want_scores: config.expert_store.as_ref().is_some_and(|c| c.record_trace),
             user: std::ptr::from_ref::<ExpertBridge>(b).cast_mut().cast(),
         });
 
@@ -177,6 +178,7 @@ impl Backend for LlamaBackend {
                 experts: info.n_expert as u32,
                 parameters: info.n_params,
                 weight_bytes: info.size_bytes,
+                can_rewind: info.can_rewind,
             },
             experts,
             in_use: AtomicBool::new(false),
@@ -210,16 +212,24 @@ extern "C" fn on_place(name: *const c_char, _size: usize, user: *mut c_void) -> 
         .map_or(std::ptr::null_mut(), <*mut u8>::cast)
 }
 
-extern "C" fn on_route(layer: i32, ids: *const i32, n: usize, user: *mut c_void) -> bool {
-    // SAFETY: `user` is the ExpertBridge owned by the model that is running, and `ids` points to
-    // `n` integers that are valid during the call.
-    let (bridge, ids) = unsafe {
+extern "C" fn on_route(
+    layer: i32,
+    ids: *const i32,
+    n: usize,
+    scores: *const f32,
+    n_scores: usize,
+    user: *mut c_void,
+) -> bool {
+    // SAFETY: `user` is the ExpertBridge owned by the model that is running. `ids` points to `n`
+    // integers and `scores`, unless null, to `n_scores` floats, all valid during the call.
+    let (bridge, ids, scores) = unsafe {
         (
             &*user.cast::<ExpertBridge>(),
             std::slice::from_raw_parts(ids, n),
+            (!scores.is_null()).then(|| std::slice::from_raw_parts(scores, n_scores)),
         )
     };
-    match bridge.store.ensure(layer, ids) {
+    match bridge.store.ensure(layer, ids, scores) {
         Ok(()) => true,
         Err(e) => {
             *bridge.error.lock().unwrap_or_else(PoisonError::into_inner) = Some(e.to_string());
@@ -362,11 +372,7 @@ impl Model for LlamaModel {
             n_ctx: config.context,
             n_batch: config.batch,
             n_ubatch: config.micro_batch,
-            n_outputs_max: if config.all_logits {
-                config.micro_batch
-            } else {
-                1
-            },
+            n_outputs_max: config.max_outputs.clamp(1, config.micro_batch),
             n_threads: config.threads as i32,
             n_threads_batch: config.threads_batch as i32,
             poll: config.poll,
@@ -390,7 +396,7 @@ impl Model for LlamaModel {
             sampler: None,
             cancel,
             last_batch: 0,
-            all_logits: config.all_logits,
+            max_outputs: config.max_outputs as usize,
             last_all: false,
             lease,
         };
@@ -443,7 +449,7 @@ struct LlamaSession {
     sampler: Option<NonNull<ffi::Sampler>>,
     cancel: Box<CancelToken>,
     last_batch: usize,
-    all_logits: bool,
+    max_outputs: usize,
     /// The last batch has logits for every token, not only for its last one.
     last_all: bool,
     // Declared last: the context is freed in Drop, before the lease ends.
@@ -477,9 +483,9 @@ impl Session for LlamaSession {
         if tokens.is_empty() {
             return Err(BackendError::Decode("empty batch".into()));
         }
-        if all_logits && !self.all_logits {
+        if all_logits && tokens.len() > self.max_outputs {
             return Err(BackendError::Unsupported(
-                "logits for every token; create the session with `all_logits`".into(),
+                "logits for this many tokens; create the session with more `max_outputs`".into(),
             ));
         }
         if position as usize + tokens.len() > self.context_size() as usize {
@@ -591,11 +597,18 @@ impl Session for LlamaSession {
     }
 
     fn sample(&mut self) -> Result<Token> {
-        let (Some(sampler), true) = (self.sampler, self.last_batch > 0) else {
+        match self.last_batch {
+            0 => Err(BackendError::Decode("nothing to sample from".into())),
+            n => self.sample_at(n - 1),
+        }
+    }
+
+    fn sample_at(&mut self, index: usize) -> Result<Token> {
+        let (Some(sampler), true) = (self.sampler, self.logits(index).is_some()) else {
             return Err(BackendError::Decode("nothing to sample from".into()));
         };
-        // SAFETY: both handles are valid, and the last token of a batch always has logits.
-        let t = unsafe { ffi::lth_sample(sampler.as_ptr(), self.raw.as_ptr(), -1) };
+        // SAFETY: both handles are valid, and the token has logits.
+        let t = unsafe { ffi::lth_sample(sampler.as_ptr(), self.raw.as_ptr(), index as i32) };
         if t < 0 {
             return Err(BackendError::Decode("sampling failed".into()));
         }

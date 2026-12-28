@@ -52,6 +52,9 @@ impl std::str::FromStr for Profile {
     }
 }
 
+/// Longer drafts are rarely right to the end.
+const MAX_DRAFT: u32 = 32;
+
 /// What the caller asked for. None leaves the choice to the planner.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -71,6 +74,8 @@ pub struct Request {
     /// Record expert routing for analysis.
     pub record_trace: bool,
     pub embeddings: bool,
+    /// Longest run of tokens to guess from the text and check in one evaluation; 0 turns it off.
+    pub speculate: Option<u32>,
 }
 
 /// Everything the decision depends on.
@@ -154,7 +159,7 @@ fn estimate(sit: &Situation, load: &LoadConfig, s: &SessionConfig) -> MemoryEsti
         m.weight_bytes / u64::from(m.layers.max(1)) * (load.gpu_layers as u64).min(m.layers.into())
     };
     let host = m.weight_bytes.saturating_sub(on_gpu);
-    let kv = 2 * s.kv_type.bytes(m.kv_elements(s.context));
+    let kv = 2 * s.kv_type.bytes(m.kv_elements(s.context)) + m.recurrent_bytes;
     MemoryEstimate {
         weights: if load.expert_store.is_some() {
             m.weight_bytes - m.expert_bytes
@@ -252,7 +257,7 @@ pub fn plan(req: &Request, sit: &Situation) -> Result<Plan, Infeasible> {
             .kv_type
             .unwrap_or(if saving { KvType::Q8 } else { KvType::F16 }),
         embeddings: req.embeddings,
-        all_logits: false,
+        max_outputs: 1 + req.speculate.unwrap_or(0).min(MAX_DRAFT),
     };
     session.batch = session.batch.max(session.micro_batch);
     if session.kv_type == KvType::Q8 {
@@ -461,6 +466,7 @@ mod tests {
             weight_bytes: 4000 * MIB,
             expert_bytes: if moe { 3600 * MIB } else { 0 },
             layers: 16,
+            attention_layers: 16,
             embedding: 2048,
             heads: 16,
             heads_kv: 16,

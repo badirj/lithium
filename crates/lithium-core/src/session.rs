@@ -10,6 +10,7 @@ use lithium_memory::Reservation;
 use lithium_planner::thermal_threads;
 use serde::Serialize;
 
+use crate::draft::Drafter;
 use crate::engine::LoadedModel;
 use crate::text::TextStream;
 use crate::{Error, Result};
@@ -55,6 +56,9 @@ pub struct GenerationStats {
     /// Prompt tokens that were still in the KV cache from the previous call.
     pub cached_tokens: u32,
     pub generated_tokens: u32,
+    /// Tokens guessed from the text, and how many of them the model confirmed.
+    pub drafted_tokens: u32,
+    pub accepted_tokens: u32,
     #[serde(serialize_with = "millis")]
     pub prefill: Duration,
     /// From the start of the call to the first token.
@@ -276,12 +280,30 @@ impl Session {
         let (planned, planned_batch) = self.threads;
         let mut threads = planned;
         let mut decode_start = start;
+        let longest_draft = if backend.info().can_rewind {
+            model.plan().session.max_outputs.saturating_sub(1) as usize
+        } else {
+            0
+        };
+        if longest_draft > 0 {
+            // A draft is a small batch. More threads than cores, which can be best for prompts,
+            // sometimes stalled one for most of a second.
+            self.inner.set_threads(planned, planned);
+        }
+        let mut drafter = Drafter::new(longest_draft, prompt);
+        // Tokens evaluated ahead of time, and how many of them turned out right.
+        let mut draft: Vec<Token> = Vec::new();
+        let mut accepted = 0;
+        let mut round: Option<Duration> = None;
         while finish == FinishReason::MaxTokens && stats.generated_tokens < opts.max_tokens {
             if self.cancel.is_cancelled() {
                 finish = FinishReason::Cancelled;
                 break;
             }
-            let token = self.inner.sample()?;
+            let token = match draft.len() {
+                0 => self.inner.sample()?,
+                _ => self.inner.sample_at(accepted)?,
+            };
             stats.generated_tokens += 1;
             if stats.generated_tokens == 1 {
                 stats.first_token = start.elapsed();
@@ -325,16 +347,48 @@ impl Session {
                     }
                 }
             }
-            match self.inner.decode(&[token], self.cached.len() as u32, false) {
+            drafter.push(token);
+            if draft.get(accepted) == Some(&token) {
+                self.cached.push(token);
+                accepted += 1;
+                stats.accepted_tokens += 1;
+                continue;
+            }
+            if accepted < draft.len() {
+                self.inner.truncate(self.cached.len() as u32);
+            }
+            let began = Instant::now();
+            // The time of a round counts once it is known how much of the draft was right.
+            if let Some(took) = round.take() {
+                tracing::debug!(?took, drafted = draft.len(), accepted, "evaluated");
+                drafter.record(took, draft.len(), accepted);
+            }
+            let left = (opts.max_tokens - stats.generated_tokens).saturating_sub(1) as usize;
+            let room = (self.inner.context_size() as usize).saturating_sub(self.cached.len() + 1);
+            draft = drafter.propose(left.min(room));
+            accepted = 0;
+            stats.drafted_tokens += draft.len() as u32;
+            let batch: Vec<Token> = std::iter::once(token)
+                .chain(draft.iter().copied())
+                .collect();
+            match self
+                .inner
+                .decode(&batch, self.cached.len() as u32, !draft.is_empty())
+            {
                 Ok(()) => self.cached.push(token),
                 Err(BackendError::Cancelled) => {
                     self.inner.truncate(self.cached.len() as u32);
+                    draft.clear();
                     finish = FinishReason::Cancelled;
                 }
                 Err(e) => return Err(e.into()),
             }
+            round = Some(began.elapsed());
         }
-        if threads != planned {
+        if accepted < draft.len() {
+            self.inner.truncate(self.cached.len() as u32);
+        }
+        if threads != planned || longest_draft > 0 {
             self.inner.set_threads(planned, planned_batch);
         }
         let rest = stream.finish();

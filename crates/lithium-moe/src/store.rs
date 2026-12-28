@@ -233,8 +233,13 @@ impl ExpertStore {
     }
 
     /// Make the experts resident. When this returns Ok, their weights can be read until the next
-    /// call.
-    pub fn ensure(&self, layer: i32, ids: &[i32]) -> Result<(), ExpertStoreError> {
+    /// call. `scores` is the router's score of every expert; it is only recorded.
+    pub fn ensure(
+        &self,
+        layer: i32,
+        ids: &[i32],
+        scores: Option<&[f32]>,
+    ) -> Result<(), ExpertStoreError> {
         let key_layer = u16::try_from(layer).unwrap_or(u16::MAX);
         let Some(slabs) = self.layers.get(&key_layer) else {
             // A layer without cached tensors keeps its experts in ordinary memory.
@@ -261,6 +266,7 @@ impl ExpertStore {
             s.trace.visits.push(Visit {
                 layer: key_layer,
                 experts: experts.clone(),
+                scores: scores.map(<[f32]>::to_vec).unwrap_or_default(),
             });
         }
         let missing: Vec<u16> = experts
@@ -471,7 +477,7 @@ mod tests {
                     x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
                     ids.push((x >> 40) as i32 % EXPERTS as i32);
                 }
-                store.ensure(layer, &ids).unwrap();
+                store.ensure(layer, &ids, None).unwrap();
                 for &e in &ids {
                     check(&store, layer as usize, e as usize);
                 }
@@ -489,7 +495,7 @@ mod tests {
         let (_dir, store) = fixture(8, PolicyKind::Lru);
         let all: Vec<i32> = (0..8).collect();
         for layer in [0, 1, 2, 0] {
-            store.ensure(layer, &all).unwrap();
+            store.ensure(layer, &all, None).unwrap();
             (0..8).for_each(|e| check(&store, layer as usize, e));
         }
         assert_eq!(store.stats().hits, 0);
@@ -499,11 +505,11 @@ mod tests {
     fn a_smaller_budget_applies_at_the_next_step() {
         let (_dir, store) = fixture(24, PolicyKind::Lfru);
         let all: Vec<i32> = (0..8).collect();
-        (0..3).for_each(|l| store.ensure(l, &all).unwrap());
+        (0..3).for_each(|l| store.ensure(l, &all, None).unwrap());
         let full = store.stats().resident_bytes;
         let limit = store.set_budget(full / 2).unwrap();
         assert_eq!(limit, full / 2);
-        store.ensure(2, &[1]).unwrap();
+        store.ensure(2, &[1], None).unwrap();
         check(&store, 2, 1);
         assert!(store.stats().resident_bytes <= limit);
         assert_eq!(
@@ -517,9 +523,12 @@ mod tests {
     fn rejects_bad_input() {
         let (_dir, store) = fixture(8, PolicyKind::Lru);
         assert!(matches!(
-            store.ensure(0, &[8]),
+            store.ensure(0, &[8], None),
             Err(ExpertStoreError::BadExpert { expert: 8, .. })
         ));
-        assert!(store.ensure(99, &[0]).is_ok(), "unknown layers are ignored");
+        assert!(
+            store.ensure(99, &[0], None).is_ok(),
+            "unknown layers are ignored"
+        );
     }
 }

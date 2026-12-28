@@ -50,6 +50,8 @@ enum Command {
     },
     /// Benchmark a model, or compare saved results.
     Bench(BenchArgs),
+    /// Measure quality: how well a model predicts a text, and how many questions it gets right.
+    Eval(EvalArgs),
     /// Start an OpenAI-compatible server.
     Serve(ServeArgs),
     /// Analyse expert routing of mixture-of-experts models.
@@ -128,6 +130,10 @@ struct ConfigArgs {
     /// lru, lfu, lfru, layer-lru or layer-lfru.
     #[arg(long)]
     expert_policy: Option<PolicyKind>,
+    /// Guess up to this many tokens from the text itself and check them together. Helps when
+    /// answers repeat their prompt. Does not change what the model answers.
+    #[arg(long, value_parser = clap::value_parser!(u32).range(..=32))]
+    speculate: Option<u32>,
     /// Ignore results saved by `lithium optimize`.
     #[arg(long)]
     no_tuned: bool,
@@ -147,6 +153,7 @@ impl ConfigArgs {
             }),
             expert_cache: self.expert_cache,
             expert_policy: self.expert_policy,
+            speculate: self.speculate,
             ..Default::default()
         }
     }
@@ -213,6 +220,26 @@ enum BenchCmd {
         #[arg(required = true, num_args = 2..)]
         reports: Vec<PathBuf>,
     },
+}
+
+#[derive(Args)]
+struct EvalArgs {
+    model: String,
+    /// UTF-8 text to predict.
+    #[arg(long, required_unless_present = "questions")]
+    text: Option<PathBuf>,
+    /// Predict at most this many tokens of the text.
+    #[arg(long, default_value_t = 4096)]
+    tokens: usize,
+    /// Multiple-choice questions, one JSON object per line:
+    /// {"question": "...", "choices": ["...", "..."], "answer": 0}
+    #[arg(long)]
+    questions: Option<PathBuf>,
+    /// Ask only the first questions of the file.
+    #[arg(long)]
+    limit: Option<usize>,
+    #[command(flatten)]
+    config: ConfigArgs,
 }
 
 #[derive(Args)]
@@ -309,6 +336,7 @@ mod tests {
         Cli::command().debug_assert();
         for ok in [
             "lithium bench m --json",
+            "lithium eval m --questions q.jsonl --limit 5",
             "lithium bench compare a b",
             "lithium run m --profile low-memory --memory 900M",
             "lithium device inspect",
@@ -317,6 +345,7 @@ mod tests {
         }
         for bad in [
             "lithium bench",
+            "lithium eval m",
             "lithium bench compare a",
             "lithium run m --profile x",
         ] {

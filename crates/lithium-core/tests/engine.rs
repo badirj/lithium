@@ -133,3 +133,38 @@ fn a_model_that_cannot_fit_is_refused_before_loading() {
     ));
     assert_eq!(f.engine.budget().peak, 0);
 }
+
+/// Kernels round differently for batches of another size, so the text may differ in a near tie.
+/// That rejected drafts leave no trace is checked on logits in lithium-llama.
+#[test]
+fn drafting_copies_a_list_and_keeps_the_conversation() {
+    let Some(f) = fixture(1200) else { return };
+    let list = "Copy this list exactly, twice: apple, banana, cherry, grape, lemon, mango, melon, \
+                orange, peach, pear, plum, quince. /no_think";
+    let req = Request {
+        speculate: Some(4),
+        ..small()
+    };
+    let m = f.engine.load(&f.dense, &req).unwrap();
+    let mut s = m.session().unwrap();
+    let a = s.chat(list, &greedy(100), &mut |_| true).unwrap();
+    assert!(a.text.contains("pear, plum, quince"), "{}", a.text);
+    let st = a.stats;
+    assert!(
+        st.accepted_tokens > 8 && st.accepted_tokens <= st.drafted_tokens,
+        "{st:?}"
+    );
+    let b = s
+        .chat(
+            "Which city is the capital of France? /no_think",
+            &greedy(30),
+            &mut |_| true,
+        )
+        .unwrap();
+    assert!(b.text.contains("Paris"), "{}", b.text);
+    assert!(
+        b.stats.cached_tokens > a.stats.prompt_tokens,
+        "{:?}",
+        b.stats
+    );
+}

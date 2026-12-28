@@ -97,6 +97,10 @@ pub struct ModelSummary {
     pub weight_bytes: u64,
     pub expert_bytes: u64,
     pub layers: u32,
+    /// Layers with a KV cache. The others, in hybrid models, keep a state of fixed size.
+    pub attention_layers: u32,
+    /// Bytes of the fixed-size state.
+    pub recurrent_bytes: u64,
     pub embedding: u32,
     pub heads: u32,
     pub heads_kv: u32,
@@ -116,7 +120,7 @@ impl ModelSummary {
     }
     /// Elements in one of the two KV tensors, for `ctx` tokens over all layers.
     pub fn kv_elements(&self, ctx: u32) -> u64 {
-        u64::from(self.layers)
+        u64::from(self.attention_layers)
             * u64::from(self.heads_kv)
             * u64::from(self.head_dim)
             * u64::from(ctx)
@@ -157,6 +161,13 @@ fn type_layout(t: u32) -> Option<(u64, u64)> {
         22 => (256, 82),
         23 => (256, 136),
         29 => (256, 56),
+        34 => (256, 54),
+        35 => (256, 66),
+        39 => (32, 17),
+        40 => (64, 36),
+        41 => (128, 18),
+        42 => (64, 18),
+        143 => (128, 28),
         _ => return None,
     })
 }
@@ -181,6 +192,12 @@ fn file_type_name(ftype: u64) -> &'static str {
         18 => "Q6_K",
         30 => "IQ4_XS",
         32 => "BF16",
+        36 => "TQ1_0",
+        37 => "TQ2_0",
+        39 => "NVFP4",
+        40 => "Q1_0",
+        41 => "Q2_0",
+        143 => "PTQ1_0",
         _ => "unknown",
     }
 }
@@ -425,6 +442,14 @@ impl Gguf {
             .collect()
     }
 
+    /// State of one linear-attention layer: a matrix per head and the tail of a convolution.
+    fn state_bytes(&self) -> u64 {
+        let ssm = |k: &str| u64::from(self.arch_u32(&format!("ssm.{k}")).unwrap_or(0));
+        let (key, inner) = (ssm("state_size"), ssm("inner_size"));
+        let tail = ssm("conv_kernel").saturating_sub(1);
+        4 * (key * inner + tail * (inner + 2 * key * ssm("group_count")))
+    }
+
     pub fn summary(&self) -> ModelSummary {
         let weight_bytes = self.tensors.iter().map(|t| t.size).sum();
         let experts = self.expert_tensors();
@@ -434,6 +459,12 @@ impl Gguf {
         }
         let embedding = self.arch_u32("embedding_length").unwrap_or(0);
         let heads = self.arch_u32("attention.head_count").unwrap_or(0);
+        let layers = self.arch_u32("block_count").unwrap_or(0);
+        // Hybrid models of the Qwen family use attention in every n-th layer.
+        let attention_layers = match self.arch_u32("full_attention_interval") {
+            Some(n) if n > 1 => layers / n,
+            _ => layers,
+        };
         ModelSummary {
             architecture: self.architecture().to_owned(),
             name: self.str("general.name").map(str::to_owned),
@@ -447,7 +478,9 @@ impl Gguf {
             file_size: self.file_size,
             weight_bytes,
             expert_bytes: per_layer.values().sum(),
-            layers: self.arch_u32("block_count").unwrap_or(0),
+            layers,
+            attention_layers,
+            recurrent_bytes: u64::from(layers - attention_layers) * self.state_bytes(),
             embedding,
             heads,
             heads_kv: self.arch_u32("attention.head_count_kv").unwrap_or(heads),

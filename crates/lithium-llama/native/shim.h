@@ -26,8 +26,11 @@ typedef struct {
     // committed until `route` has announced the experts.
     void * (*place)(const char * name, size_t size, void * user);
     // The router of `layer` picked these experts (duplicates included) and their weights are about
-    // to be read. Returning false stops the evaluation.
-    bool (*route)(int32_t layer, const int32_t * ids, size_t n_ids, void * user);
+    // to be read. `scores` holds the router's score of every expert, averaged over the tokens. It
+    // is NULL unless `want_scores` is set and the graph shows it. Returning false stops the
+    // evaluation.
+    bool (*route)(int32_t layer, const int32_t * ids, size_t n_ids, const float * scores, size_t n_scores, void * user);
+    bool want_scores;
     void * user;
 } lth_expert_host;
 
@@ -63,6 +66,7 @@ typedef struct {
     int32_t n_ctx_train, n_embd, n_layer, n_vocab, n_expert;
     uint64_t n_params, size_bytes;
     bool has_encoder, has_decoder;
+    bool can_rewind; // no recurrent state
 } lth_model_info;
 
 typedef struct {

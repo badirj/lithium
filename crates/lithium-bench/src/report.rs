@@ -58,6 +58,17 @@ pub fn markdown(r: &Report) -> String {
             m.io_wait_ns as f64 / 1e9
         );
     }
+    if let Some(e) = &r.energy {
+        let _ = writeln!(
+            o,
+            "\n| Energy ({}) | |\n|---|---:|\n| Per token, prompt and generated | {:.3} J |\n| Per token above idle | {:.3} J |\n| Power | {:.1} W |\n| Power when idle | {:.1} W |",
+            e.total.source,
+            e.joules_per_token,
+            e.net_joules_per_token,
+            e.total.watts(),
+            e.idle_watts
+        );
+    }
     if let (Some(a), Some(b)) = (r.sustained.first(), r.sustained.last()) {
         let _ = writeln!(
             o,

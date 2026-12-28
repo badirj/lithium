@@ -26,7 +26,7 @@ fn load_config(expert_store: Option<ExpertStoreConfig>) -> LoadConfig {
     }
 }
 
-fn session_config(all_logits: bool) -> SessionConfig {
+fn session_config(max_outputs: u32) -> SessionConfig {
     SessionConfig {
         context: 512,
         batch: 128,
@@ -36,7 +36,7 @@ fn session_config(all_logits: bool) -> SessionConfig {
         poll: 50,
         kv_type: KvType::F16,
         embeddings: false,
-        all_logits,
+        max_outputs,
     }
 }
 
@@ -52,7 +52,7 @@ fn load(file: &str, cfg: &LoadConfig) -> Option<Arc<dyn Model>> {
 fn generate(m: &Arc<dyn Model>, prompt: &str, n: usize) -> (Vec<Token>, Vec<Vec<f32>>) {
     let mut s = m
         .clone()
-        .new_session(&session_config(false), CancelToken::default())
+        .new_session(&session_config(1), CancelToken::default())
         .unwrap();
     s.set_sampling(&SamplingParams::greedy()).unwrap();
     let tokens = m.tokenize(prompt, true).unwrap();
@@ -86,7 +86,7 @@ fn dense_model_answers_and_cancels() {
     let cancel = CancelToken::default();
     let mut s = m
         .clone()
-        .new_session(&session_config(false), cancel.clone())
+        .new_session(&session_config(1), cancel.clone())
         .unwrap();
     assert!(s.logits(0).is_none());
     assert!(matches!(
@@ -144,14 +144,47 @@ fn streamed_experts_give_identical_logits() {
 
         let first = m
             .clone()
-            .new_session(&session_config(false), CancelToken::default());
+            .new_session(&session_config(1), CancelToken::default());
         assert!(first.is_ok());
         let second = m
             .clone()
-            .new_session(&session_config(false), CancelToken::default());
+            .new_session(&session_config(1), CancelToken::default());
         assert!(
             second.is_err(),
             "a second session could evict experts in use"
         );
+    }
+}
+
+/// Rejected drafts must leave no trace. Batches of one size are compared, because kernels round
+/// differently for other sizes.
+#[test]
+fn rejected_tokens_leave_no_trace() {
+    for file in [
+        "Qwen3-0.6B-Q4_K_M.gguf",
+        "granite-3.1-1b-a400m-instruct-Q4_K_M.gguf",
+    ] {
+        let Some(m) = load(file, &load_config(None)) else {
+            return;
+        };
+        let ids = m
+            .tokenize(&"The harbour master keeps a log. ".repeat(8), true)
+            .unwrap();
+        let run = |rejected: [Token; 3]| {
+            let mut s = m
+                .clone()
+                .new_session(&session_config(4), CancelToken::default())
+                .unwrap();
+            s.decode(&ids[..32], 0, false).unwrap();
+            let mut all = Vec::new();
+            for (i, &id) in ids[32..40].iter().enumerate() {
+                let [a, b, c] = rejected;
+                s.decode(&[id, a, b, c], 32 + i as u32, true).unwrap();
+                all.push(s.logits(0).unwrap().to_vec());
+                assert!(s.truncate(33 + i as u32));
+            }
+            all
+        };
+        assert!(run([11, 12, 13]) == run([900, 70, 5]), "{file}");
     }
 }

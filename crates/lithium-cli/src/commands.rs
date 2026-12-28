@@ -18,7 +18,8 @@ use serde::Serialize;
 use serde_json::json;
 
 use crate::{
-    BenchArgs, BenchCmd, Cli, Command, ConfigArgs, DeviceCmd, ModelsCmd, MoeCmd, RunArgs, ServeArgs,
+    BenchArgs, BenchCmd, Cli, Command, ConfigArgs, DeviceCmd, EvalArgs, ModelsCmd, MoeCmd, RunArgs,
+    ServeArgs,
 };
 
 type Result<T = ()> = std::result::Result<T, Box<dyn Error>>;
@@ -49,6 +50,7 @@ pub fn execute(cli: Cli) -> Result {
             config,
         } => app.optimize(&model, rounds, &config),
         Command::Bench(a) => app.bench(&a),
+        Command::Eval(a) => app.eval(&a),
         Command::Serve(a) => app.serve(&a),
         Command::Moe(c) => app.moe(c),
     }
@@ -538,6 +540,62 @@ impl App {
         Ok(())
     }
 
+    fn eval(&self, a: &EvalArgs) -> Result {
+        let e = self.engine()?;
+        self.ensure_installed(&e, &a.model)?;
+        let req = self.request(&e, &a.model, &a.config);
+        let text = match &a.text {
+            Some(p) => Some(lithium_bench::score_text(
+                &e,
+                &a.model,
+                &req,
+                &fs::read_to_string(p)?,
+                a.tokens,
+            )?),
+            None => None,
+        };
+        let questions = match &a.questions {
+            Some(p) => {
+                let all = fs::read_to_string(p)?
+                    .lines()
+                    .filter(|l| !l.trim().is_empty())
+                    .take(a.limit.unwrap_or(usize::MAX))
+                    .map(serde_json::from_str)
+                    .collect::<std::result::Result<Vec<_>, _>>()?;
+                let show = std::io::stderr().is_terminal();
+                let score = lithium_bench::score_choices(&e, &a.model, &req, &all, &mut |n| {
+                    if show {
+                        eprint!("\r{n}/{} questions", all.len());
+                    }
+                })?;
+                if show {
+                    eprintln!();
+                }
+                Some(score)
+            }
+            None => None,
+        };
+        if self.json {
+            return print_json(&json!({"model": a.model, "text": text, "questions": questions}));
+        }
+        if let Some(t) = text {
+            println!(
+                "Text       {:.4} bits per byte, perplexity {:.3} ({} tokens)",
+                t.bits_per_byte, t.perplexity, t.tokens
+            );
+        }
+        if let Some(q) = questions {
+            println!(
+                "Questions  {:.1} % right, ±{:.1} points ({} of {})",
+                q.accuracy() * 100.0,
+                q.margin() * 100.0,
+                q.correct,
+                q.questions
+            );
+        }
+        Ok(())
+    }
+
     fn serve(&self, a: &ServeArgs) -> Result {
         let e = Arc::new(self.engine()?);
         self.ensure_installed(&e, &a.model)?;
@@ -656,6 +714,12 @@ fn print_stats(g: &Generation) {
         s.decode_tok_s(),
         process_memory().map_or("?".into(), |m| format_bytes(m.rss)),
     );
+    if s.drafted_tokens > 0 {
+        eprintln!(
+            "[drafts: {} of {} tokens were right]",
+            s.accepted_tokens, s.drafted_tokens
+        );
+    }
     if let Some(m) = &s.moe {
         eprintln!(
             "[expert cache: {:.1} % hits, {} read, {:.2} s waiting for storage]",

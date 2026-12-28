@@ -49,6 +49,8 @@ struct lth_ctx {
     lth_abort_fn abort = nullptr;
     void * abort_user = nullptr;
     std::vector<int32_t> ids;
+    std::vector<float> row;
+    std::vector<float> scores;
 };
 
 struct lth_sampler {
@@ -178,6 +180,27 @@ int layer_of(const char * name, const char * prefix) {
     return std::atoi(name + n + 1);
 }
 
+// Router scores behind a top-k node, averaged over the tokens. They are read before the next node
+// runs, so the allocator cannot have reused their memory. False if the graph has another shape.
+bool read_scores(lth_ctx * ctx, const ggml_tensor * topk) {
+    const ggml_tensor * sorted = topk->view_src;
+    const ggml_tensor * s = sorted && sorted->op == GGML_OP_ARGSORT ? sorted->src[0] : nullptr;
+    if (!s || s->type != GGML_TYPE_F32 || !ggml_is_contiguous(s) || ggml_nrows(s) != ggml_nrows(topk)) {
+        return false;
+    }
+    const size_t n = static_cast<size_t>(s->ne[0]);
+    const size_t rows = static_cast<size_t>(ggml_nrows(s));
+    ctx->row.resize(n * rows);
+    ctx->scores.assign(n, 0.0f);
+    ggml_backend_tensor_get(s, ctx->row.data(), 0, n * rows * sizeof(float));
+    for (size_t r = 0; r < rows; ++r) {
+        for (size_t e = 0; e < n; ++e) {
+            ctx->scores[e] += ctx->row[r * n + e] / static_cast<float>(rows);
+        }
+    }
+    return true;
+}
+
 // The scheduler asks about every node before computing it. Stopping at the top-k node of a layer
 // tells us which experts are about to be read.
 bool on_eval(ggml_tensor * t, bool ask, void * user) {
@@ -199,7 +222,9 @@ bool on_eval(ggml_tensor * t, bool ask, void * user) {
     for (size_t r = 0; r < rows; ++r) {
         ggml_backend_tensor_get(t, ctx->ids.data() + r * k, r * t->nb[1], k * sizeof(int32_t));
     }
-    return ctx->host.route(layer, ctx->ids.data(), ctx->ids.size(), ctx->host.user);
+    const bool scored = ctx->host.want_scores && read_scores(ctx, t);
+    return ctx->host.route(layer, ctx->ids.data(), ctx->ids.size(), scored ? ctx->scores.data() : nullptr,
+                           scored ? ctx->scores.size() : 0, ctx->host.user);
 }
 
 const char * expert_buft_name(ggml_backend_buffer_type_t) { return "Lithium_Experts"; }
@@ -354,6 +379,7 @@ void lth_model_get_info(const lth_model * m, lth_model_info * out) {
     out->size_bytes = llama_model_size(m->inner);
     out->has_encoder = llama_model_has_encoder(m->inner);
     out->has_decoder = llama_model_has_decoder(m->inner);
+    out->can_rewind = !llama_model_is_recurrent(m->inner) && !llama_model_is_hybrid(m->inner);
     out->n_expert = 0;
     char arch[64] = {}, value[32] = {};
     if (llama_model_meta_val_str(m->inner, "general.architecture", arch, sizeof(arch)) > 0) {

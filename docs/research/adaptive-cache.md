@@ -24,3 +24,16 @@ experts of the model.
 
 **Rule for the engine.** A method is built in only if it has at least 2 % fewer misses than LFRU on the average of every model, no
 single case is more than 1 % worse, and in real runs its own computing time is below a tenth of the time it saves.
+
+## Second plan, frozen before its test data
+
+Written on 2026-12-28 after the first round. The fixed forecast won on four models, but on one load of gpt-oss 20B LCNU without
+prompt statistics was clearly better. Tuning on the odd questions of all five models led to `Trust in prompts by log loss,
+memory 2000`: two forecasts, one that learns from prompts and one that does not, and the one that predicted single tokens
+better lately decides.
+
+**Test data.** Granite 4.0 H Tiny (three loads), a model that nobody has looked at, and the two gpt-oss loads whose even questions were not
+evaluated yet.
+
+**Expectation.** On the average of each model it closes at least as much of the gap as the fixed forecast minus 0.5 points, and more than
+LFRU and every rival from the first round. Otherwise the fixed forecast stays.

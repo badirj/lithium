@@ -238,7 +238,7 @@ fn evaluate(load: &Load, slots: usize, set: &str) -> Vec<String> {
 
     let mut rows: Vec<(String, u64)> = Vec::new();
     // The half-life of 16 is always there: it is what the others are compared with.
-    let all = ["all", "fixed", "final"].contains(&set);
+    let all = ["all", "fixed", "final", "final2"].contains(&set);
     let fixed: Vec<Run> = HALF_LIVES
         .iter()
         .filter(|&&h| all || h == 16.0)

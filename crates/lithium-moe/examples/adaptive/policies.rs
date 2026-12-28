@@ -32,6 +32,34 @@ pub fn candidates(load: &Load, slots: usize, set: &str) -> Vec<Box<dyn Policy>> 
         v.push(Box::new(Learned::new(load, Signals::Token)));
         v.push(Box::new(Learned::new(load, Signals::TokenAndNextUse)));
     }
+    if set == "final2" {
+        // The second frozen set: rivals of the first round, its winner, and the choice by log loss.
+        let fixed = Options {
+            half_lives: &[1.0, 4.0, 16.0, 64.0, 256.0],
+            start: Some(FROM_GRANITE),
+            rate: 0.0,
+            ..Options::default()
+        };
+        v.push(Box::new(Lru::new(load)));
+        v.push(Box::new(Arc::new(load, slots)));
+        v.push(Box::new(LeCar::new(load, slots)));
+        v.push(Box::new(Lcnu::new(load, false, 1.0)));
+        v.push(Box::new(Lcnu::new(load, false, 0.0)));
+        v.push(Box::new(Follow::new(load, slots, false)));
+        v.push(Box::new(Follow::new(load, slots, true)));
+        v.push(Box::new(Rate::new(load, 16.0, Batch::PerToken)));
+        v.push(Box::new(Shadow::new(load, slots, 2000.0, 0.01)));
+        v.push(Box::new(Forecast::new(
+            load,
+            Options {
+                start: None,
+                rate: 0.02,
+                ..fixed
+            },
+        )));
+        v.push(Box::new(Forecast::new(load, fixed)));
+        v.push(Box::new(Trust::new(load, slots, fixed, 2_000.0, false)));
+    }
     if set == "budget" {
         let learned = Options {
             half_lives: &[1.0, 4.0, 16.0, 64.0, 256.0],
@@ -49,6 +77,24 @@ pub fn candidates(load: &Load, slots: usize, set: &str) -> Vec<Box<dyn Policy>> 
             },
         ] {
             v.push(Box::new(Forecast::new(load, o)));
+        }
+    }
+    if set == "limit" {
+        let fixed = Options {
+            half_lives: &[1.0, 4.0, 16.0, 64.0, 256.0],
+            start: Some(FROM_GRANITE),
+            rate: 0.0,
+            ..Options::default()
+        };
+        v.push(Box::new(Lcnu::new(load, false, 0.0)));
+        v.push(Box::new(Forecast::new(load, fixed)));
+        for most in [0.0, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0] {
+            let batch = Batch::AtMost(most);
+            v.push(Box::new(Forecast::new(load, Options { batch, ..fixed })));
+        }
+        for memory in [2_000.0, 20_000.0] {
+            v.push(Box::new(Trust::new(load, slots, fixed, memory, false)));
+            v.push(Box::new(Trust::new(load, slots, fixed, memory, true)));
         }
     }
     if set == "lcnu" {
@@ -208,6 +254,8 @@ pub enum Batch {
     Share,
     /// Every token is a visit of its own.
     PerToken,
+    /// As `PerToken`, but the batch counts as no more than this many visits.
+    AtMost(f64),
 }
 
 /// Exponentially decayed use rate of every expert, in units of uses per visit (0 to 1).
@@ -237,10 +285,11 @@ impl Rate {
     }
     pub fn learn(&mut self, load: &Load, i: usize) {
         let e = &load.events[i];
-        let n = if self.batch == Batch::PerToken {
-            e.tokens
-        } else {
-            1.0
+        let n = match self.batch {
+            Batch::PerToken => e.tokens,
+            Batch::AtMost(_) if e.tokens == 1.0 => 1.0,
+            Batch::AtMost(most) => e.tokens.min(most),
+            Batch::AsOne | Batch::Share => 1.0,
         };
         let keep = self.decay.powf(n);
         // Weight of n visits in a row.
@@ -257,7 +306,7 @@ impl Rate {
         for (&k, &c) in e.keys.iter().zip(&e.counts) {
             self.rate[k] += match self.batch {
                 Batch::AsOne => weight,
-                Batch::Share | Batch::PerToken => weight * (c / e.tokens),
+                _ => weight * (c / e.tokens),
             };
         }
     }
@@ -273,6 +322,7 @@ impl Policy for Rate {
             Batch::AsOne => "",
             Batch::Share => ", share",
             Batch::PerToken => ", per token",
+            Batch::AtMost(_) => ", limited batches",
         };
         if self.half_life.is_infinite() {
             format!("LFU{batch}")
@@ -1097,6 +1147,9 @@ impl Policy for Forecast {
                 s += text;
             }
         }
+        if let Batch::AtMost(n) = o.batch {
+            s += &format!(" batch at most {n}");
+        }
         s
     }
     fn visit(&mut self, load: &Load, i: usize, _: &[usize]) {
@@ -1150,5 +1203,79 @@ impl Policy for Forecast {
             p
         };
         -(ahead as f64 + self.layers as f64 * (1.0 - p) / later.max(1e-4))
+    }
+}
+
+// ---------------------------------------------------------------- should prompts count?
+
+/// Two forecasts, one that learns from batches and one that does not. Models differ in how much the
+/// experts of a prompt say about those of the answer, so the better one is found while running.
+struct Trust {
+    with: Forecast,
+    without: Forecast,
+    /// Imaginary caches that follow one forecast each, to choose by misses instead of by log loss.
+    ghosts: Option<[Cache; 2]>,
+    keep: f64,
+    memory: f64,
+    /// Above 0: learning from batches was better lately.
+    lead: f64,
+    width: usize,
+}
+
+impl Trust {
+    fn new(load: &Load, slots: usize, o: Options, memory: f64, by_misses: bool) -> Self {
+        let batch = Batch::AtMost(0.0);
+        Self {
+            with: Forecast::new(load, o),
+            without: Forecast::new(load, Options { batch, ..o }),
+            ghosts: by_misses.then(|| [0, 1].map(|_| Cache::new(load.keys(), slots))),
+            keep: 0.5f64.powf(1.0 / memory),
+            memory,
+            lead: 0.0,
+            width: load.width,
+        }
+    }
+}
+
+impl Policy for Trust {
+    fn name(&self) -> String {
+        let by = if self.ghosts.is_some() {
+            "misses"
+        } else {
+            "log loss"
+        };
+        format!("Trust in prompts by {by}, memory {}", self.memory)
+    }
+    fn visit(&mut self, load: &Load, i: usize, missing: &[usize]) {
+        let e = &load.events[i];
+        self.lead *= self.keep;
+        if e.tokens == 1.0 && self.ghosts.is_none() {
+            for k in e.layer * self.width..(e.layer + 1) * self.width {
+                let loss = |f: &Forecast| {
+                    let p = f.chance[k].clamp(0.002, 0.998);
+                    -if e.keys.contains(&k) {
+                        p.ln()
+                    } else {
+                        (1.0 - p).ln()
+                    }
+                };
+                self.lead += loss(&self.without) - loss(&self.with);
+            }
+        }
+        self.with.visit(load, i, missing);
+        self.without.visit(load, i, missing);
+        if let Some([a, b]) = &mut self.ghosts {
+            let (ma, mb) = (a.missing(e), b.missing(e));
+            self.lead += mb.len() as f64 - ma.len() as f64;
+            a.admit(e, &ma, |k| self.with.score(k));
+            b.admit(e, &mb, |k| self.without.score(k));
+        }
+    }
+    fn score(&self, k: usize) -> f64 {
+        if self.lead >= 0.0 {
+            self.with.score(k)
+        } else {
+            self.without.score(k)
+        }
     }
 }

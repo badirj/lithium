@@ -1,6 +1,6 @@
 //! Policies under test. The ones that lost stay here, so that the comparison can be repeated.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 
 use crate::{Cache, Load, Policy};
 
@@ -79,7 +79,11 @@ pub fn candidates(load: &Load, slots: usize, set: &str) -> Vec<Box<dyn Policy>> 
             v.push(Box::new(Forecast::new(load, o)));
         }
         let start = Some(FROM_GRANITE);
-        let fixed = Options { start, rate: 0.0, ..learned };
+        let fixed = Options {
+            start,
+            rate: 0.0,
+            ..learned
+        };
         v.push(Box::new(Trust::new(load, slots, fixed, 2_000.0, false)));
     }
     if set == "limit" {
@@ -425,7 +429,7 @@ struct LeCar {
     lru: Lru,
     count: Vec<f64>,
     /// When and by which policy an expert was evicted.
-    ghost: HashMap<usize, (u8, f64)>,
+    ghost: BTreeMap<usize, (u8, f64)>,
     weight: f64,
     use_lru: bool,
     slots: f64,
@@ -437,7 +441,7 @@ impl LeCar {
         Self {
             lru: Lru::new(load),
             count: vec![0.0; load.keys()],
-            ghost: HashMap::new(),
+            ghost: BTreeMap::new(),
             weight: 0.5,
             use_lru: true,
             slots: slots as f64,

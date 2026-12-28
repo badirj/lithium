@@ -272,7 +272,12 @@ fn evaluate(load: &Load, slots: usize, set: &str) -> Vec<String> {
     }
     let mut chats: HashMap<String, String> = HashMap::new();
     let mut per_chat = |name: &str, r: &Run| {
-        let mut at: Vec<usize> = load.parts.iter().map(|p| p.0).filter(|&i| i > from).collect();
+        let mut at: Vec<usize> = load
+            .parts
+            .iter()
+            .map(|p| p.0)
+            .filter(|&i| i > from)
+            .collect();
         at.push(n);
         let misses = at.windows(2).map(|w| count(r, w[0], w[1]).to_string());
         chats.insert(name.into(), misses.collect::<Vec<_>>().join(","));

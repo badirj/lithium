@@ -30,4 +30,7 @@ work yet.
 - Can precision that depends only on the input, not on the state of the cache, save reads and stay reproducible?
 - Is a ternary model better than a 4-bit model of the same size, per byte and per joule?
 - Which share of memory should go to the KV cache and which to experts?
-- Do frequency-based policies also win for models with more than 64 experts per layer? With 64 they do.
+- Why do the experts of a prompt say much about those of the answer for some models and languages, and less for others? The
+  cache measures it while running, we do not know the reason.
+- How many reads at once are best on each kind of storage, and can that be learned while running? We use four.
+- Do use rates that are saved between runs help the first chat?

@@ -185,9 +185,16 @@ mod os {
         // SAFETY: the range is inside the caller's reservation.
         unsafe { replace(p, len, libc::PROT_NONE) }
     }
+    /// The memory may belong to an allocator, so its mapping stays as it is where that is possible.
     pub unsafe fn discard(p: *mut u8, len: usize) -> io::Result<()> {
         // SAFETY: the caller guarantees that nobody needs the contents.
-        unsafe { replace(p, len, libc::PROT_READ | libc::PROT_WRITE) }
+        #[cfg(not(target_vendor = "apple"))]
+        return check(unsafe { libc::madvise(p.cast(), len, libc::MADV_DONTNEED) });
+        // SAFETY: as above.
+        #[cfg(target_vendor = "apple")]
+        unsafe {
+            replace(p, len, libc::PROT_READ | libc::PROT_WRITE)
+        }
     }
     pub unsafe fn release(p: *mut u8, size: usize) {
         // SAFETY: the caller passes a whole reservation.

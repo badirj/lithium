@@ -5,6 +5,10 @@ before 1.0, minor versions may break APIs.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+Models that stream their experts start sooner and keep a fixed memory limit. Still experimental, and not tested on a phone.
+
 ### Added
 
 - Save a conversation to a file and continue it after a restart, with the same answers: `Session::save` and `restore` in Rust, C, Kotlin, Swift and
@@ -28,7 +32,8 @@ before 1.0, minor versions may break APIs.
 
 - Streamed models load without reading their experts: 0.7 instead of 5 seconds for Granite 1B on a SATA SSD.
 - Memory that a session has reserved but does not use yet is lent to the expert cache. `--expert-cache` is now the smallest size, not the largest.
-- Prompts of streamed models are read in steps of up to 2048 tokens instead of 256 to 512, if memory allows.
+- Prompts of streamed models are read in steps of up to 2048 tokens instead of 256 to 512, if memory allows. Granite 1B in 600 MiB
+  answered a prompt of 1900 tokens after 9.1 seconds; the build before these changes needed 20.1 ([measurements](docs/benchmarks/README.md#the-same-memory-used-better)).
 - While some experts are read, ggml already computes with those that are there.
 - `SessionConfig` has a new field `reserved`, and the `Session` trait the methods `save` and `restore`.
 - `moe simulate` measures cache sizes as a share of all experts of the model, not of those that the trace used. In its JSON,
@@ -43,6 +48,16 @@ before 1.0, minor versions may break APIs.
 - Models with `IQ3_XXS` tensors, which includes many 2 and 3-bit files, were refused as corrupt. A test now compares all
   tensor sizes with ggml.
 - The KV cache of hybrid models was estimated as if every layer had one.
+
+### Known limits
+
+- Not tested on a physical phone or iPhone. iOS code has never run.
+- Streaming: CPU only, one session per model, single-file GGUF.
+- 36 MiB of the limit stay unused, so that it also holds for larger models. When the text nearly fills a context of 2048, Granite 1B in
+  600 MiB therefore generates 7 % slower than the build before these changes.
+- Automated tests cover two models: Qwen3 0.6B and Granite 3.1 1B A400M. OLMoE 1B 7B was measured by hand-started experiments.
+- A saved conversation can be read by anyone who has the file, and only fits the same model and version of the backend.
+- x86-64 binaries need AVX2 (for Android emulators SSE 4.2); ARM64 binaries need dot-product and half-precision instructions.
 
 ## [0.1.0] - 2026-12-28
 

@@ -12,7 +12,7 @@ it measures the device, plans a configuration and explains it, keeps every model
 ledger, and streams the experts of mixture-of-experts (MoE) models from storage when they do not
 fit in RAM.
 
-> **Status: 0.1, experimental.** It works on desktop CPUs and is tested on every commit on Linux,
+> **Status: 0.2, experimental.** It works on desktop CPUs and is tested on every commit on Linux,
 > macOS and Windows. Android and iOS builds are produced in CI. **No physical phone has been tested
 > yet**, so there are no phone performance claims here. See [what works](#what-works).
 

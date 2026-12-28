@@ -96,4 +96,6 @@ jobs:
           # The section of this version in the changelog is the release note.
           awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
           test -s notes.md
+          # Release pages break lines where the file does, and have no folder for relative links.
+          sed -i -E -e ':a;N;$!ba;s/\n  +/ /g' -e "s#\]\((docs|crates|sdk|scripts|lab)/#](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/\1/#g" notes.md
           gh release create "$GITHUB_REF_NAME" files/* --title "Lithium $GITHUB_REF_NAME" --notes-file notes.md --verify-tag

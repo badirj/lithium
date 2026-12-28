@@ -26,6 +26,8 @@ Windows without Visual Studio: see `scripts/env.sh`.
 - A claim about speed or memory comes with numbers from `scripts/compare_llama.py` or `lithium bench`,
   including the JSON, and says what the machine was. Report experiments that failed, too.
 - Every `unsafe` block says why it is sound. New dependencies need a reason.
+- After a change to threads, `unsafe` code or the C++ shim, run the `sanitizers` experiment on your branch:
+  `gh workflow run experiments.yml --ref BRANCH -f experiment=sanitizers`.
 - Expensive decisions get a record in `docs/adr`.
 - Do not patch `third_party/llama.cpp`. Send improvements upstream.
 

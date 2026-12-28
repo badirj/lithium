@@ -79,6 +79,8 @@ refused. See [ADR 9](adr/0009-save-conversations-as-backend-state.md).
 ## Safety
 
 `unsafe` is confined to OS calls, the arena and the FFI crates, and every block states why it is
-sound. Panics and C++ exceptions do not cross language borders. GGUF files are untrusted input: the
-reader is tested with truncations and random mutations. llama.cpp parses the file again with its own
-code, so a model file still deserves the trust you give a program.
+sound. The `sanitizers` experiment runs the tests with real models under ThreadSanitizer and
+AddressSanitizer on Linux; it is started by hand. Panics and C++ exceptions do not cross language
+borders. GGUF files are untrusted input: the reader is tested with truncations and random mutations.
+llama.cpp parses the file again with its own code, so a model file still deserves the trust you give
+a program.

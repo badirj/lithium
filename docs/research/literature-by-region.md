@@ -19,7 +19,7 @@ Reports that did not know of each other named the same few ideas. We measured ea
 | Idea | Who points to it | What we did |
 |---|---|---|
 | Read a prompt in fewer, larger steps, because each step touches nearly all experts | Seoul (Layered Prefill), Huawei (MoE-CORE), llama.cpp #33946 and #35007 | **Built.** First token 1.6 to 2.3 times sooner, together with the next one |
-| Lend memory that is reserved for the conversation, but not used yet, to the experts | Nokia (WiSP), San Diego (VAMP), Colombo (Write, Return, Reserve), Budgeting Bytes | **Built.** With a large context, 3.0 times faster in the same memory |
+| Lend memory that is reserved for the conversation, but not used yet, to the experts | Nokia (WiSP), San Diego (VAMP), Colombo (Write, Return, Reserve), Budgeting Bytes | **Built.** With a large context, 2.8 times faster in the same memory |
 | Compute with the tensors that are here while others are read | MIPT and Yandex, ds4, BigMoeOnEdge, llama.cpp #23324 | **Built.** 4 % here; phones should gain more, not measured |
 | Do not read the experts when loading | REAP (Edinburgh), ServerlessLLM (Edinburgh) | **Built.** Loading takes 0.7 instead of 5 seconds |
 | Save the state of a conversation and continue later | Keio (Distributed Prompt Caching), Persistent Q4 KV | **Built**, with a checksum as proposed at the Institute of Science Tokyo |

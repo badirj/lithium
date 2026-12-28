@@ -105,22 +105,24 @@ With all experts resident, streaming mode runs at the speed of plain loading (43
 
 Four changes of 2026-12-28 for streamed experts: they are no longer read while loading; memory that the conversation does not need yet is lent to the
 expert cache; prompts are read in larger steps; and ggml computes with the tensors that are there while others are read. Same limit for everything
-(`--memory`), the planner of each version divides it, order A B B A, quiet machine, mean of two runs that differed by 6 % at most:
+(`--memory`), the planner of each version divides it, order A B B A, quiet machine, mean of two runs. They differed by 7 % at most, the load time of the old version once by 19 %:
 
 | Granite 1B, 64 new tokens | Load | First token | Decode tok/s | Read | Peak RSS |
 |---|---:|---:|---:|---:|---:|
-| 600 MiB, context 2048, prompt 1900: before | 4.8 s | 20.0 s | 5.54 | 4.64 GB | 596 MiB |
-| after | 0.7 s | **9.0 s** | 5.83 | 2.44 GB | 598 MiB |
-| 600 MiB, context 8192, prompt 400: before | 5.0 s | 7.0 s | 2.41 | 5.91 GB | 597 MiB |
-| after | 0.7 s | **4.3 s** | **7.27** | 2.13 GB | 588 MiB |
-| 450 MiB, context 2048, prompt 1900: before | 4.6 s | 24.6 s | 2.82 | 7.82 GB | 453 MiB |
-| after | 0.7 s | **10.7 s** | 3.09 | 4.90 GB | 450 MiB |
+| 600 MiB, context 2048, prompt 1900: before | 5.2 s | 20.1 s | **5.57** | 4.64 GB | 596 MiB |
+| after | 0.7 s | **9.1 s** | 5.19 | 2.69 GB | 580 MiB |
+| 600 MiB, context 8192, prompt 400: before | 4.7 s | 6.8 s | 2.42 | 5.91 GB | 598 MiB |
+| after | 0.7 s | **4.3 s** | **6.67** | 2.28 GB | 575 MiB |
+| 450 MiB, context 2048, prompt 1900: before | 4.8 s | 24.5 s | 2.82 | 7.82 GB | 454 MiB |
+| after | 0.7 s | **10.9 s** | 2.84 | 5.25 GB | 433 MiB |
 
-- An earlier round, with other programs running, was slower for both versions; the ratios were 1.6 to 2.7 for the first token and 1.0 to 3.1 for decoding.
-- A large context now costs little: 7.9 tokens/s with 2048 and 7.6 with 8192, one run each, same prompt of 400 tokens. The advantage shrinks as the conversation fills the context.
-- On Windows, *private* memory grew from 640 to 789 MiB in the first case and from 645 to 906 in the second. It counts address space that has been promised to the process, also where pages were given back. It does not occupy RAM.
+- **The first row generates 7 % slower than before.** There the text nearly fills the context, so little memory is left to lend, and we now keep 36 MiB back
+  so that the limit also holds for [larger models](#a-larger-model-olmoe). With the 24 MiB of an earlier build it was 5.83 tokens/s, but 598 of 600 MiB.
+- That earlier build was measured twice, once with other programs running. The first token was 1.6 to 2.7 times as fast as before in all rounds.
+- A large context now costs little: 6.8 and 7.0 tokens/s with 2048, 6.6 and 6.7 with 8192, same prompt of 400 tokens. The advantage shrinks as the conversation fills the context.
+- On Windows, *private* memory grew from 640 to 767 MiB in the first case and from 645 to 893 in the second. It counts address space that has been promised to the process, also where pages were given back. It does not occupy RAM.
 
-What each change does alone, 400 MiB for experts, measured one after the other:
+What each change does alone, 400 MiB for experts, measured one after the other while they were written, with 24 MiB or less kept back:
 
 | Change | Measured | Before | After |
 |---|---|---:|---:|
@@ -139,8 +141,8 @@ About 1200 tokens of text, then a question. Seconds from starting the program to
 
 | | Read again | Restored from a file | File |
 |---|---:|---:|---:|
-| Granite 1B, streamed in 600 MiB | 8.9 to 10.1 s | 3.8 to 4.4 s | 34.5 MB |
-| Qwen3 0.6B in RAM | 3.1 to 3.8 s | 1.3 s | 138.6 MB (16-bit KV) |
+| Granite 1B, streamed in 600 MiB | 9.1 to 9.4 s | 3.8 to 4.2 s | 34.5 MB |
+| Qwen3 0.6B in RAM | 3.0 to 4.0 s | 1.3 s | 138.6 MB (16-bit KV) |
 
 The system had the saved file in its cache; from this SSD it would take up to 0.9 s more. With streamed experts most of the rest is filling the empty expert cache.
 
@@ -199,6 +201,32 @@ so differences below about 15 % mean little. Decode tokens/s, mean (lowest to hi
 
 A 4 GB model thus runs in 1.5 GB, slowly. The gain over the page cache is smaller than with Granite. One likely
 reason, not tested: OLMoE's experts are about four times larger, so single page reads waste less.
+
+[The changes of 2026-12-28](#the-same-memory-used-better) with this model, before → after, for a context of 2048 / 8192. Two runs per version in the order
+A B B A on hosted machines with 4 threads. Each pair ran on one machine, but the x86-64 pairs on different ones, so compare only the numbers around an arrow.
+
+| Prompt of 1900 tokens, then 48 new ones | First token, s | Decode tok/s | Read, GB | Peak RSS, MiB |
+|---|---:|---:|---:|---:|
+| x86-64, 1500 MiB | 61.4 → 17.5 / 84.8 → 20.0 | 1.74 → 1.72 / 1.41 → 1.52 | 34.3 → 14.7 / 36.3 → 14.7 | 1501 → 1482 / 1500 → 1482 |
+| x86-64, 2500 MiB | 44.8 → 16.0 / 61.7 → 21.2 | 3.74 → 3.77 / 2.09 → 2.44 | 20.7 → 8.9 / 22.5 → 9.0 | 2491 → 2473 / 2491 → 2471 |
+| ARM64, 1500 MiB | 80.9 → 50.3 / 78.2 → 47.9 | 1.76 → 1.76 / 1.63 → 1.76 | 34.3 → 14.8 / 36.3 → 14.8 | 1499 → 1479 / 1498 → 1479 |
+| ARM64, 2500 MiB | 70.2 → 50.2 / 74.9 → 53.1 | 3.74 → 3.79 / 3.31 → 3.73 | 20.8 → 8.9 / 22.5 → 9.0 | 2489 → 2469 / 2488 → 2469 |
+
+| Three recorded chats, 384 new tokens | Prompts, s | Decoding, s | Read, GB | Peak RSS, MiB |
+|---|---:|---:|---:|---:|
+| x86-64, 1500 MiB | 86.7 → 65.8 / 49.8 → 37.4 | 308 → 279 / 208 → 164 | 96.2 → 85.1 / 106.5 → 83.3 | 1502 → 1495 / 1501 → 1495 |
+| x86-64, 2500 MiB | 26.0 → 20.6 / 32.1 → 23.8 | 67.2 → 58.7 / 89.0 → 66.8 | 44.0 → 37.4 / 50.0 → 37.4 | 2492 → 2484 / 2492 → 2484 |
+| ARM64, 1500 MiB | 52.1 → 39.0 / 54.5 → 38.9 | 193 → 177 / 212 → 177 | 99.4 → 88.5 / 108.2 → 88.5 | 1499 → 1491 / 1499 → 1491 |
+| ARM64, 2500 MiB | 36.4 → 28.5 / 38.8 → 29.0 | 83.6 → 70.8 / 95.4 → 70.9 | 46.8 → 39.3 / 52.7 → 39.4 | 2489 → 2480 / 2490 → 2480 |
+
+- The first token of a long prompt came 2.8 to 4.3 times sooner on x86-64 and 1.4 to 1.6 times on ARM64, probably
+  because computing takes a larger part of the time there.
+- In chats, prompts took 21 to 29 % less time and decoding 9 to 26 % less. A context of 8192 is now as fast as one of 2048
+  (ARM64 rows, always the same kind of machine).
+- The runs of a pair differed by at most 1 % in chats. In the prompt test seven of the 32 values are means of runs that differed by 10 to 25 %.
+- The new version stayed below its limit in all 32 runs. The old one exceeded 1500 MiB by up to 2.1 MiB on x86-64.
+- The texts of the chats differ between the versions, because [larger steps change the last digits](#batches-change-the-last-digits), and one old run was 7 tokens shorter.
+  Within a version they are equal.
 
 ## Expert cache policies
 

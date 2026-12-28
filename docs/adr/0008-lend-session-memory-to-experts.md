@@ -7,7 +7,7 @@ storage. A fixed split is wrong at one end of the conversation or at the other.
 **Decision.** With streamed experts, the session lends its unused memory to the expert cache:
 
 - the KV cells after the text, the compute memory that the last batch did not touch, and the part of the planner's estimate that
-  the buffers did not need, minus 36 MiB for what we cannot see;
+  the buffers did not need. 36 MiB of the sum stay back for what we cannot see;
 - before each batch the cache gives back what the batch can touch, and evicts experts for it;
 - the operating system gets the pages back (`DiscardVirtualMemory`, `madvise`, or a new mapping on Apple systems), only where nothing is stored.
 

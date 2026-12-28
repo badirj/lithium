@@ -92,6 +92,11 @@ Seven surveys by region, then the best ideas in the order of what they could win
   Windows named the line: llama.cpp describes its build in one shared string that it rewrites at every call. Our new check of saved conversations asked for it
   at every load, so two models that loaded at the same time corrupted the heap. A test with eight threads failed three times out of three without the fix. Two lessons: a crash
   that does not repeat is still a bug, and a shell can switch off the crash dumps of the programs that it starts (`CREATE_DEFAULT_ERROR_MODE` switches them on again).
+- **A checker that finds nothing must first find something.** All tests with real models now also run under ThreadSanitizer and AddressSanitizer, C++ included
+  (`sanitizers` in the Experiments workflow), without a report. To trust that, we put the bug above back on a temporary branch: ThreadSanitizer
+  named the function, AddressSanitizer stayed silent and only the new test failed. So a clean run says something about races, and less about what
+  they destroy. The very first run failed because of us: we had changed how much memory is lent and pushed before running all tests.
+- **The safety margin has a price.** 36 instead of 24 MiB kept back cost 8 to 11 % of the decoding speed of Granite in 450 and 600 MiB. We keep it: a limit that holds only for small models is not a limit.
 - **Our first rule for prompt steps was too careful.** It allowed the compute memory a third of the cache. Measured with equal total memory, equal shares were better.
 - **We compared two changes at once without noticing.** The older program had another default cache policy, which made the new one look much better than it was. All comparisons were repeated with the same policy.
 - **One text edit silently failed** and we measured an unchanged program. The identical byte counts gave it away. Now each build is checked for the new behaviour first.

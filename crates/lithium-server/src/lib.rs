@@ -5,18 +5,23 @@
 //! Without an API key it also insists on a local `Host`, which stops pages that point their own
 //! domain at 127.0.0.1 (DNS rebinding).
 
+mod documents;
+
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use lithium_core::{
-    ChatMessage, Engine, Error, FinishReason, GenerateOptions, Generation, LoadedModel,
-    SamplingParams, Session,
+    CancelToken, ChatMessage, Engine, Error, FinishReason, GenerateOptions, Generation,
+    LoadedModel, SamplingParams, Session,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
 use tiny_http::{Header, Method, Request, Response, Server};
+
+use documents::Documents;
+pub use documents::DocumentsConfig;
 
 const MAX_BODY: u64 = 8 << 20;
 
@@ -26,6 +31,8 @@ pub enum ServerError {
     Bind(String, String),
     #[error(transparent)]
     Engine(#[from] Error),
+    #[error("documents: {0}")]
+    Documents(#[from] lithium_documents::Error),
 }
 
 #[derive(Clone, Debug)]
@@ -35,6 +42,8 @@ pub struct ServerConfig {
     pub api_key: Option<String>,
     /// Connections served at the same time. Generations still run one after another.
     pub workers: usize,
+    /// Answer questions about documents, with a page for it.
+    pub documents: Option<DocumentsConfig>,
 }
 
 struct Shared {
@@ -42,6 +51,12 @@ struct Shared {
     model: Arc<LoadedModel>,
     /// One KV cache. Requests queue here; prefix reuse makes multi-turn chats cheap.
     session: Mutex<Session>,
+    /// Requests that wait for the session. Preparing documents makes way for them.
+    waiting: AtomicU64,
+    /// Whether documents are being prepared at this moment, and how to interrupt it.
+    preparing: Mutex<bool>,
+    cancel: CancelToken,
+    documents: Option<Documents>,
     api_key: Option<String>,
     /// Accept only requests addressed to this machine by a local name.
     local_only: bool,
@@ -140,7 +155,12 @@ impl ApiServer {
         model: Arc<LoadedModel>,
         config: &ServerConfig,
     ) -> Result<Self, ServerError> {
-        let session = Mutex::new(model.session()?);
+        let session = model.session()?;
+        let documents = config
+            .documents
+            .as_ref()
+            .map(|c| Documents::open(c, &model))
+            .transpose()?;
         let http = Server::http(&config.address)
             .map_err(|e| ServerError::Bind(config.address.clone(), e.to_string()))?;
         let loopback = http
@@ -152,7 +172,11 @@ impl ApiServer {
             shared: Arc::new(Shared {
                 engine,
                 model,
-                session,
+                cancel: session.cancel_token(),
+                session: Mutex::new(session),
+                waiting: AtomicU64::new(0),
+                preparing: Mutex::new(false),
+                documents,
                 api_key: config.api_key.clone(),
                 local_only: loopback && config.api_key.is_none(),
                 next_id: AtomicU64::new(1),
@@ -174,10 +198,17 @@ impl ApiServer {
     /// Serve until stopped.
     pub fn run(&self) {
         std::thread::scope(|s| {
+            if let Some(d) = &self.shared.documents {
+                d.start();
+                s.spawn(|| self.shared.prepare(d));
+            }
             for _ in 0..self.workers {
                 s.spawn(|| {
                     while let Ok(req) = self.http.recv() {
                         self.shared.handle(req);
+                    }
+                    if let Some(d) = &self.shared.documents {
+                        d.stop();
                     }
                 });
             }
@@ -215,9 +246,9 @@ fn is_local(host: &str) -> bool {
             .is_ok_and(|a| a.is_loopback())
 }
 
-/// A page to try the model and watch its memory. It holds no data itself.
-fn demo(req: Request) {
-    let mut r = Response::from_string(include_str!("demo.html"));
+/// A page that holds no data itself.
+fn page(req: Request, html: &str) {
+    let mut r = Response::from_string(html);
     for (k, v) in [
         ("Content-Type", "text/html; charset=utf-8"),
         (
@@ -232,6 +263,39 @@ fn demo(req: Request) {
     }
 }
 
+/// The type a POST must have. A web page cannot send either of them to another site without asking first.
+fn type_for(path: &str) -> &'static str {
+    match path {
+        "/v1/lithium/documents" => "application/octet-stream",
+        _ => "application/json",
+    }
+}
+
+/// Server-sent events in a chunked response.
+struct Events(Box<dyn Write + Send>);
+
+impl Events {
+    fn begin(req: Request) -> Option<Self> {
+        let mut out = req.into_writer();
+        let head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nTransfer-Encoding: chunked\r\n\r\n";
+        out.write_all(head.as_bytes()).ok()?;
+        Some(Self(out))
+    }
+
+    /// False means that the client is gone.
+    fn send(&mut self, v: &str) -> bool {
+        // One HTTP chunk per event: "data: ", the value and two line ends.
+        write!(self.0, "{:x}\r\ndata: {v}\n\n\r\n", v.len() + 8)
+            .and_then(|()| self.0.flush())
+            .is_ok()
+    }
+
+    /// The empty chunk ends the response; the connection stays open for the next request.
+    fn end(mut self) {
+        let _ = self.0.write_all(b"0\r\n\r\n").and_then(|()| self.0.flush());
+    }
+}
+
 /// Compare without revealing through timing how much of the key matched.
 fn same_key(a: &str, b: &str) -> bool {
     a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0, |x, (a, b)| x | (a ^ b)) == 0
@@ -240,11 +304,22 @@ fn same_key(a: &str, b: &str) -> bool {
 impl Shared {
     fn handle(&self, mut req: Request) {
         if req.method() == &Method::Get && req.url() == "/" && self.api_key.is_none() {
-            return demo(req);
+            return match self.documents {
+                Some(_) => page(req, include_str!("documents.html")),
+                None => page(req, include_str!("demo.html")),
+            };
         }
         let path = req.url().split('?').next().unwrap_or("").to_owned();
         tracing::debug!("{} {path}", req.method());
-        let result = self.check(&req, &path).and_then(|()| {
+        let checked = self.check(&req, &path);
+        if let (Some(d), Some(rest)) = (&self.documents, path.strip_prefix("/v1/lithium/documents"))
+        {
+            return match checked {
+                Ok(()) => self.documents(d, req, rest),
+                Err(e) => Self::fail(req, e),
+            };
+        }
+        let result = checked.and_then(|()| {
             Ok(match (req.method(), path.as_str()) {
                 (Method::Get, "/health") => Some(json!({"status": "ok"})),
                 (Method::Get, "/v1/models") => Some(self.models()),
@@ -306,31 +381,53 @@ impl Shared {
             }
         }
         if *req.method() == Method::Post
-            && !header(req, "Content-Type").is_some_and(|c| c.starts_with("application/json"))
+            && !header(req, "Content-Type").is_some_and(|c| c.starts_with(type_for(path)))
         {
             return Err(ApiError(
                 415,
                 "invalid_request_error",
-                "Content-Type must be application/json".into(),
+                format!("Content-Type must be {}", type_for(path)),
             ));
         }
         Ok(())
     }
 
-    fn body(req: &mut Request) -> Result<Body, ApiError> {
-        let bad = |m: String| ApiError(400, "invalid_request_error", m);
-        let mut text = Vec::new();
+    /// The session, for a request. Stops preparing documents if that is what it is busy with.
+    fn session(&self) -> MutexGuard<'_, Session> {
+        self.waiting.fetch_add(1, Ordering::AcqRel);
+        // The lock is held until the cancellation is out, so that it cannot hit a later request.
+        let preparing = self
+            .preparing
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if *preparing {
+            self.cancel.cancel();
+        }
+        drop(preparing);
+        let s = self.session.lock().unwrap_or_else(PoisonError::into_inner);
+        self.waiting.fetch_sub(1, Ordering::AcqRel);
+        s
+    }
+
+    fn bytes(req: &mut Request, limit: u64) -> Result<Vec<u8>, ApiError> {
+        let mut data = Vec::new();
         req.as_reader()
-            .take(MAX_BODY + 1)
-            .read_to_end(&mut text)
-            .map_err(|e| bad(e.to_string()))?;
-        if text.len() as u64 > MAX_BODY {
+            .take(limit + 1)
+            .read_to_end(&mut data)
+            .map_err(|e| ApiError(400, "invalid_request_error", e.to_string()))?;
+        if data.len() as u64 > limit {
             return Err(ApiError(
                 413,
                 "invalid_request_error",
                 "body too large".into(),
             ));
         }
+        Ok(data)
+    }
+
+    fn body(req: &mut Request) -> Result<Body, ApiError> {
+        let bad = |m: String| ApiError(400, "invalid_request_error", m);
+        let text = Self::bytes(req, MAX_BODY)?;
         let b: Body = serde_json::from_slice(&text).map_err(|e| bad(e.to_string()))?;
         if b.n.is_some_and(|n| n != 1) {
             return Err(bad("only n = 1 is supported".into()));
@@ -382,7 +479,7 @@ impl Shared {
                 "start the server with --embeddings".into(),
             ));
         }
-        let mut s = self.session.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut s = self.session();
         let data = input
             .iter()
             .enumerate()
@@ -427,7 +524,7 @@ impl Shared {
         };
         let id = format!("lithium-{}", self.next_id.fetch_add(1, Ordering::Relaxed));
         let created = now().0;
-        let mut session = self.session.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut session = self.session();
         let usage = |g: &Generation| {
             json!({
                 "prompt_tokens": g.stats.prompt_tokens,
@@ -483,36 +580,26 @@ impl Shared {
                 "choices": [choice],
             })
         };
-        let mut out = req.into_writer();
-        let head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nTransfer-Encoding: chunked\r\n\r\n";
-        if out.write_all(head.as_bytes()).is_err() {
+        let Some(mut out) = Events::begin(req) else {
             return Ok(None);
-        }
-        // A failed write means that the client is gone, which stops the generation.
-        let mut send = |v: &str| -> bool {
-            // One HTTP chunk per event: "data: ", the value and two line ends.
-            write!(out, "{:x}\r\ndata: {v}\n\n\r\n", v.len() + 8)
-                .and_then(|()| out.flush())
-                .is_ok()
         };
         let result = session.generate(&prompt, &opts, &mut |t| {
-            send(&chunk(Some(t), None).to_string())
+            out.send(&chunk(Some(t), None).to_string())
         });
         match result {
             Ok(g) => {
                 let mut last = chunk(None, Some(reason(g.finish)));
                 last["usage"] = usage(&g);
-                let _ = send(&last.to_string()) && send("[DONE]");
+                let _ = out.send(&last.to_string()) && out.send("[DONE]");
             }
             Err(e) => {
-                send(
+                out.send(
                     &json!({"error": {"type": "inference_error", "message": e.to_string()}})
                         .to_string(),
                 );
             }
         }
-        // The empty chunk ends the response; the connection stays open for the next request.
-        let _ = out.write_all(b"0\r\n\r\n").and_then(|()| out.flush());
+        out.end();
         Ok(None)
     }
 }

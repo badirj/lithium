@@ -260,6 +260,13 @@ struct ServeArgs {
     /// Serve /v1/embeddings (the model then needs to be an embedding model).
     #[arg(long)]
     embeddings: bool,
+    /// Answer questions about your documents (.pdf, .docx, .txt, .md) on a page of their own. Text and
+    /// prepared states stay in `documents` in Lithium's directory until you delete them there.
+    #[arg(long, conflicts_with = "embeddings")]
+    documents: bool,
+    /// Most disk space for prepared states of documents.
+    #[arg(long, value_parser = parse_bytes, default_value = "2G", requires = "documents")]
+    documents_cache: u64,
     #[command(flatten)]
     config: ConfigArgs,
 }

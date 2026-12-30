@@ -17,6 +17,7 @@ use serde::Serialize;
 use crate::saved::{self, Key};
 use crate::session::Session;
 use crate::{Error, Result};
+use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug)]
 pub struct EngineConfig {
@@ -116,6 +117,14 @@ impl LoadedModel {
             backend: self.backend.clone(),
             kv_type: self.plan.session.kv_type,
         })
+    }
+
+    /// A short name for everything a saved session depends on: model file, backend and type of the KV
+    /// cache. A session can only be restored if this did not change.
+    pub fn state_key(&self) -> Result<String> {
+        let k = self.key()?;
+        let text = format!("{} {} {:?}", k.model, k.backend, k.kv_type);
+        Ok(format!("{:x}", Sha256::digest(text))[..16].into())
     }
 
     pub(crate) fn busy(&self) -> Busy<'_> {

@@ -63,6 +63,7 @@ fn api() {
         address: "127.0.0.1:0".into(),
         api_key: Some("k".into()),
         workers: 2,
+        documents: None,
     };
     let server = ApiServer::bind(engine, model, &config).unwrap();
     let (stop, c) = (server.stopper(), Client(server.address()));

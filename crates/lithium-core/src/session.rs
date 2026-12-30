@@ -207,6 +207,18 @@ impl Session {
         Ok(())
     }
 
+    /// How many tokens at the start of `prompt` are in the KV cache, and whether the cache holds more than
+    /// those. Backends that cannot rewind have to read a prompt again if it does.
+    pub fn cached(&self, prompt: &[Token]) -> (usize, bool) {
+        let n = self
+            .cached
+            .iter()
+            .zip(prompt)
+            .take_while(|(a, b)| a == b)
+            .count();
+        (n, n < self.cached.len())
+    }
+
     /// Forget the conversation and the KV cache.
     pub fn reset(&mut self) {
         self.history.clear();
@@ -303,12 +315,7 @@ impl Session {
         }
         self.inner.set_sampling(&opts.sampling)?;
 
-        let common = self
-            .cached
-            .iter()
-            .zip(prompt)
-            .take_while(|(a, b)| a == b)
-            .count();
+        let common = self.cached(prompt).0;
         // The last prompt token is always evaluated, because its logits are needed.
         let mut keep = common.min(prompt.len() - 1);
         if keep < self.cached.len() && !self.inner.truncate(keep as u32) {

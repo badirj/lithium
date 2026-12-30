@@ -13,7 +13,7 @@ use lithium_core::{
     SamplingParams, Session, hardware,
 };
 use lithium_moe::sim::{Trace, simulate, simulate_optimal, simulate_prediction};
-use lithium_server::{ApiServer, ServerConfig};
+use lithium_server::{ApiServer, DocumentsConfig, ServerConfig};
 use serde::Serialize;
 use serde_json::json;
 
@@ -602,6 +602,7 @@ impl App {
         let mut req = self.request(&e, &a.model, &a.config);
         req.embeddings = a.embeddings;
         let model = e.load(&a.model, &req)?;
+        let home = e.config().home.clone();
         let api_key = std::env::var("LITHIUM_API_KEY")
             .ok()
             .filter(|k| !k.is_empty());
@@ -620,6 +621,10 @@ impl App {
                 address: a.address.clone(),
                 api_key,
                 workers: 4,
+                documents: a.documents.then(|| DocumentsConfig {
+                    dir: home.join("documents"),
+                    cache_bytes: a.documents_cache,
+                }),
             },
         )?;
         println!("API   http://{}/v1", server.address());

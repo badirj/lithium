@@ -19,6 +19,8 @@ thiserror.workspace = true
 tracing.workspace = true
 tiny_http.workspace = true
 lithium-core.workspace = true
+lithium-documents.workspace = true
+sha2.workspace = true
 
 [dev-dependencies]
 tempfile = "3"

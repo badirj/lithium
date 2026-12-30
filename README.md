@@ -141,18 +141,31 @@ All commands take `--json`, `--memory 900M` (a limit for everything models use) 
 ./lithium serve qwen3-0.6b --documents   # then open http://127.0.0.1:8088
 ```
 
-Add PDF, Word (`.docx`), text or Markdown files on the page and ask. Every answer shows the passage and the page it comes from. Nothing leaves the
+**New, and not in release 0.2.1:** until the next one, [build from source](#build-from-source).
+
+Add PDF, Word (`.docx`), text or Markdown files on the page and ask. Every answer shows the passage it comes from, and in PDF files the page. Nothing leaves the
 computer, and no GPU is needed.
 
 Reading is slow on a CPU, so Lithium reads each section **once, ahead of time**, and keeps the model's state on disk. Answers then start at once, also after a
 restart, and they are the same as after reading the section again.
-@@NUMBERS@@
+
+Seconds to the first word, right after a restart, on an Intel i5-10400F without a GPU, median of 6 questions:
+
+| Model | Section read when asked | Read ahead by Lithium | llama.cpp, states saved by hand |
+|---|---:|---:|---:|
+| Qwen3.5 0.8B | 3.4 | 0.34 | 0.31 |
+| Granite 3.1 1B | 3.1 | 0.37 | 0.35 |
+
+llama.cpp has the same trick, but you have to build the search, the sections and the bookkeeping around it yourself.
+[Conditions](docs/benchmarks/README.md#questions-about-documents).
+
 The page is in English and Turkish; the same functions are available [over HTTP](docs/architecture.md#questions-about-documents).
 
-- **Check the answers.** Small models make mistakes, also when the passage is right.
+- **Check the answers.** Small models make mistakes, also when the passage is right: asked in Turkish about a lease, Qwen3.5 0.8B wrote that the tenant returns the
+  deposit, above a passage that says the landlord does. Use the largest model that your computer can take.
 - An answer uses one section, about a page. It cannot compare or summarize whole documents.
 - Scanned pages without text are refused: there is no text recognition.
-- Text and states stay readable in `.lithium/documents` in your home directory until you delete the document. States take at most 2 GB (`--documents-cache`).
+- Text and states stay readable in `.lithium/documents` in your home directory until you delete the document. States take about 2 GB at most (`--documents-cache`).
 
 ## Run a model that does not fit
 
@@ -224,7 +237,7 @@ over the default comes from choosing flags that llama.cpp also has. Lithium pick
 | Qwen3.5 (hybrid), 4-bit and ternary | Experimental: Qwen3.5 0.8B and Ternary Bonsai 2 2B run and were [benchmarked](docs/benchmarks/README.md#ternary-against-4-bits-at-equal-memory); not in the automated tests |
 | Models in several files (`-00001-of-00005.gguf`), as most above 50 GB | Not yet: `models download` does not find them, and their experts are not streamed |
 | Other architectures that llama.cpp supports | Experimental: they should load, we have not tested them |
-| Questions about documents (`serve --documents`) | Experimental: tested with Qwen3 0.6B in CI, tried with Qwen3.5 0.8B |
+| Questions about documents (`serve --documents`) | Experimental: automated test with Qwen3 0.6B, tried with Qwen3.5 0.8B and Granite 3.1 1B. Developed on Windows |
 | Embedding models | Experimental: API exists, no model tested |
 | Speech, vision, reranking | [Planned](ROADMAP.md), with a [survey of candidates](docs/research/speech-and-vision.md) |
 

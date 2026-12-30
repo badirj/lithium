@@ -12,6 +12,10 @@ before 1.0, minor versions may break APIs.
 - `Session::cached` and `LoadedModel::state_key` in Rust; `scripts/compare_documents.py` and the experiment `documents`.
 - The README starts with the prebuilt programs, a prompt for coding agents, benchmarks and a drawing of how the parts fit together.
 
+### Changed
+
+- Saved conversations have a checksum over chunks, which several threads check. Version 0.2 cannot read the new files; the old ones can still be read.
+
 ## [0.2.1] - 2026-12-28
 
 Fixes how `auto` chooses when memory is short. Still experimental, and not tested on a phone.

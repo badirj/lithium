@@ -132,6 +132,20 @@ Seven surveys by region, then the best ideas in the order of what they could win
   from one file only. The smallest needs 104 GB plus a table of 111 GB that llama.cpp takes with `--ple`, which we do not pass on. Another file of 366 GB uses its own field names, and we
   read 0 layers from it. The shape would suit us: 240 of 15360 experts per token, by calculation about 1.6 GB to read if none is cached.
 
+## 2026-12-30: questions about documents
+
+- **The rival already had our idea.** We wanted prepared sections as an advantage over llama.cpp. Its server saves slots, and since recently has a disk cache. Our first comparison showed the disk cache
+  as useless; it only writes what falls out of its memory cache, and we had not known. Set up properly, it is as fast as we are. The advantage left is that nobody has to set it up.
+- **A checksum can be the slowest part.** With Granite we lost 0.16 s to llama.cpp. The state is hashed before use, and this processor has no SHA instructions. Hashing in
+  chunks on four threads won 0.11 s of it. Files of version 0.2 stay readable.
+- **Repeat the rule next to the question.** With "write only NOT_FOUND" at the top, a page before the question, a 0.8B model invented answers to 6 of 30 questions that the
+  text does not answer. One more sentence after the question: 0 of 30, and as many real answers as before.
+- **Words are the wrong unit for search in Turkish.** Sequences of four letters found the right passage first in 79 % instead of 66 % of the questions, without any model.
+- **Joining prepared passages** would let answers use several sections. We did not build it: the papers that measured it report worse answers unless they correct them.
+- **A cancellation can come too early.** A request interrupts the preparation of documents, but each evaluation begins by forgetting old cancellations. In a window of
+  microseconds, the request would have waited for a whole section. It now repeats the cancellation until it has the session. Found by reading, not by a test.
+- **Full disk space hid finished work.** With the budget for states used up, a restart showed 0 prepared sections, and states of another model kept the space for ever. Both came up while reading our own code.
+
 ## Next
 
 See the [roadmap](../ROADMAP.md). The most valuable single step is a run on a real phone.

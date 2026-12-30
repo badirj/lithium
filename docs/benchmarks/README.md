@@ -260,6 +260,48 @@ About 1200 tokens of text, then a question. Seconds from starting the program to
 
 The system had the saved file in its cache; from this SSD it would take up to 0.9 s more. With streamed experts most of the rest is filling the empty expert cache.
 
+### Questions about documents
+
+`lithium serve --documents` against `llama-server` b13755 (official Windows build), after a restart of each. Intel i5-10400F, Windows 10, 6 threads, no memory
+limit, context 2100. The document has 30 passages from Belebele, which became 6 or 7 sections of up to 700 tokens. Six questions about places spread over it. llama.cpp got
+the same section, instructions and chat template. Median and range:
+
+| Model | Program | First word, s | Tokens read again, of all prompts | States on disk, MiB |
+|---|---|---:|---:|---:|
+| Qwen3.5 0.8B | **Lithium** | 0.34 (0.31 to 0.45) | 244 of 4281 | 163 |
+| | llama.cpp, plain prompt | 3.36 (2.58 to 3.64) | 4281 of 4281 | - |
+| | llama.cpp, `--slot-save-path` | 0.31 (0.25 to 0.32) | 244 of 4281 | 375 |
+| | llama.cpp, `--cache-disk` | 0.35 (0.29 to 0.36) | 244 of 4281 | 375 |
+| Granite 3.1 1B | **Lithium** | 0.37 (0.33 to 0.68) | 254 of 4471 | 232 |
+| | llama.cpp, plain prompt | 3.13 (2.10 to 3.65) | 4116 of 4526 | - |
+| | llama.cpp, `--slot-save-path` | 0.35 (0.29 to 0.39) | 266 of 4526 | 200 |
+| | llama.cpp, `--cache-disk` | 0.44 (0.36 to 3.21) | 1332 of 4526 | 142 |
+
+- **Reading ahead is what counts:** 8 to 10 times sooner than a program that sends the section with the question.
+- **We are not faster than llama.cpp's own caches.** With a client that saves and restores the right slot, it is as fast or 0.02 to 0.03 s faster. Lithium does the search, the preparation
+  and the bookkeeping by itself, and needs less disk space for Qwen3.5 because it chose an 8-bit KV cache.
+- `--cache-disk` is experimental and had to be told to keep short prompts (`--cache-disk-min-tokens 1`) and to use the disk at all (`--cache-ram 100`). With Granite it missed two of six sections here.
+- Lithium's time includes the search and the check of the file. This processor has no instructions for SHA-256, so checking
+  on one thread was slow. In chunks on four threads, the first word came after 0.40 instead of 0.51 s with Granite (one run each).
+- The file cache of the system was warm: on Windows we cannot empty it. A state of about 30 MB then has to come from the disk, too.
+- Programs ran one after the other, Lithium first, one round. Times of whole answers are in the raw data, but the answers differ in length.
+
+Raw data: [Qwen3.5](../../benchmarks/results/i5-10400f-qwen3.5-0.8b-documents.json), [Granite](../../benchmarks/results/i5-10400f-granite-1b-moe-documents.json),
+written by `scripts/compare_documents.py`. The same under a memory limit, and with a model larger than memory, is prepared as the experiment `documents` but **not measured yet**.
+
+**Does it admit that a text has no answer?** Qwen3.5 0.8B, two sets of 15 questions about the document and 15 about other passages (`scripts/document_answers.py`). The first set was used to
+improve the prompt, the second only to check it:
+
+| | Set | Answered, in the document | From the right section | Invented, not in the document |
+|---|---|---:|---:|---:|
+| Rule only at the start | 1 | 15 of 15 | 15 | 3 of 15 |
+| | 2 | 14 of 15 | 13 | 3 of 15 |
+| **Rule repeated after the question** | 1 | 15 of 15 | 15 | 0 of 15 |
+| | 2 | 14 of 15 | 13 | 0 of 15 |
+
+*Answered* does not mean *right*: we read the answers of the first set and saw at least one wrong one (that Homer was unable to compose the Iliad; he was unable to see). In 2 and 3 cases the model
+refused in a sentence of its own instead of the agreed word, so Lithium showed that sentence and did not try the next section. Sixty questions about short encyclopedic texts in English say little about contracts.
+
 ### Expert streaming against the page cache
 
 Is a custom cache better than letting the kernel page a mapped file? Only a hard limit that includes

@@ -8,10 +8,10 @@
  "engines": {
   "Lithium": {
    "sections": 6,
-   "prepare_s": 14.979669899999863,
+   "prepare_s": 18.70598720000271,
    "states_mib": 163.0148639678955,
    "prepare_peak_mib": null,
-   "load_s": 1.0455191000000923,
+   "load_s": 1.0139503000027617,
    "rows": [
     {
      "question": "Who discovered nuclear magnetic resonance? ",
@@ -19,8 +19,8 @@
       1
      ],
      "state": "disk",
-     "first_s": 0.35779850000108127,
-     "total_s": 1.198210200003814,
+     "first_s": 0.4478218000003835,
+     "total_s": 1.6983686000021407,
      "text": "Nuclear magnetic resonance (NMR) was discovered by Felix Bloch in the 1930s.",
      "prompt_tokens": 714,
      "cached_tokens": 678
@@ -31,8 +31,8 @@
       2
      ],
      "state": "disk",
-     "first_s": 0.3421377999984543,
-     "total_s": 1.2082560999988345,
+     "first_s": 0.32410389999859035,
+     "total_s": 1.4110709999949904,
      "text": "The Giza Plateau contains several pyramids, several small tombs, several temples, and the great Sphinx.",
      "prompt_tokens": 787,
      "cached_tokens": 746
@@ -43,8 +43,8 @@
       3
      ],
      "state": "disk",
-     "first_s": 0.3265670000037062,
-     "total_s": 1.5902626000024611,
+     "first_s": 0.31104490000143414,
+     "total_s": 1.7891436999998405,
      "text": "Homer was unable to compose the poems Iliad and Odyssey, as the text states that he composed them but was described as a \"legendary blind poet.\"",
      "prompt_tokens": 669,
      "cached_tokens": 629
@@ -55,8 +55,8 @@
       4
      ],
      "state": "disk",
-     "first_s": 0.35939580000558635,
-     "total_s": 1.1597385000059148,
+     "first_s": 0.3335880000013276,
+     "total_s": 1.3085468000062974,
      "text": "Vatican City uses Italian in its legislation and official communications, while Latin is often used in religious ceremonies.",
      "prompt_tokens": 795,
      "cached_tokens": 754
@@ -67,8 +67,8 @@
       5
      ],
      "state": "disk",
-     "first_s": 0.3238987000004272,
-     "total_s": 1.6566333000009763,
+     "first_s": 0.3429913999934797,
+     "total_s": 2.1774879999939003,
      "text": "The excerpt states that French people who had made peace with the Germans in 1940 and worked with the invaders instead of fighting them established friendly relations with the Allies.",
      "prompt_tokens": 761,
      "cached_tokens": 724
@@ -79,8 +79,8 @@
       6
      ],
      "state": "disk",
-     "first_s": 0.33569469999929424,
-     "total_s": 1.628384299998288,
+     "first_s": 0.377202199997555,
+     "total_s": 2.1094517999954405,
      "text": "The police managed to clock Jonny Reid's speed when he slowed down to 160km/h, which was the only time they could use their radar guns.",
      "prompt_tokens": 555,
      "cached_tokens": 506
@@ -89,13 +89,13 @@
    "peak_mib": null
   },
   "llama.cpp, read": {
-   "load_s": 1.5015748999940115,
+   "load_s": 1.7842012999972212,
    "rows": [
     {
      "question": "Who discovered nuclear magnetic resonance? ",
      "section": 1,
-     "first_s": 2.725730800004385,
-     "total_s": 3.75477050000336,
+     "first_s": 3.637099899999157,
+     "total_s": 4.856916500000807,
      "text": "Nuclear magnetic resonance (NMR) was discovered by Felix Bloch and Edward Purcell in the 1930s.",
      "prompt_tokens": 714,
      "cached_tokens": 0
@@ -103,8 +103,8 @@
     {
      "question": "What can be found at The Giza Plateau?",
      "section": 2,
-     "first_s": 2.9828121999962605,
-     "total_s": 3.8656252000000677,
+     "first_s": 3.5236087999946903,
+     "total_s": 4.419731899994076,
      "text": "The Giza Plateau contains several pyramids, several small tombs, several temples, and the great Sphinx.",
      "prompt_tokens": 787,
      "cached_tokens": 0
@@ -112,8 +112,8 @@
     {
      "question": "What was the Greek poet Homer unable to do?",
      "section": 3,
-     "first_s": 2.576650499999232,
-     "total_s": 3.855442000000039,
+     "first_s": 2.6473293999952148,
+     "total_s": 3.920826699999452,
      "text": "Homer was unable to compose the poems Iliad and Odyssey, as the text states that he composed them but was described as a \"legendary blind poet.\"",
      "prompt_tokens": 669,
      "cached_tokens": 0
@@ -121,8 +121,8 @@
     {
      "question": "What is the Latin language used for in Vatican City?",
      "section": 4,
-     "first_s": 2.9327014000009513,
-     "total_s": 3.7431938000008813,
+     "first_s": 3.195960199998808,
+     "total_s": 4.0268272000030265,
      "text": "Vatican City uses Italian in its legislation and official communications, while Latin is often used in religious ceremonies.",
      "prompt_tokens": 795,
      "cached_tokens": 0
@@ -130,8 +130,8 @@
     {
      "question": "Who established friendly relations with invaders?",
      "section": 5,
-     "first_s": 2.8418478000021423,
-     "total_s": 4.177962000001571,
+     "first_s": 3.639585899996746,
+     "total_s": 5.187255800003186,
      "text": "The excerpt states that French people who had made peace with the Germans in 1940 and worked with the invaders instead of fighting them established friendly relations with the Allies.",
      "prompt_tokens": 761,
      "cached_tokens": 0
@@ -139,8 +139,8 @@
     {
      "question": "When were the police able to use their radar guns to clock Jonny Reid’s driving speed?",
      "section": 6,
-     "first_s": 2.1970273999977508,
-     "total_s": 3.6146184999961406,
+     "first_s": 2.5800106000024243,
+     "total_s": 4.124957499996526,
      "text": "The police managed to clock Jonny Reid's speed when he slowed down to 160km/h, which was the only time they could use their radar guns.",
      "prompt_tokens": 555,
      "cached_tokens": 0
@@ -149,15 +149,15 @@
    "peak_mib": null
   },
   "llama.cpp, slots": {
-   "prepare_s": 17.053275199999916,
+   "prepare_s": 17.700999399996363,
    "states_mib": 374.9410400390625,
-   "load_s": 1.3049019000027329,
+   "load_s": 1.1704234999997425,
    "rows": [
     {
      "question": "Who discovered nuclear magnetic resonance? ",
      "section": 1,
-     "first_s": 0.27611980000074254,
-     "total_s": 1.5985830999998143,
+     "first_s": 0.24959880000096746,
+     "total_s": 1.2862339000057545,
      "text": "Nuclear magnetic resonance (NMR) was discovered by Felix Bloch and Edward Purcell in the 1930s.",
      "prompt_tokens": 714,
      "cached_tokens": 678
@@ -165,8 +165,8 @@
     {
      "question": "What can be found at The Giza Plateau?",
      "section": 2,
-     "first_s": 0.3665314000027138,
-     "total_s": 1.3393066999997245,
+     "first_s": 0.31485439999960363,
+     "total_s": 1.1959858000045642,
      "text": "The Giza Plateau contains several pyramids, several small tombs, several temples, and the great Sphinx.",
      "prompt_tokens": 787,
      "cached_tokens": 746
@@ -174,8 +174,8 @@
     {
      "question": "What was the Greek poet Homer unable to do?",
      "section": 3,
-     "first_s": 0.3049047999957111,
-     "total_s": 1.2572308999951929,
+     "first_s": 0.2901259999998729,
+     "total_s": 1.1422315999952843,
      "text": "Homer composed two masterpieces of Greek literature, but he was unable to make his own food or clothes.",
      "prompt_tokens": 669,
      "cached_tokens": 629
@@ -183,8 +183,8 @@
     {
      "question": "What is the Latin language used for in Vatican City?",
      "section": 4,
-     "first_s": 0.33102119999966817,
-     "total_s": 1.26121620000049,
+     "first_s": 0.31565299999783747,
+     "total_s": 1.1308671000006143,
      "text": "Vatican City uses Italian in its legislation and official communications, while Latin is often used in religious ceremonies.",
      "prompt_tokens": 795,
      "cached_tokens": 754
@@ -192,8 +192,8 @@
     {
      "question": "Who established friendly relations with invaders?",
      "section": 5,
-     "first_s": 0.282728500002122,
-     "total_s": 1.9850863000028767,
+     "first_s": 0.3044599000058952,
+     "total_s": 1.6923119999992196,
      "text": "The excerpt states that French people who had made peace with the Germans in 1940 and worked with the invaders instead of fighting them established friendly relations with the Allies.",
      "prompt_tokens": 761,
      "cached_tokens": 724
@@ -201,8 +201,8 @@
     {
      "question": "When were the police able to use their radar guns to clock Jonny Reid’s driving speed?",
      "section": 6,
-     "first_s": 0.4002095999967423,
-     "total_s": 2.414181299995107,
+     "first_s": 0.3082030000005034,
+     "total_s": 1.7704116999957478,
      "text": "The police managed to clock Jonny Reid's speed when he slowed down to 160km/h, which was the only time they could use their radar guns to measure his speed.",
      "prompt_tokens": 555,
      "cached_tokens": 506
@@ -211,15 +211,15 @@
    "peak_mib": null
   },
   "llama.cpp, disk cache": {
-   "prepare_s": 21.155854700002237,
+   "prepare_s": 16.303983900004823,
    "states_mib": 374.94126892089844,
-   "load_s": 1.2481790999954683,
+   "load_s": 1.1972554999956628,
    "rows": [
     {
      "question": "Who discovered nuclear magnetic resonance? ",
      "section": 1,
-     "first_s": 0.32505379999929573,
-     "total_s": 1.5729919000004884,
+     "first_s": 0.293952400003036,
+     "total_s": 1.3135773000030895,
      "text": "Nuclear magnetic resonance (NMR) was discovered by Felix Bloch and Edward Purcell in the 1930s.",
      "prompt_tokens": 714,
      "cached_tokens": 678
@@ -227,8 +227,8 @@
     {
      "question": "What can be found at The Giza Plateau?",
      "section": 2,
-     "first_s": 0.38675550000334624,
-     "total_s": 1.4553339999984019,
+     "first_s": 0.35112829999707174,
+     "total_s": 1.2373159999988275,
      "text": "The Giza Plateau contains several pyramids, several small tombs, several temples, and the great Sphinx.",
      "prompt_tokens": 787,
      "cached_tokens": 746
@@ -236,8 +236,8 @@
     {
      "question": "What was the Greek poet Homer unable to do?",
      "section": 3,
-     "first_s": 0.3331206000002567,
-     "total_s": 1.204565600004571,
+     "first_s": 0.33460619999823393,
+     "total_s": 1.1756169000000227,
      "text": "Homer composed two masterpieces of Greek literature, but he was unable to make his own food or clothes.",
      "prompt_tokens": 669,
      "cached_tokens": 629
@@ -245,8 +245,8 @@
     {
      "question": "What is the Latin language used for in Vatican City?",
      "section": 4,
-     "first_s": 0.3266111000048113,
-     "total_s": 1.182205299999623,
+     "first_s": 0.3551685999991605,
+     "total_s": 1.1700442000001203,
      "text": "Vatican City uses Italian in its legislation and official communications, while Latin is often used in religious ceremonies.",
      "prompt_tokens": 795,
      "cached_tokens": 754
@@ -254,8 +254,8 @@
     {
      "question": "Who established friendly relations with invaders?",
      "section": 5,
-     "first_s": 0.5969700999994529,
-     "total_s": 2.205684200001997,
+     "first_s": 0.36443960000178777,
+     "total_s": 1.7100979999959236,
      "text": "The excerpt states that French people who had made peace with the Germans in 1940 and worked with the invaders instead of fighting them established friendly relations with the Allies.",
      "prompt_tokens": 761,
      "cached_tokens": 724
@@ -263,8 +263,8 @@
     {
      "question": "When were the police able to use their radar guns to clock Jonny Reid’s driving speed?",
      "section": 6,
-     "first_s": 0.39771009999822127,
-     "total_s": 1.930665100000624,
+     "first_s": 0.3422037000054843,
+     "total_s": 1.787615300003381,
      "text": "The police managed to clock Jonny Reid's speed when he slowed down to 160km/h, which was the only time they could use their radar guns to measure his speed.",
      "prompt_tokens": 555,
      "cached_tokens": 506

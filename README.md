@@ -129,10 +129,30 @@ and `models import FILE` uses one that you already have.
 | `lithium optimize MODEL` | Measures thread counts and remembers the best |
 | `lithium bench MODEL`, `lithium bench compare A B` | Reproducible benchmarks as JSON and Markdown |
 | `lithium serve MODEL` | OpenAI-compatible server on localhost, with streaming, and a demo page with chat and live memory use |
+| `lithium serve MODEL --documents` | [Answers questions about your files](#ask-your-documents) on a page of their own |
 | `lithium eval MODEL --questions FILE` | Quality: right answers, or bits per byte of a text |
 | `lithium moe trace`, `simulate`, `chats` | Records expert routing, compares cache policies in a simulator and in real chats |
 
 All commands take `--json`, `--memory 900M` (a limit for everything models use) and `--log debug`.
+
+## Ask your documents
+
+```sh
+./lithium serve qwen3-0.6b --documents   # then open http://127.0.0.1:8088
+```
+
+Add PDF, Word (`.docx`), text or Markdown files on the page and ask. Every answer shows the passage and the page it comes from. Nothing leaves the
+computer, and no GPU is needed.
+
+Reading is slow on a CPU, so Lithium reads each section **once, ahead of time**, and keeps the model's state on disk. Answers then start at once, also after a
+restart, and they are the same as after reading the section again.
+@@NUMBERS@@
+The page is in English and Turkish; the same functions are available [over HTTP](docs/architecture.md#questions-about-documents).
+
+- **Check the answers.** Small models make mistakes, also when the passage is right.
+- An answer uses one section, about a page. It cannot compare or summarize whole documents.
+- Scanned pages without text are refused: there is no text recognition.
+- Text and states stay readable in `.lithium/documents` in your home directory until you delete the document. States take at most 2 GB (`--documents-cache`).
 
 ## Run a model that does not fit
 
@@ -204,6 +224,7 @@ over the default comes from choosing flags that llama.cpp also has. Lithium pick
 | Qwen3.5 (hybrid), 4-bit and ternary | Experimental: Qwen3.5 0.8B and Ternary Bonsai 2 2B run and were [benchmarked](docs/benchmarks/README.md#ternary-against-4-bits-at-equal-memory); not in the automated tests |
 | Models in several files (`-00001-of-00005.gguf`), as most above 50 GB | Not yet: `models download` does not find them, and their experts are not streamed |
 | Other architectures that llama.cpp supports | Experimental: they should load, we have not tested them |
+| Questions about documents (`serve --documents`) | Experimental: tested with Qwen3 0.6B in CI, tried with Qwen3.5 0.8B |
 | Embedding models | Experimental: API exists, no model tested |
 | Speech, vision, reranking | [Planned](ROADMAP.md), with a [survey of candidates](docs/research/speech-and-vision.md) |
 

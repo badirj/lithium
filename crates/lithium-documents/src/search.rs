@@ -1,7 +1,7 @@
 //! Search without a second model: BM25 over sequences of four letters.
 //!
 //! Whole words fail in languages that build long words. With Turkish questions, four letters found the right
-//! passage first in 79 % of the cases and words in 66 % (docs/benchmarks/README.md).
+//! passage first in 79 % of the cases and words in 66 % (docs/research/document-questions.md).
 
 use std::collections::HashMap;
 

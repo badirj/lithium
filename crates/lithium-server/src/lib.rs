@@ -9,8 +9,8 @@ mod documents;
 
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use lithium_core::{
     CancelToken, ChatMessage, Engine, Error, FinishReason, GenerateOptions, Generation,
@@ -395,15 +395,21 @@ impl Shared {
     /// The session, for a request. Stops preparing documents if that is what it is busy with.
     fn session(&self) -> MutexGuard<'_, Session> {
         self.waiting.fetch_add(1, Ordering::AcqRel);
-        // The lock is held until the cancellation is out, so that it cannot hit a later request.
-        let preparing = self
-            .preparing
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        if *preparing {
-            self.cancel.cancel();
+        // Again and again, because a cancellation just before the start of an evaluation has no effect.
+        // `preparing` is held meanwhile, so that it cannot hit another request.
+        while self.documents.is_some()
+            && matches!(self.session.try_lock(), Err(TryLockError::WouldBlock))
+        {
+            let preparing = self
+                .preparing
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            if *preparing {
+                self.cancel.cancel();
+            }
+            drop(preparing);
+            std::thread::sleep(Duration::from_millis(5));
         }
-        drop(preparing);
         let s = self.session.lock().unwrap_or_else(PoisonError::into_inner);
         self.waiting.fetch_sub(1, Ordering::AcqRel);
         s

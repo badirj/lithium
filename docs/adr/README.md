@@ -14,3 +14,4 @@ are not rewritten.
 | [7](0007-evict-by-expected-wait.md) | Evict the expert with the longest expected wait | Accepted |
 | [8](0008-lend-session-memory-to-experts.md) | Unused memory of a session belongs to the experts | Accepted |
 | [9](0009-save-conversations-as-backend-state.md) | A saved conversation is the state of the backend plus a checked trailer | Accepted |
+| [10](0010-one-exact-state-per-section.md) | Documents are read ahead, with one exact state per section | Accepted |

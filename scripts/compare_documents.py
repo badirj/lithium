@@ -104,21 +104,25 @@ class Server:
         return peak
 
 
+def document_rows(path, count):
+    """Different passages, each with a question that makes sense without the four choices of Belebele."""
+    rows, seen = [], set()
+    for line in open(path, encoding="utf-8"):
+        passage, question = json.loads(line)["question"].rsplit("\n", 1)
+        fits = re.match(r"(What|When|Where|Who|How|Why)\b", question) and not re.search("following|passage", question)
+        if fits and passage not in seen:
+            seen.add(passage)
+            rows.append((passage, question))
+        if len(rows) == count:
+            break
+    return rows
+
+
 def document(path, passages, questions):
     """Passages as one text, and questions about places that are spread over it."""
-    rows = [json.loads(line)["question"].rsplit("\n", 1) for line in open(path, encoding="utf-8")]
-    texts, ask = [], []
-    for passage, question in rows:
-        if passage in texts:
-            continue
-        # Many questions of Belebele only make sense with their four choices.
-        if re.match(r"(What|When|Where|Who|How|Why)\b", question) and not re.search("following|passage", question):
-            texts.append(passage)
-            ask.append(question)
-        if len(texts) == passages:
-            break
-    step = len(texts) / questions
-    return "\n\n".join(texts), [ask[int((i + 0.5) * step)] for i in range(questions)]
+    rows = document_rows(path, passages)
+    step = len(rows) / questions
+    return "\n\n".join(p for p, _ in rows), [rows[int((i + 0.5) * step)][1] for i in range(questions)]
 
 
 def lithium(a, home, text, questions):
@@ -171,8 +175,8 @@ def lithium(a, home, text, questions):
 
 def llama(a, kind, asked, directory):
     """Ask llama-server about the first section that Lithium looked at."""
-    rules = re.search(r'const RULES: &str = "(.*)";', open(
-        os.path.join(HERE, "../crates/lithium-server/src/documents.rs"), encoding="utf-8").read())[1]
+    source = open(os.path.join(HERE, "../crates/lithium-server/src/documents.rs"), encoding="utf-8").read()
+    rules, reminder = (re.search(rf'const {name}: &str =\s*"(.*)";', source)[1] for name in ("RULES", "REMINDER"))
     command = [a.llama, "-m", a.model, "--port", str(PORT), "-t", str(a.threads), "-c", str(a.context), "-np", "1",
                "--no-webui", "--offline", "--no-warmup", *a.llama_options.split()]
     if kind == "slots":
@@ -212,7 +216,7 @@ def llama(a, kind, asked, directory):
         for q, sources in asked:
             if not sources:
                 continue
-            body = {"prompt": prompt(sources[0], f"Question: {q}"), "n_predict": 400, "temperature": 0, "stream": True,
+            body = {"prompt": prompt(sources[0], f"Question: {q}\n\n{reminder}"), "n_predict": 400, "temperature": 0, "stream": True,
                     "cache_prompt": True}
             t, first, answer, last = time.perf_counter(), None, "", {}
             if kind == "slots":

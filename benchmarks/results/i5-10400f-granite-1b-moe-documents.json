@@ -1,0 +1,277 @@
+{
+ "schema": 1,
+ "system": "Windows AMD64",
+ "model": "granite-3.1-1b-a400m-instruct-Q4_K_M.gguf",
+ "limit_mib": 0,
+ "threads": 6,
+ "context": 2100,
+ "engines": {
+  "Lithium": {
+   "sections": 7,
+   "prepare_s": 27.35661699999764,
+   "states_mib": 232.44038677215576,
+   "prepare_peak_mib": null,
+   "load_s": 1.0079824999993434,
+   "rows": [
+    {
+     "question": "Who discovered nuclear magnetic resonance? ",
+     "sections": [
+      1
+     ],
+     "state": "disk",
+     "first_s": 0.505218700003752,
+     "total_s": 0.909798699998646,
+     "text": "The document does not contain information about who discovered nuclear magnetic resonance.",
+     "prompt_tokens": 815,
+     "cached_tokens": 777
+    },
+    {
+     "question": "What can be found at The Giza Plateau?",
+     "sections": [
+      2
+     ],
+     "state": "disk",
+     "first_s": 0.5174266000030912,
+     "total_s": 1.7817499000011594,
+     "text": "The Giza Plateau, or \"Giza Necropolis\" in the Egyptian Valley of the Dead, contains several pyramids, several small tombs, several temples, and the great Sphinx.",
+     "prompt_tokens": 759,
+     "cached_tokens": 718
+    },
+    {
+     "question": "What was the Greek poet Homer unable to do?",
+     "sections": [
+      3
+     ],
+     "state": "disk",
+     "first_s": 0.5157346999985748,
+     "total_s": 1.0829793000011705,
+     "text": "Homer was unable to compose two masterpieces of Greek literature, the Iliad and the Odyssey.",
+     "prompt_tokens": 791,
+     "cached_tokens": 748
+    },
+    {
+     "question": "What is the Latin language used for in Vatican City?",
+     "sections": [
+      4
+     ],
+     "state": "disk",
+     "first_s": 0.5002444999990985,
+     "total_s": 0.7947862000000896,
+     "text": "The Latin language is used in Vatican City.",
+     "prompt_tokens": 834,
+     "cached_tokens": 791
+    },
+    {
+     "question": "Who established friendly relations with invaders?",
+     "sections": [
+      5,
+      6
+     ],
+     "state": "disk",
+     "first_s": 0.8833473999984562,
+     "total_s": 1.0970518000031007,
+     "text": "Friendly relations were established with the Italians.",
+     "prompt_tokens": 728,
+     "cached_tokens": 691
+    },
+    {
+     "question": "When were the police able to use their radar guns to clock Jonny Reid’s driving speed?",
+     "sections": [
+      7
+     ],
+     "state": "disk",
+     "first_s": 0.4883495999965817,
+     "total_s": 1.2752256999956444,
+     "text": "The police were able to use their radar guns to clock Jonny Reid's driving speed after he slowed down to 160km/h.",
+     "prompt_tokens": 544,
+     "cached_tokens": 492
+    }
+   ],
+   "peak_mib": null
+  },
+  "llama.cpp, read": {
+   "load_s": 1.0199353999996674,
+   "rows": [
+    {
+     "question": "Who discovered nuclear magnetic resonance? ",
+     "section": 1,
+     "first_s": 3.58620990000054,
+     "total_s": 3.654512799999793,
+     "text": "NOT_FOUND",
+     "prompt_tokens": 816,
+     "cached_tokens": 0
+    },
+    {
+     "question": "What can be found at The Giza Plateau?",
+     "section": 2,
+     "first_s": 3.022735399994417,
+     "total_s": 4.150454499998887,
+     "text": "The Giza Plateau, or \"Giza Necropolis\" in the Egyptian Valley of the Dead, contains several pyramids, several small tombs, several temples, and the great Sphinx.",
+     "prompt_tokens": 760,
+     "cached_tokens": 82
+    },
+    {
+     "question": "What was the Greek poet Homer unable to do?",
+     "section": 3,
+     "first_s": 3.1742245000059484,
+     "total_s": 3.763245200003439,
+     "text": "Homer was unable to compose two masterpieces of Greek literature, the Iliad and the Odyssey.",
+     "prompt_tokens": 792,
+     "cached_tokens": 82
+    },
+    {
+     "question": "What is the Latin language used for in Vatican City?",
+     "section": 4,
+     "first_s": 3.4773428000044078,
+     "total_s": 3.551835900005244,
+     "text": "NOT_FOUND",
+     "prompt_tokens": 835,
+     "cached_tokens": 82
+    },
+    {
+     "question": "Who established friendly relations with invaders?",
+     "section": 5,
+     "first_s": 3.0025583999959053,
+     "total_s": 3.0732686999981524,
+     "text": "NOT_FOUND",
+     "prompt_tokens": 778,
+     "cached_tokens": 82
+    },
+    {
+     "question": "When were the police able to use their radar guns to clock Jonny Reid’s driving speed?",
+     "section": 7,
+     "first_s": 1.9373922000013408,
+     "total_s": 2.0019886000009137,
+     "text": "NOT_FOUND",
+     "prompt_tokens": 545,
+     "cached_tokens": 82
+    }
+   ],
+   "peak_mib": null
+  },
+  "llama.cpp, slots": {
+   "prepare_s": 17.15860039999825,
+   "states_mib": 200.03743743896484,
+   "load_s": 0.8091118000011193,
+   "rows": [
+    {
+     "question": "Who discovered nuclear magnetic resonance? ",
+     "section": 1,
+     "first_s": 0.31464380000397796,
+     "total_s": 0.38460670000495156,
+     "text": "NOT_FOUND",
+     "prompt_tokens": 816,
+     "cached_tokens": 776
+    },
+    {
+     "question": "What can be found at The Giza Plateau?",
+     "section": 2,
+     "first_s": 0.32322019999992335,
+     "total_s": 1.7146799999973155,
+     "text": "The Giza Plateau, or \"Giza Necropolis\" in the Egyptian Valley of the Dead, contains several pyramids (of which the great pyramid is the largest), several small tombs, several temples, and the great Sphinx.",
+     "prompt_tokens": 760,
+     "cached_tokens": 717
+    },
+    {
+     "question": "What was the Greek poet Homer unable to do?",
+     "section": 3,
+     "first_s": 0.36562119999871356,
+     "total_s": 0.9658587000012631,
+     "text": "Homer was unable to compose two masterpieces of Greek literature, the Iliad and the Odyssey.",
+     "prompt_tokens": 792,
+     "cached_tokens": 747
+    },
+    {
+     "question": "What is the Latin language used for in Vatican City?",
+     "section": 4,
+     "first_s": 0.36655079999763984,
+     "total_s": 0.6428859000006923,
+     "text": "The Latin language is used in Vatican City.",
+     "prompt_tokens": 835,
+     "cached_tokens": 790
+    },
+    {
+     "question": "Who established friendly relations with invaders?",
+     "section": 5,
+     "first_s": 0.3356047999986913,
+     "total_s": 0.40734879999945406,
+     "text": "NOT_FOUND",
+     "prompt_tokens": 778,
+     "cached_tokens": 739
+    },
+    {
+     "question": "When were the police able to use their radar guns to clock Jonny Reid’s driving speed?",
+     "section": 7,
+     "first_s": 0.36311620000196854,
+     "total_s": 0.4303366999956779,
+     "text": "NOT_FOUND",
+     "prompt_tokens": 545,
+     "cached_tokens": 491
+    }
+   ],
+   "peak_mib": null
+  },
+  "llama.cpp, disk cache": {
+   "prepare_s": 18.81621340000129,
+   "states_mib": 142.26763916015625,
+   "load_s": 0.882102900002792,
+   "rows": [
+    {
+     "question": "Who discovered nuclear magnetic resonance? ",
+     "section": 1,
+     "first_s": 0.34917270000005374,
+     "total_s": 0.4190717000019504,
+     "text": "NOT_FOUND",
+     "prompt_tokens": 816,
+     "cached_tokens": 776
+    },
+    {
+     "question": "What can be found at The Giza Plateau?",
+     "section": 2,
+     "first_s": 0.3689691999970819,
+     "total_s": 1.7541216999961762,
+     "text": "The Giza Plateau, or \"Giza Necropolis\" in the Egyptian Valley of the Dead, contains several pyramids (of which the great pyramid is the largest), several small tombs, several temples, and the great Sphinx.",
+     "prompt_tokens": 760,
+     "cached_tokens": 717
+    },
+    {
+     "question": "What was the Greek poet Homer unable to do?",
+     "section": 3,
+     "first_s": 0.3973760999942897,
+     "total_s": 1.0014900999958627,
+     "text": "Homer was unable to compose two masterpieces of Greek literature, the Iliad and the Odyssey.",
+     "prompt_tokens": 792,
+     "cached_tokens": 747
+    },
+    {
+     "question": "What is the Latin language used for in Vatican City?",
+     "section": 4,
+     "first_s": 0.46669739999924786,
+     "total_s": 0.7534099000040442,
+     "text": "The Latin language is used in Vatican City.",
+     "prompt_tokens": 835,
+     "cached_tokens": 790
+    },
+    {
+     "question": "Who established friendly relations with invaders?",
+     "section": 5,
+     "first_s": 3.217313599998306,
+     "total_s": 3.2892234999962966,
+     "text": "NOT_FOUND",
+     "prompt_tokens": 778,
+     "cached_tokens": 82
+    },
+    {
+     "question": "When were the police able to use their radar guns to clock Jonny Reid’s driving speed?",
+     "section": 7,
+     "first_s": 2.1779255000001285,
+     "total_s": 2.241228400002001,
+     "text": "NOT_FOUND",
+     "prompt_tokens": 545,
+     "cached_tokens": 82
+    }
+   ],
+   "peak_mib": null
+  }
+ }
+}

@@ -7,6 +7,9 @@ before 1.0, minor versions may break APIs.
 
 ### Added
 
+- `lithium serve MODEL --documents`: a page and HTTP endpoints that [answer questions about PDF, Word and text files](README.md#ask-your-documents), with the
+  source of each answer. Sections are read ahead and kept on disk, so that answers start at once, also after a restart.
+- `Session::cached` and `LoadedModel::state_key` in Rust; `scripts/compare_documents.py` and the experiment `documents`.
 - The README starts with the prebuilt programs, a prompt for coding agents, benchmarks and a drawing of how the parts fit together.
 
 ## [0.2.1] - 2026-12-28

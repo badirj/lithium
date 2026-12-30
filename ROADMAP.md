@@ -5,13 +5,16 @@ work yet.
 
 ## Next
 
+The first users we build for are makers of software for offices that may not send documents to a cloud and have ordinary computers without a GPU.
+
 1. **Real phones.** Benchmarks with heat and sustained speed on at least two Android devices and one iPhone.
 2. **Larger MoE models.** Download and stream models that come in several files, as most above 50 GB do. The largest measured so far is Qwen3.6 35B
    (12.6 GB) in 5 GB.
 3. **Ask the storage.** How many readers and which block size are best differs between phones, and papers contradict each other.
    Measure at the first start. Also tell the user when a model file reads much slower than the disk can.
 4. **Trust no byte**: a checksum per expert, and fuzzing of the whole path from file to first token.
-5. **Choose between streaming and `mmap` when a model almost fits.** At 800 MiB `mmap` was up to 15 % faster on
+5. **Documents**: text recognition for scanned pages, answers from several sections, and a check of answers on real contracts in several languages.
+6. **Choose between streaming and `mmap` when a model almost fits.** At 800 MiB `mmap` was up to 15 % faster on
    ARM, but the planner still streams.
 
 ## Later

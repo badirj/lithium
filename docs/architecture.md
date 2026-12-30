@@ -23,6 +23,7 @@
 | `lithium-hardware` | CPU, clusters, bandwidth, battery, heat | no |
 | `lithium-planner` | Facts in, configuration and reasons out. Pure functions | no |
 | `lithium-registry` | Catalog, search, download with resume, checksums | no |
+| `lithium-documents` | Text of PDF, Word and text files, sections, search, files on disk | no |
 | `lithium-backend` | The `Backend`, `Model` and `Session` traits | no |
 | `lithium-llama` | The first backend. All llama.cpp contact is here | yes |
 | `lithium-core` | Puts it together | |
@@ -67,6 +68,21 @@ Limits: one session per streaming model; CPU only; single-file GGUF.
 `Session::save` writes the messages and the KV cache to a file, `Session::restore` continues from it, bit for bit as if the
 session had never ended. The file has a checksum and names its model, KV type and backend version; anything else is
 refused. See [ADR 9](adr/0009-save-conversations-as-backend-state.md).
+
+## Questions about documents
+
+`lithium serve --documents` adds a page at `/` and these endpoints to the server:
+
+| Request | Does |
+|---|---|
+| `POST /v1/lithium/documents`, `Content-Type: application/octet-stream`, `X-File-Name: lease.pdf` (percent-encoded) | Adds the file in the body |
+| `GET /v1/lithium/documents` | Lists documents, how many sections are prepared, and the disk space |
+| `DELETE /v1/lithium/documents/ID` | Deletes the text and everything prepared from it |
+| `POST /v1/lithium/documents/ask`, `{"question": "...", "documents": ["ID"]}` | Streams events: `source` before each try, `text`, then `done` or `error` |
+
+`lithium-documents` extracts the text, splits it into sections and finds the best ones. The server reads every section once while nobody waits and keeps the
+state of the model behind it as a saved conversation. A question restores that state and adds only its own tokens. See
+[ADR 10](adr/0010-one-exact-state-per-section.md).
 
 ## Reacting to the device
 

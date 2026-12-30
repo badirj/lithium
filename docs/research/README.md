@@ -7,6 +7,7 @@ Surveys from December 2026, with links to the sources:
 - [Papers](papers.md): PowerInfer-2, EdgeMoE, BigMoMo, LLM in a Flash and later work; bounds and hypotheses.
 - [An adaptive expert cache](adaptive-cache.md): our own study of six models, with 25 related papers, protocol and failures.
 - [Ternary weights and models without matrix multiplication](ternary-and-matmul-free.md): BitNet, MatMul-free LM, what runs today.
+- [Questions about documents](document-questions.md): why reading is the slow part, prepared states, and search in three languages.
 - [Energy](energy.md): where it goes, what others measured, how to measure it.
 - [Speech and vision](speech-and-vision.md): engines, models, licence traps.
 

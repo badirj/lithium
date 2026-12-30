@@ -126,6 +126,12 @@ Seven surveys by region, then the best ideas in the order of what they could win
 - **A test that measures time fails on a busy computer.** `battery_integrates_power_in_either_unit` allows 10 % of 60 ms. It failed once while the tests with real models ran beside it and
   took four times as long as usual, and passed alone. The load is the likely reason, not a proven one.
 
+- **Let a stranger follow the instructions.** The README now has a prompt that lets a coding agent install Lithium. An agent that knew nothing about the project tried the first
+  version on Windows and got stuck where we never look: the archive has a folder inside, the program is not on the PATH, and `models inspect` does not always know the licence.
+- **DeepSeek V4.1 Flash does not run, and we know why.** We read only the headers. The standard files come in several parts: `models download` does not find them, and we stream experts
+  from one file only. The smallest needs 104 GB plus a table of 111 GB that llama.cpp takes with `--ple`, which we do not pass on. Another file of 366 GB uses its own field names, and we
+  read 0 layers from it. The shape would suit us: 240 of 15360 experts per token, by calculation about 1.6 GB to read if none is cached.
+
 ## Next
 
 See the [roadmap](../ROADMAP.md). The most valuable single step is a run on a real phone.

@@ -5,6 +5,10 @@ before 1.0, minor versions may break APIs.
 
 ## [Unreleased]
 
+### Added
+
+- The README starts with the prebuilt programs, a prompt for coding agents, benchmarks and a drawing of how the parts fit together.
+
 ## [0.2.1] - 2026-12-28
 
 Fixes how `auto` chooses when memory is short. Still experimental, and not tested on a phone.

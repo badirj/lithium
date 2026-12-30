@@ -6,7 +6,8 @@ work yet.
 ## Next
 
 1. **Real phones.** Benchmarks with heat and sustained speed on at least two Android devices and one iPhone.
-2. **Larger MoE models**: Qwen3 30B A3B with streaming. OLMoE runs in 1.5 GB since the second round of experiments.
+2. **Larger MoE models.** Download and stream models that come in several files, as most above 50 GB do. The largest measured so far is Qwen3.6 35B
+   (12.6 GB) in 5 GB.
 3. **Ask the storage.** How many readers and which block size are best differs between phones, and papers contradict each other.
    Measure at the first start. Also tell the user when a model file reads much slower than the disk can.
 4. **Trust no byte**: a checksum per expert, and fuzzing of the whole path from file to first token.

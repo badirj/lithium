@@ -3,7 +3,7 @@ use std::io;
 use std::path::Path;
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use lithium_storage::{DirectFile, ExpertTensor, ReadPool};
 use serde::{Deserialize, Serialize};
@@ -153,7 +153,39 @@ struct State {
     /// The budget is what the store owns plus what it was lent. The former can be negative after
     /// `set_budget` was called during a loan.
     own: i64,
-    loan: i64,
+    loan: u64,
+    watch: Option<Watch>,
+}
+
+/// Compares the real use of the process with a limit. Estimates of everything beside the experts
+/// miss more with larger models: with Qwen3.6 35B in 5000 MiB, Linux ended the process.
+struct Watch {
+    limit: u64,
+    /// Memory of the process that the system cannot take back, if it tells.
+    used: fn() -> Option<u64>,
+    last: Option<Instant>,
+}
+
+impl Watch {
+    /// Reading the number takes some 10 microseconds, a layer of a small model not much longer.
+    const PAUSE: Duration = Duration::from_millis(10);
+
+    /// Left free below the limit for what the number does not contain: structures of the system for
+    /// the process (17 MiB with Qwen3.6 35B on Linux) and the pages of the program's code.
+    fn margin(&self) -> u64 {
+        (32 << 20) + self.limit / 128
+    }
+
+    /// How many bytes the process would have too much if the cache filled the rest of its budget.
+    fn excess(&mut self, room: u64) -> u64 {
+        if self.last.is_some_and(|t| t.elapsed() < Self::PAUSE) {
+            return 0;
+        }
+        self.last = Some(Instant::now());
+        (self.used)().map_or(0, |used| {
+            (used + room + self.margin()).saturating_sub(self.limit)
+        })
+    }
 }
 
 /// Physical memory for the experts of one model, bounded by a budget. See the crate docs.
@@ -243,6 +275,7 @@ impl ExpertStore {
                 trace: Trace::default(),
                 own: config.budget as i64,
                 loan: 0,
+                watch: None,
             }),
             layers,
             addresses,
@@ -280,16 +313,40 @@ impl ExpertStore {
     /// the only moment at which no expert memory is being read.
     pub fn set_budget(&self, budget: u64) -> Result<u64, ExpertStoreError> {
         let s = &mut *self.lock();
-        s.own = budget as i64 - s.loan;
+        s.own = budget as i64 - s.loan as i64;
         Ok(self.apply_budget(s))
     }
 
+    /// Keep the whole process below `limit`: from now on, the cache gives up memory if `used`, which
+    /// returns what the process holds, shows that the budget is too large. It never gets it back.
+    pub fn watch(&self, limit: Option<u64>, used: fn() -> Option<u64>) {
+        self.lock().watch = limit.map(|limit| Watch {
+            limit,
+            used,
+            last: None,
+        });
+    }
+
+    /// Between two layers no read is running, so all resident experts are in memory.
+    fn stay_below_limit(&self, s: &mut State) {
+        let room = (s.stats.budget_bytes).saturating_sub(s.stats.resident_bytes);
+        let excess = s.watch.as_mut().map_or(0, |w| w.excess(room));
+        if excess > 0 {
+            s.own -= excess as i64;
+            let budget = self.apply_budget(s);
+            tracing::debug!(
+                excess_mib = excess >> 20,
+                budget_mib = budget >> 20,
+                "the expert cache gives memory up"
+            );
+        }
+    }
+
     /// Add memory to the budget that its owner does not need for now. Replaces the previous loan. When
-    /// this returns, the cache has given back what exceeds the new budget. A negative loan takes memory
-    /// away from the cache.
+    /// this returns, the cache has given back what exceeds the new budget.
     ///
     /// Must not be called while an evaluation runs, because it can evict experts in use.
-    pub fn lend(&self, loan: i64) -> Result<(), ExpertStoreError> {
+    pub fn lend(&self, loan: u64) -> Result<(), ExpertStoreError> {
         let s = &mut *self.lock();
         if s.loan == loan {
             return Ok(());
@@ -302,7 +359,7 @@ impl ExpertStore {
     }
 
     fn apply_budget(&self, s: &mut State) -> u64 {
-        let budget = u64::try_from(s.own + s.loan).unwrap_or(0);
+        let budget = u64::try_from(s.own + s.loan as i64).unwrap_or(0);
         s.stats.budget_bytes = budget.max(self.minimum);
         s.stats.budget_bytes
     }
@@ -411,6 +468,7 @@ impl ExpertStore {
         let mut guard = self.lock();
         let s = &mut *guard;
         self.settle(s)?;
+        self.stay_below_limit(s);
         let started = Instant::now();
         s.policy.visit(key_layer, n, &experts, &counts, tokens);
         s.stats.policy_ns += started.elapsed().as_nanos() as u64;
@@ -748,6 +806,32 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// The process holds 3 MiB beside the experts, which the budget does not know.
+    #[test]
+    fn the_cache_shrinks_before_the_process_reaches_its_limit() {
+        use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+        static RESIDENT: AtomicU64 = AtomicU64::new(0);
+        const BESIDE: u64 = 3 << 20;
+        let (_dir, store) = fixture(20, PolicyKind::Forecast);
+        let budget = store.stats().budget_bytes;
+        let one = budget / 20;
+        // Room for 12 experts.
+        let mut limit = 12 * one + BESIDE + (32 << 20);
+        limit += limit / 127 + 1;
+        store.watch(Some(limit), || Some(RESIDENT.load(Relaxed) + BESIDE));
+        for step in 0..90 {
+            store
+                .ensure(step % 3, &[step % 8, (step * 3 + 1) % 8], None)
+                .unwrap();
+            let s = store.stats();
+            assert!(s.resident_bytes <= 13 * one, "{s:?}");
+            RESIDENT.store(s.resident_bytes, Relaxed);
+        }
+        let s = store.stats();
+        assert!((11 * one..=13 * one).contains(&s.budget_bytes), "{s:?}");
+        assert!(s.resident_bytes >= 10 * one, "{s:?}");
     }
 
     /// An expert that could not be read must not count as resident afterwards.

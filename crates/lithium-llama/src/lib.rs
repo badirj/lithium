@@ -442,11 +442,13 @@ impl Model for LlamaModel {
                 micro_batch: u64::from(config.micro_batch.max(1)),
                 tokens: 0,
                 extra: config.reserved,
-                limit: config.process_limit.unwrap_or(0),
             }),
-            watch: config.process_limit.map(|limit| Watch { limit, over: 0 }),
             lease,
         };
+        if let Some(b) = &s.lease.0.experts {
+            b.store
+                .watch(config.process_limit, lithium_memory::unreclaimable);
+        }
         s.set_sampling(&SamplingParams::default())?;
         Ok(Box::new(s))
     }
@@ -493,33 +495,6 @@ struct Spare {
     /// Bytes per token that ggml's threads need, and the longest batch so far. They keep that memory.
     work: u64,
     longest: u64,
-    /// What the whole process may use, or 0. Page tables grow with it.
-    limit: u64,
-}
-
-/// Compares the real use of the process with its limit. Estimates miss more with larger models.
-struct Watch {
-    limit: u64,
-    /// What the expert cache has to give up, beyond every estimate.
-    over: u64,
-}
-
-impl Watch {
-    /// Left free below the limit for what a measurement between evaluations does not show: structures
-    /// of the system for the process (17 MiB with Qwen3.6 35B on Linux), pages of the program's code,
-    /// and peaks within an evaluation.
-    fn margin(&self) -> u64 {
-        (32 << 20) + self.limit / 128
-    }
-
-    fn measure(&mut self, used: u64) {
-        self.over += (used + self.margin()).saturating_sub(self.limit);
-        tracing::debug!(
-            used_mib = used >> 20,
-            taken_mib = self.over >> 20,
-            "memory of the process"
-        );
-    }
 }
 
 impl Spare {
@@ -546,10 +521,7 @@ impl Spare {
         });
         let scratch = self.scratch * self.tokens.min(self.micro_batch) / self.micro_batch;
         let unused = cells.sum::<u64>() + self.scratch.saturating_sub(scratch + self.logits);
-        // The page tables take 8 bytes for each page of 4 KiB.
-        let kept = Self::OVERHEAD
-            .saturating_add(self.work.saturating_mul(self.longest))
-            .saturating_add(self.limit / 512);
+        let kept = Self::OVERHEAD.saturating_add(self.work.saturating_mul(self.longest));
         (unused + self.extra).saturating_sub(kept)
     }
 
@@ -578,8 +550,8 @@ impl LlamaSession {
     /// Take back from the expert cache what a batch of `tokens` that ends at position `end` needs, and
     /// lend it the rest.
     fn before_batch(&mut self, tokens: u64, end: u64) -> Result<()> {
-        let Some(spare) = &mut self.spare else {
-            return self.lend(0);
+        let (Some(b), Some(spare)) = (&self.lease.0.experts, &mut self.spare) else {
+            return Ok(());
         };
         if tokens > spare.micro_batch {
             // llama.cpp may then move the scratch memory between two parts of the batch.
@@ -607,29 +579,14 @@ impl LlamaSession {
         } else {
             spare.total()
         };
-        self.lend(loan)
-    }
-
-    /// Lend `loan` bytes to the expert cache, less what the process uses too much.
-    fn lend(&self, loan: u64) -> Result<()> {
-        let Some(b) = &self.lease.0.experts else {
-            return Ok(());
-        };
-        let over = self.watch.as_ref().map_or(0, |w| w.over);
         b.store
-            .lend(loan as i64 - over as i64)
+            .lend(loan)
             .map_err(|e| BackendError::Decode(e.to_string()))
     }
 
     /// The first successful evaluation shows where the KV cache is. llama.cpp has filled all of it with
     /// zeros.
     fn after_batch(&mut self) -> Result<()> {
-        if self.lease.0.experts.is_some()
-            && let Some(watch) = &mut self.watch
-            && let Some(used) = lithium_memory::unreclaimable()
-        {
-            watch.measure(used);
-        }
         let Some(spare) = self.spare.as_mut().filter(|s| s.kv.is_empty()) else {
             return Ok(());
         };
@@ -661,7 +618,13 @@ impl LlamaSession {
     fn stop_lending(&mut self, why: &str) -> Result<()> {
         tracing::warn!("unused memory is no longer lent to the expert cache: {why}");
         self.spare = None;
-        self.lend(0)
+        match &self.lease.0.experts {
+            Some(b) => b
+                .store
+                .lend(0)
+                .map_err(|e| BackendError::Decode(e.to_string())),
+            None => Ok(()),
+        }
     }
 }
 
@@ -695,8 +658,6 @@ struct LlamaSession {
     last_all: bool,
     /// None if the model has no expert cache or its memory cannot be lent.
     spare: Option<Spare>,
-    /// None without a limit.
-    watch: Option<Watch>,
     // Declared last: the context is freed in Drop, before the lease ends.
     lease: Lease,
 }
@@ -937,20 +898,6 @@ mod tests {
     unsafe extern "C" {
         fn ggml_blck_size(t: c_int) -> i64;
         fn ggml_type_size(t: c_int) -> usize;
-    }
-
-    #[test]
-    fn a_measured_excess_is_taken_from_the_expert_cache() {
-        const MIB: u64 = 1 << 20;
-        let mut w = super::Watch {
-            limit: 5120 * MIB,
-            over: 0,
-        };
-        // 32 + 40 MiB stay free.
-        for (used, over) in [(5048, 0), (5078, 30), (5048, 30), (5058, 40)] {
-            w.measure(used * MIB);
-            assert_eq!(w.over, over * MIB);
-        }
     }
 
     /// The GGUF reader has its own table, because it works without native code.

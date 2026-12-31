@@ -507,9 +507,6 @@ impl Spare {
     /// ggml's threads on x86. Measured: 20 MiB with Granite 3.1 1B on Windows, 32 MiB with OLMoE on
     /// Linux.
     const OVERHEAD: u64 = 36 << 20;
-    /// Left free below the limit for what the system counts and we cannot see: its own structures
-    /// for the process (17 MiB with Qwen3.6 35B on Linux) and the pages of the program's code.
-    const MARGIN: u64 = 32 << 20;
 
     /// The part of a KV tensor that is not in use.
     fn unused(&self, r: &ffi::Range) -> (*mut u8, usize) {
@@ -518,11 +515,19 @@ impl Spare {
         (start, (r.row_bytes * r.rows - used) as usize)
     }
 
+    /// Left free below the limit for what a measurement between evaluations does not show: structures
+    /// of the system for the process (17 MiB with Qwen3.6 35B on Linux), pages of the program's code,
+    /// and peaks within an evaluation. 32 MiB were enough for Granite 3.1 1B in 600 MiB and not for
+    /// Qwen3.6 35B in 5000 MiB.
+    fn margin(limit: u64) -> u64 {
+        (32 << 20) + limit / 128
+    }
+
     /// Compare what the process really uses with its limit. Estimates miss more with larger models:
     /// with Qwen3.6 35B in 5000 MiB, Linux ended the process.
     fn measure(&mut self, used: u64) {
         let Some(limit) = self.limit else { return };
-        let over = (used + Self::MARGIN).saturating_sub(limit);
+        let over = (used + Self::margin(limit)).saturating_sub(limit);
         if over > 0 {
             self.over += over;
             tracing::debug!(over = self.over, "the expert cache gives memory back");
@@ -942,11 +947,11 @@ mod tests {
         };
         // 36 MiB are always kept back, and 10 MiB for the page tables.
         assert_eq!(s.total(), 54 << 20);
-        s.measure(5088 * MIB);
+        s.measure(5048 * MIB);
         assert_eq!(s.total(), 54 << 20);
-        s.measure(5118 * MIB);
+        s.measure(5078 * MIB);
         assert_eq!(s.total(), 24 << 20);
-        s.measure(5148 * MIB);
+        s.measure(5108 * MIB);
         assert_eq!(s.total(), -36 << 20);
         s.limit = None;
         s.measure(u64::MAX / 2);

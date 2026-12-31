@@ -5,6 +5,10 @@ before 1.0, minor versions may break APIs.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+Lithium answers questions about your documents, on your own computer, also with models that are larger than memory. Still experimental, and not tested on a phone.
+
 ### Added
 
 - `lithium serve MODEL --documents`: a page and HTTP endpoints that [answer questions about PDF, Word and text files](README.md#ask-your-documents), with the
@@ -23,6 +27,13 @@ before 1.0, minor versions may break APIs.
 - Under a memory limit, Linux could end the program during long prompts of large models: Qwen3.6 35B with 5000 MiB. The expert cache now compares the memory of the whole process with
   the limit before it reads, and gives memory up in time. On Windows and macOS the limit is still kept by calculation only.
 - `tiny_http` 0.12.2, because of a security advisory.
+
+### Known limits
+
+- An answer about a document comes from one section, about a page. Scanned pages without text are refused. Small models make mistakes also when the passage is right.
+- Answers about documents were checked only with short encyclopedic texts in English, not with contracts.
+- `lithium-micro` is source code only and in none of the files below.
+- The limits of 0.2.1 still apply.
 
 ## [0.2.1] - 2026-12-28
 

@@ -7,7 +7,7 @@ The iOS setup has not been tried.
 ```yaml
 dependencies:
   lithium_runtime:
-    git: { url: https://github.com/badirj/lithium, path: sdk/flutter, ref: v0.2.1 }
+    git: { url: https://github.com/badirj/lithium, path: sdk/flutter, ref: v0.3.0 }
 ```
 
 ```dart

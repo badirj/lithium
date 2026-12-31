@@ -712,7 +712,7 @@ checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
 
 [[package]]
 name = "lithium-backend"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "lithium-moe",
  "serde",
@@ -721,7 +721,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-bench"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "lithium-core",
  "lithium-moe",
@@ -732,7 +732,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-cli"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "clap",
  "lithium-bench",
@@ -748,7 +748,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-core"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "lithium-backend",
  "lithium-hardware",
@@ -768,7 +768,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-documents"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "pdf-extract",
  "serde",
@@ -782,7 +782,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-ffi"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "lithium-core",
  "serde",
@@ -792,7 +792,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-hardware"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "libc",
  "lithium-memory",
@@ -805,7 +805,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-jni"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "jni",
  "lithium-ffi",
@@ -814,7 +814,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-llama"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "cmake",
  "lithium-backend",
@@ -828,7 +828,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-memory"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "libc",
  "serde",
@@ -838,14 +838,14 @@ dependencies = [
 
 [[package]]
 name = "lithium-micro"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "lithium-moe"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "libc",
  "lithium-storage",
@@ -858,7 +858,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-planner"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "lithium-backend",
  "lithium-hardware",
@@ -869,7 +869,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-registry"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "lithium-storage",
  "serde",
@@ -883,7 +883,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-server"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "lithium-core",
  "lithium-documents",
@@ -898,7 +898,7 @@ dependencies = [
 
 [[package]]
 name = "lithium-storage"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "libc",
  "serde",

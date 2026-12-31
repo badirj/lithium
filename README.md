@@ -9,7 +9,7 @@ laptops and small computers inside a fixed memory budget.
 Lithium's specialty is the mixture-of-experts (MoE) model that is **larger than your memory**: it keeps the dense part in RAM and reads the
 experts from storage when the model asks for them, without changing the answers.
 
-> **Status: 0.2, experimental.** It works on desktop CPUs and is tested on every commit on Linux,
+> **Status: 0.3, experimental.** It works on desktop CPUs and is tested on every commit on Linux,
 > macOS and Windows. Android and iOS builds are produced in CI. **No physical phone has been tested
 > yet**, so there are no phone performance claims here. See [what works](#what-works).
 
@@ -30,6 +30,7 @@ Linux needs Ubuntu 22.04, Debian 12 or newer. Unpack the file and open a termina
 ./lithium models download qwen3-0.6b   # once, 378 MiB, Apache-2.0
 ./lithium run qwen3-0.6b               # chat in the terminal
 ./lithium serve qwen3-0.6b             # or in the browser: http://127.0.0.1:8088
+./lithium serve qwen3-0.6b --documents # or ask about your PDF, Word and text files there
 ```
 
 The server speaks the OpenAI API at `http://127.0.0.1:8088/v1`. After the download, nothing leaves your computer. The programs have no
@@ -140,8 +141,6 @@ All commands take `--json`, `--memory 900M` (a limit for everything models use) 
 ```sh
 ./lithium serve qwen3-0.6b --documents   # then open http://127.0.0.1:8088
 ```
-
-**New, and not in release 0.2.1:** until the next one, [build from source](#build-from-source).
 
 Add PDF, Word (`.docx`), text or Markdown files on the page and ask. Every answer shows the passage it comes from, and in PDF files the page. Nothing leaves the
 computer, and no GPU is needed.

@@ -176,14 +176,18 @@
           if (!line.startsWith("data: ")) continue;
           const e = JSON.parse(line.slice(6));
           if (e.error) throw new Error(e.error.message);
-          if (e.source) from.replaceChildren(source(e.source));
+          if (e.source) {
+            from.replaceChildren(source(e.source));
+            // Text from the section before was no answer.
+            if (text) { text = ""; answer.className = "answer soft"; answer.textContent = t.looking; }
+          }
           if (e.text) {
             text += e.text;
             answer.className = "answer";
             answer.textContent = text.trim();
           }
           if (e.done && e.done.found) from.append(make("p", "soft", t.first((e.done.first_text_ms / 1000).toFixed(1).replace(".", language === "tr" ? "," : "."))));
-          if (e.done && !e.done.found) { answer.textContent = t.none; from.replaceChildren(); }
+          if (e.done && !e.done.found) { answer.className = "answer soft"; answer.textContent = t.none; from.replaceChildren(); }
           box.scrollIntoView({ block: "end" });
         }
       }

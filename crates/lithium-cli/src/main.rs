@@ -265,7 +265,7 @@ struct ServeArgs {
     #[arg(long, conflicts_with = "embeddings")]
     documents: bool,
     /// Most disk space for prepared states of documents.
-    #[arg(long, value_parser = parse_bytes, default_value = "2G", requires = "documents")]
+    #[arg(long, value_parser = parse_bytes, default_value = "8G", requires = "documents")]
     documents_cache: u64,
     #[command(flatten)]
     config: ConfigArgs,

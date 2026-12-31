@@ -268,7 +268,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        contract: [agape, biopure, golf, musclepharm, kira, hizmet]
+        contract: [agape, biopure, golf, musclepharm, driven, icore, kira, hizmet]
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:

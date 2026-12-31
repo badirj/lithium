@@ -2,65 +2,130 @@
 //!
 //! Whole words fail in languages that build long words. With Turkish questions, four letters found the right
 //! passage first in 79 % of the cases and words in 66 % (docs/research/document-questions.md).
+//!
+//! Each text is also searched in short windows. In a section of a contract, the one sentence with the answer
+//! drowns in the others. A text's score is the sum of its own and its best window's.
 
 use std::collections::HashMap;
 
 use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 
+use crate::split::{paragraphs, pieces};
+
 const N: usize = 4;
 const K: f32 = 1.2;
+/// How much long texts lose, for whole texts and for windows.
 const B: f32 = 0.75;
+const B_WINDOW: f32 = 0.3;
+/// Of windows against whole texts. More helps with contracts and harms with short passages.
+const WEIGHT: f32 = 0.5;
+/// Longest window in characters, about 60 tokens of English.
+const WINDOW: usize = 260;
 
 #[derive(Default)]
 pub struct Index {
-    /// For each sequence, the texts that contain it and how often.
-    postings: HashMap<[char; N], Vec<(u32, f32)>>,
-    lengths: Vec<f32>,
+    texts: Postings,
+    windows: Postings,
+    /// The text of each window.
+    of: Vec<usize>,
 }
 
 impl Index {
     pub fn new<'a>(texts: impl IntoIterator<Item = &'a str>) -> Self {
         let mut s = Self::default();
         for (i, text) in texts.into_iter().enumerate() {
-            let mut counts: HashMap<[char; N], f32> = HashMap::new();
-            let mut n = 0.0;
-            grams(text, &mut |g| {
-                *counts.entry(g).or_default() += 1.0;
-                n += 1.0;
-            });
-            for (g, c) in counts {
-                s.postings.entry(g).or_default().push((i as u32, c));
+            s.texts.add(text);
+            for w in windows(text) {
+                s.windows.add(&w);
+                s.of.push(i);
             }
-            s.lengths.push(n);
         }
         s
     }
 
     /// The texts that fit the question, best first, with their scores.
     pub fn search(&self, question: &str) -> Vec<(usize, f32)> {
-        let total = self.lengths.len() as f32;
-        let mean = self.lengths.iter().sum::<f32>() / total.max(1.0);
         let mut query = Vec::new();
         grams(question, &mut |g| query.push(g));
         query.sort_unstable();
         query.dedup();
-        let mut scores = vec![0.0f32; self.lengths.len()];
-        for p in query.iter().filter_map(|g| self.postings.get(g)) {
-            let df = p.len() as f32;
-            let idf = (1.0 + (total - df + 0.5) / (df + 0.5)).ln();
-            for &(i, c) in p {
-                let long = 1.0 - B + B * self.lengths[i as usize] / mean;
-                scores[i as usize] += idf * c * (K + 1.0) / (c + K * long);
-            }
+        let whole = self.texts.scores(&query, B);
+        let mut best = vec![0.0f32; whole.len()];
+        for (&i, s) in self.of.iter().zip(self.windows.scores(&query, B_WINDOW)) {
+            best[i] = best[i].max(s);
         }
-        let mut out: Vec<_> = scores
-            .into_iter()
+        let max = |v: &[f32]| v.iter().copied().fold(f32::MIN_POSITIVE, f32::max);
+        let (a, b) = (max(&whole), max(&best));
+        let mut out: Vec<_> = whole
+            .iter()
+            .zip(&best)
+            .map(|(x, y)| x / a + WEIGHT * y / b)
             .enumerate()
             .filter(|&(_, s)| s > 0.0)
             .collect();
         out.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
         out
     }
+}
+
+#[derive(Default)]
+struct Postings {
+    /// For each sequence, the texts that contain it and how often.
+    of: HashMap<[char; N], Vec<(u32, f32)>>,
+    lengths: Vec<f32>,
+}
+
+impl Postings {
+    fn add(&mut self, text: &str) {
+        let mut counts: HashMap<[char; N], f32> = HashMap::new();
+        let mut n = 0.0;
+        grams(text, &mut |g| {
+            *counts.entry(g).or_default() += 1.0;
+            n += 1.0;
+        });
+        for (g, c) in counts {
+            let i = self.lengths.len() as u32;
+            self.of.entry(g).or_default().push((i, c));
+        }
+        self.lengths.push(n);
+    }
+
+    /// BM25 of every text for different sequences.
+    fn scores(&self, query: &[[char; N]], b: f32) -> Vec<f32> {
+        let total = self.lengths.len() as f32;
+        let mean = self.lengths.iter().sum::<f32>() / total.max(1.0);
+        let mut scores = vec![0.0f32; self.lengths.len()];
+        for p in query.iter().filter_map(|g| self.of.get(g)) {
+            let df = p.len() as f32;
+            let idf = (1.0 + (total - df + 0.5) / (df + 0.5)).ln();
+            for &(i, c) in p {
+                let long = 1.0 - b + b * self.lengths[i as usize] / mean;
+                scores[i as usize] += idf * c * (K + 1.0) / (c + K * long);
+            }
+        }
+        scores
+    }
+}
+
+/// Neighbouring paragraphs or parts of them, together at most [`WINDOW`] long if possible.
+fn windows(text: &str) -> Vec<String> {
+    let mut out: Vec<(String, usize)> = Vec::new();
+    for p in paragraphs(text) {
+        pieces(
+            &p,
+            WINDOW,
+            &|s| s.chars().count(),
+            &mut |s, n| match out.last_mut() {
+                Some((w, used)) if *used + n <= WINDOW => {
+                    w.push('\n');
+                    w.push_str(&s);
+                    *used += n;
+                }
+                _ => out.push((s, n)),
+            },
+        );
+    }
+    out.into_iter().map(|w| w.0).collect()
 }
 
 /// Sequences of four characters inside words, which are framed by spaces. Case, accents and the dots of
@@ -107,7 +172,29 @@ mod tests {
         assert_eq!(i.search("ISITMA GİDERİNİ kim öder?")[0].0, 1);
         assert_eq!(i.search("ihbar süreleri")[0].0, 2);
         assert!(i.search("xyzw").is_empty());
+        assert!(Index::new(["", "a"]).search("b").is_empty());
         assert!(Index::new([]).search("a").is_empty());
+    }
+
+    #[test]
+    fn one_sentence_in_a_long_section_counts() {
+        let filler = "The tenant keeps the rooms clean and pays for the damage. ".repeat(6);
+        let words = ["rent", "month", "day", "due"];
+        let mut texts = vec![
+            words.map(|w| format!("{filler}\n\nA {w}.\n\n")).concat(),
+            format!("{filler}\n\nThe rent is due on the third day of the month.\n\n{filler}"),
+        ];
+        texts[1] += &filler.repeat(6);
+        texts.extend((0..6).map(|i| format!("{filler} Clause {i} is about the garden.")));
+        let i = Index::new(texts.iter().map(String::as_str));
+        let question = "On which day of the month is the rent due?";
+        let mut query = Vec::new();
+        grams(question, &mut |g| query.push(g));
+        query.sort_unstable();
+        query.dedup();
+        let whole = i.texts.scores(&query, B);
+        assert!(whole[0] > whole[1], "the case needs windows");
+        assert_eq!(i.search(question)[0].0, 1);
     }
 
     /// Prints how often the right passage comes first, for the files of Belebele

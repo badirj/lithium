@@ -4,8 +4,9 @@
     "url": "https://github.com/TheAtticusProject/cuad/raw/67faa0e6023b04fcaae6cc09497ab00e5d63a2a2/data.zip",
     "sha256": "f8161d18bea4e9c05e78fa6dda61c19c846fb8087ea969c172753bc2f45b999a",
     "licence": "CC BY 4.0, The Atticus Project",
-    "rule": "Of the 102 contracts in test.json, those with the most answered questions of this list: three with 2500 to 6000 words, one with 9000 to 14000.",
-    "contracts": {"agape": "AgapeAtpCorp_20191202", "biopure": "BIOPURECORP_06_30_1999", "golf": "WOMENSGOLFUNLIMITEDINC_03_29_2000", "musclepharm": "MusclepharmCorp_20170208"},
+    "rule": "Of the 102 contracts in test.json, those with the most answered questions of this list: three with 2500 to 6000 words, one with 9000 to 14000. The next two of the first kind (driven, icore) were added for a second run, after the search was changed because of the first.",
+    "contracts": {"agape": "AgapeAtpCorp_20191202", "biopure": "BIOPURECORP_06_30_1999", "golf": "WOMENSGOLFUNLIMITEDINC_03_29_2000", "musclepharm": "MusclepharmCorp_20170208",
+                  "driven": "DRIVENDELIVERIES,INC_05_22_2020", "icore": "ICORECONNECTINC_10_13_2010"},
     "questions": {
       "Agreement Date": "On what date was this agreement made?",
       "Expiration Date": "When does this agreement end, or how long does it last?",

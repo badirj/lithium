@@ -70,7 +70,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument("--lithium", required=True)
     a.add_argument("--model", required=True)
-    a.add_argument("--only", default="agape,biopure,golf,musclepharm,kira,hizmet")
+    a.add_argument("--only", default="agape,biopure,golf,musclepharm,driven,icore,kira,hizmet")
     a.add_argument("--memory", help="limit for Lithium, such as 8G")
     a.add_argument("--cache", default="contracts", help="directory for the downloads")
     a.add_argument("-o", "--output", required=True)
@@ -90,8 +90,10 @@ def main():
             r = call("POST", API, data, {"Content-Type": "application/octet-stream", "X-File-Name": urllib.parse.quote(file)})
             added = json.loads(r.read())["added"]
             while True:
-                (d,) = [d for d in json.load(call("GET", API))["documents"] if d["id"] == added]
-                if d["prepared"] >= d["sections"]:
+                listed = json.load(call("GET", API))
+                (d,) = [d for d in listed["documents"] if d["id"] == added]
+                # When the space for prepared sections is full, the others are read when a question needs them.
+                if d["prepared"] >= d["sections"] or listed["cache"]["bytes"] >= listed["cache"]["limit"]:
                     break
                 time.sleep(0.5)
             results = []
@@ -100,9 +102,12 @@ def main():
                 tried, text, done = [], "", {}
                 for e in events(call("POST", API + "/ask", {"question": question, "documents": [added]})):
                     if "source" in e:
+                        text = ""  # what came before was no answer
                         tried.append(any(has(e["source"]["text"], p) for p in places))
                     text += e.get("text", "")
                     done = e.get("done", done)
+                    if not done.get("found", True):
+                        text = ""
                     if "error" in e:
                         text += f"ERROR {e['error']}"
                 results.append({"question": question, "document_says": truth, "answer": text.strip() or None,

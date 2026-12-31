@@ -50,7 +50,7 @@ pub fn split(pages: &[Page], limit: usize, size: &dyn Fn(&str) -> usize) -> Vec<
 }
 
 /// Text between empty lines, without the line breaks that only fit a page's width.
-fn paragraphs(text: &str) -> Vec<String> {
+pub(crate) fn paragraphs(text: &str) -> Vec<String> {
     let mut out = vec![String::new()];
     for line in text.lines() {
         let line = line.trim();
@@ -71,7 +71,7 @@ fn paragraphs(text: &str) -> Vec<String> {
 }
 
 /// Halve a paragraph at line ends, sentence ends or spaces until every piece fits.
-fn pieces(
+pub(crate) fn pieces(
     s: &str,
     limit: usize,
     size: &dyn Fn(&str) -> usize,

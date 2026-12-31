@@ -30,7 +30,7 @@ const MAX_FILE: u64 = 64 << 20;
 /// Longest section in tokens. Small models lose the thread in long texts, and each token costs disk space.
 const SECTION: u32 = 700;
 /// Sections that are tried until one has the answer.
-const TRIES: usize = 3;
+const TRIES: usize = 8;
 const ANSWER: u32 = 400;
 const MARK: &str = "@@question@@";
 const NONE: &str = "NOT_FOUND";
@@ -230,7 +230,7 @@ fn letters(s: &str) -> String {
         .to_uppercase()
 }
 
-/// Holds an answer back while it can still become "not found".
+/// Holds text back while it could still say that there is no answer.
 #[derive(Default)]
 struct Gate {
     held: String,
@@ -239,31 +239,41 @@ struct Gate {
 }
 
 impl Gate {
-    /// The text that may be shown now, or None if there is no answer.
+    /// The text that may be shown now, or None if there is no answer. Some models explain first why there
+    /// is none and write the mark at the end. Then shown text turns out to be no answer.
     fn push(&mut self, text: &str) -> Option<String> {
-        if self.open {
-            return Some(text.to_owned());
-        }
         self.held.push_str(text);
-        let (seen, none) = (letters(&self.held), letters(NONE));
-        if seen.starts_with(&none) {
+        if !self.open {
+            let (seen, none) = (letters(&self.held), letters(NONE));
+            if seen.starts_with(&none) {
+                self.absent = true;
+                return None;
+            }
+            let other = self
+                .held
+                .chars()
+                .any(|c| c.is_alphanumeric() && !c.is_ascii_alphabetic());
+            if none.starts_with(&seen) && !other {
+                return Some(String::new());
+            }
+            self.open = true;
+        }
+        if self.held.contains(NONE) {
+            self.open = false;
             self.absent = true;
             return None;
         }
-        let other = self
-            .held
-            .chars()
-            .any(|c| c.is_alphanumeric() && !c.is_ascii_alphabetic());
-        if none.starts_with(&seen) && !other {
-            return Some(String::new());
-        }
-        self.open = true;
-        Some(std::mem::take(&mut self.held))
+        let start = (1..NONE.len())
+            .rev()
+            .find(|&n| self.held.ends_with(&NONE[..n]))
+            .unwrap_or(0);
+        let kept = self.held.split_off(self.held.len() - start);
+        Some(std::mem::replace(&mut self.held, kept))
     }
 
     /// What is still held at the end: a short "No" is an answer.
     fn finish(&mut self) -> Option<String> {
-        if self.open || self.absent || self.held.trim().is_empty() {
+        if self.absent || self.held.trim().is_empty() {
             return None;
         }
         self.open = true;
@@ -443,6 +453,7 @@ impl Shared {
     }
 
     /// Events: `source` before each try, `text` for pieces of the answer, `done` or `error` at the end.
+    /// Text before another `source`, or before `done` without `found`, was no answer after all.
     fn ask(&self, d: &Documents, req: Request, q: &Question) {
         let start = Instant::now();
         let targets: Vec<Target> = {
@@ -496,6 +507,7 @@ impl Shared {
                 out.send(&done.to_string());
                 return out.end();
             }
+            first = None;
         }
         out.send(&json!({"done": {"found": false, "tried": targets.len()}}).to_string());
         out.end();
@@ -571,6 +583,12 @@ mod tests {
         assert_eq!(run(&["Not", "e that"]).as_deref(), Some("Note that"));
         assert_eq!(run(&[" ", "9", "00 €"]).as_deref(), Some(" 900 €"));
         assert_eq!(run(&["Şubat"]).as_deref(), Some("Şubat"));
+        assert_eq!(run(&["The excerpt does not say. NOT", "_FOUND"]), None);
+        assert_eq!(
+            run(&["Pay NO", "T later than May"]).as_deref(),
+            Some("Pay NOT later than May")
+        );
+        assert_eq!(run(&["Option ", "N"]).as_deref(), Some("Option N"));
     }
 
     #[test]

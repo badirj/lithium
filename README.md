@@ -176,7 +176,7 @@ The page is in English and Turkish; the same functions are available [over HTTP]
   deposit, above a passage that says the landlord does. Use the largest model that your computer can take.
 - An answer uses one section, about a page. It cannot compare or summarize whole documents.
 - Scanned pages without text are refused: there is no text recognition.
-- Text and states stay readable in `.lithium/documents` in your home directory until you delete the document. States take about 2 GB at most (`--documents-cache`).
+- Text and states stay readable in `.lithium/documents` in your home directory until you delete the document. States take 8 GB at most (`--documents-cache`): about 30 MB per section with Qwen3.5 0.8B, 70 MB with Qwen3.6 35B.
 
 ## Run a model that does not fit
 

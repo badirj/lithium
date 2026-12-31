@@ -146,6 +146,19 @@ Seven surveys by region, then the best ideas in the order of what they could win
   microseconds, the request would have waited for a whole section. It now repeats the cancellation until it has the session. Found by reading, not by a test.
 - **Full disk space hid finished work.** With the budget for states used up, a restart showed 0 prepared sections, and states of another model kept the space for ever. Both came up while reading our own code.
 
+## 2026-12-31: a crash, and a very small chip
+
+- **We fixed the same crash three times without fixing it.** Preparing a document with Qwen3.6 35B in 5000 MiB ended with the kernel killing us. Three fixes measured the memory after each evaluation and changed
+  the margins; they looked right and changed nothing. Then we logged the numbers: a long prompt is one evaluation of 24 to 53 seconds, and the cache fills completely inside it. The fourth fix asks before the
+  experts of each layer are read, and the crash is gone on x86-64 and ARM64. The log line should have come first.
+- **A green job is not a result.** The step piped its output into `tee`, which hid the failure of the program before it. The job now runs with `pipefail`.
+- **A rival with the wrong option again.** `--cache-disk` with `--cache-ram 100` stored 0 MiB of Qwen3.6, because one state is larger than that. With 300 it works. Those rows are not used.
+- **Lithium's idea fits in 320 KiB, its cache does not matter there.** A model with 23.7 M parameters runs on an emulated chip because it reads two experts per layer from flash. With ten experts in
+  memory, 2 % of the requests were hits: these models choose their experts evenly. [Study](research/microcontrollers.md).
+- **The same bits without an operating system, at the first try.** Integer sums, a fixed order and `libm` instead of the mathematics of each system make a chip and a PC agree in every logit. That turns
+  an emulator into a real test.
+- **The reference was wrong, not the engine.** The new engine seemed 2.5 % worse than our program in Python, which had counted a line break as six bytes.
+
 ## Next
 
 See the [roadmap](../ROADMAP.md). The most valuable single step is a run on a real phone.

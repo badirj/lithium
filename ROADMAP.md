@@ -25,6 +25,7 @@ The first users we build for are makers of software for offices that may not sen
 - Flutter plugin with bundled libraries, and a demo application with live metrics.
 - Metal and Vulkan benchmarks, and llama.cpp's own expert cache on GPUs.
 - Test energy per token on a phone and on a Linux laptop. The reader exists, no device has confirmed it.
+- A [microcontroller](docs/research/microcontrollers.md) with real flash: measure the speed on an ESP32-P4, and find or train a small model that is useful there.
 - Rewind hybrid models with saved states, so that they can draft and reuse prefixes.
 - A prompt kernel for ternary weights, in llama.cpp.
 - NPUs, once one of their toolchains can be used without vendor-specific model files.

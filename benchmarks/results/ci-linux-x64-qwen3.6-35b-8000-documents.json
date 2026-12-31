@@ -1,0 +1,277 @@
+{
+ "schema": 1,
+ "system": "Linux x86_64",
+ "model": "Qwen3.6-35B-A3B-UD-Q2_K_XL.gguf",
+ "limit_mib": 8000,
+ "threads": 4,
+ "context": 2100,
+ "engines": {
+  "Lithium": {
+   "sections": 6,
+   "prepare_s": 79.77258901900001,
+   "states_mib": 418.8775291442871,
+   "prepare_peak_mib": 8000.0,
+   "prepare_held_mib": 7835,
+   "load_s": 2.626906415999997,
+   "rows": [
+    {
+     "question": "Who discovered nuclear magnetic resonance? ",
+     "sections": [
+      1
+     ],
+     "state": "disk",
+     "first_s": 7.633815524999989,
+     "total_s": 10.90187214399998,
+     "text": "Nuclear magnetic resonance was discovered in the 1930s by Felix Bloch and Edward Purcell.",
+     "prompt_tokens": 714,
+     "cached_tokens": 678
+    },
+    {
+     "question": "What can be found at The Giza Plateau?",
+     "sections": [
+      2
+     ],
+     "state": "disk",
+     "first_s": 2.073628638999992,
+     "total_s": 6.575628569999992,
+     "text": "The Giza Plateau contains several pyramids (of which the great pyramid is the largest), several small tombs, several temples, and the great Sphinx.",
+     "prompt_tokens": 787,
+     "cached_tokens": 746
+    },
+    {
+     "question": "What was the Greek poet Homer unable to do?",
+     "sections": [
+      3
+     ],
+     "state": "disk",
+     "first_s": 2.012758166000026,
+     "total_s": 4.3503142850000245,
+     "text": "Homer was unable to see, as he is described as a legendary blind poet.",
+     "prompt_tokens": 669,
+     "cached_tokens": 629
+    },
+    {
+     "question": "What is the Latin language used for in Vatican City?",
+     "sections": [
+      4
+     ],
+     "state": "disk",
+     "first_s": 2.082702992999998,
+     "total_s": 3.6270569120000005,
+     "text": "Latin is often used in religious ceremonies in Vatican City.",
+     "prompt_tokens": 795,
+     "cached_tokens": 754
+    },
+    {
+     "question": "Who established friendly relations with invaders?",
+     "sections": [
+      5
+     ],
+     "state": "disk",
+     "first_s": 1.830025618000036,
+     "total_s": 6.598814128000015,
+     "text": "The Vichy French established friendly relations with the invaders, as they had made peace with the Germans in 1940 and worked with them instead of fighting.",
+     "prompt_tokens": 761,
+     "cached_tokens": 724
+    },
+    {
+     "question": "When were the police able to use their radar guns to clock Jonny Reid’s driving speed?",
+     "sections": [
+      6
+     ],
+     "state": "disk",
+     "first_s": 2.5125359400000207,
+     "total_s": 5.853211266000017,
+     "text": "The police managed to clock Jonny Reid's speed only when he slowed down to 160km/h.",
+     "prompt_tokens": 555,
+     "cached_tokens": 506
+    }
+   ],
+   "peak_mib": 8000.0
+  },
+  "llama.cpp, read": {
+   "load_s": 28.913196045000007,
+   "rows": [
+    {
+     "question": "Who discovered nuclear magnetic resonance? ",
+     "section": 1,
+     "first_s": 36.47976515700003,
+     "total_s": 42.036742963999984,
+     "text": "Nuclear magnetic resonance was discovered in the 1930s by Felix Bloch and Edward Purcell.",
+     "prompt_tokens": 714,
+     "cached_tokens": 0
+    },
+    {
+     "question": "What can be found at The Giza Plateau?",
+     "section": 2,
+     "first_s": 31.578437072000042,
+     "total_s": 37.12647893000002,
+     "text": "The Giza Plateau contains several pyramids, several small tombs, several temples, and the great Sphinx.",
+     "prompt_tokens": 787,
+     "cached_tokens": 0
+    },
+    {
+     "question": "What was the Greek poet Homer unable to do?",
+     "section": 3,
+     "first_s": 29.221938125999998,
+     "total_s": 33.75679118900001,
+     "text": "Homer was unable to see, as he is described as a legendary blind poet.",
+     "prompt_tokens": 669,
+     "cached_tokens": 0
+    },
+    {
+     "question": "What is the Latin language used for in Vatican City?",
+     "section": 4,
+     "first_s": 33.62207687100005,
+     "total_s": 37.018805144000055,
+     "text": "Latin is often used in religious ceremonies in Vatican City.",
+     "prompt_tokens": 795,
+     "cached_tokens": 0
+    },
+    {
+     "question": "Who established friendly relations with invaders?",
+     "section": 5,
+     "first_s": 33.368052815000055,
+     "total_s": 41.57404043200006,
+     "text": "The Vichy French established friendly relations with the invaders, as they made peace with the Germans in 1940 and worked with them instead of fighting.",
+     "prompt_tokens": 761,
+     "cached_tokens": 0
+    },
+    {
+     "question": "When were the police able to use their radar guns to clock Jonny Reid’s driving speed?",
+     "section": 6,
+     "first_s": 22.550568286000043,
+     "total_s": 29.6363736400001,
+     "text": "The police managed to clock Jonny Reid's speed only when he slowed down to 160km/h.",
+     "prompt_tokens": 555,
+     "cached_tokens": 0
+    }
+   ],
+   "peak_mib": 8000.0
+  },
+  "llama.cpp, slots": {
+   "prepare_s": 186.26597322199996,
+   "states_mib": 1146.7821960449219,
+   "load_s": 29.11188644999993,
+   "rows": [
+    {
+     "question": "Who discovered nuclear magnetic resonance? ",
+     "section": 1,
+     "first_s": 7.8238506229999984,
+     "total_s": 13.243503136999948,
+     "text": "Nuclear magnetic resonance was discovered in the 1930s by Felix Bloch and Edward Purcell.",
+     "prompt_tokens": 714,
+     "cached_tokens": 678
+    },
+    {
+     "question": "What can be found at The Giza Plateau?",
+     "section": 2,
+     "first_s": 5.310064484999998,
+     "total_s": 11.260432052000056,
+     "text": "The Giza Plateau contains several pyramids (of which the great pyramid is the largest), several small tombs, several temples, and the great Sphinx.",
+     "prompt_tokens": 787,
+     "cached_tokens": 746
+    },
+    {
+     "question": "What was the Greek poet Homer unable to do?",
+     "section": 3,
+     "first_s": 3.5715676639999856,
+     "total_s": 6.40055474199994,
+     "text": "Homer was unable to see, as he is described as a legendary blind poet.",
+     "prompt_tokens": 669,
+     "cached_tokens": 629
+    },
+    {
+     "question": "What is the Latin language used for in Vatican City?",
+     "section": 4,
+     "first_s": 4.651298779000058,
+     "total_s": 6.612424664000059,
+     "text": "Latin is often used in religious ceremonies in Vatican City.",
+     "prompt_tokens": 795,
+     "cached_tokens": 754
+    },
+    {
+     "question": "Who established friendly relations with invaders?",
+     "section": 5,
+     "first_s": 2.75090470300006,
+     "total_s": 8.418799354000043,
+     "text": "The Vichy French established friendly relations with the invaders, as they had made peace with the Germans in 1940 and worked with them instead of fighting.",
+     "prompt_tokens": 761,
+     "cached_tokens": 724
+    },
+    {
+     "question": "When were the police able to use their radar guns to clock Jonny Reid’s driving speed?",
+     "section": 6,
+     "first_s": 3.6127824430000146,
+     "total_s": 7.802992002999986,
+     "text": "The police managed to clock Jonny Reid's speed only when he slowed down to 160km/h.",
+     "prompt_tokens": 555,
+     "cached_tokens": 506
+    }
+   ],
+   "peak_mib": 8000.0
+  },
+  "llama.cpp, disk cache": {
+   "prepare_s": 169.71388092999996,
+   "states_mib": 1537.8618545532227,
+   "load_s": 28.657512902999997,
+   "rows": [
+    {
+     "question": "Who discovered nuclear magnetic resonance? ",
+     "section": 1,
+     "first_s": 9.250071950999882,
+     "total_s": 13.403924593000056,
+     "text": "Nuclear magnetic resonance was discovered in the 1930s by Felix Bloch and Edward Purcell.",
+     "prompt_tokens": 714,
+     "cached_tokens": 678
+    },
+    {
+     "question": "What can be found at The Giza Plateau?",
+     "section": 2,
+     "first_s": 5.448948524000116,
+     "total_s": 11.494166042000188,
+     "text": "The Giza Plateau contains several pyramids (of which the great pyramid is the largest), several small tombs, several temples, and the great Sphinx.",
+     "prompt_tokens": 787,
+     "cached_tokens": 746
+    },
+    {
+     "question": "What was the Greek poet Homer unable to do?",
+     "section": 3,
+     "first_s": 3.8132758679998915,
+     "total_s": 6.944625160999976,
+     "text": "Homer was unable to see, as he is described as a legendary blind poet.",
+     "prompt_tokens": 669,
+     "cached_tokens": 629
+    },
+    {
+     "question": "What is the Latin language used for in Vatican City?",
+     "section": 4,
+     "first_s": 3.6999477239999123,
+     "total_s": 5.561056582999981,
+     "text": "Latin is often used in religious ceremonies in Vatican City.",
+     "prompt_tokens": 795,
+     "cached_tokens": 754
+    },
+    {
+     "question": "Who established friendly relations with invaders?",
+     "section": 5,
+     "first_s": 2.8366332820000935,
+     "total_s": 8.846063879999974,
+     "text": "The Vichy French established friendly relations with the invaders, as they had made peace with the Germans in 1940 and worked with them instead of fighting.",
+     "prompt_tokens": 761,
+     "cached_tokens": 724
+    },
+    {
+     "question": "When were the police able to use their radar guns to clock Jonny Reid’s driving speed?",
+     "section": 6,
+     "first_s": 3.9533423919999677,
+     "total_s": 8.275727392999897,
+     "text": "The police managed to clock Jonny Reid's speed only when he slowed down to 160km/h.",
+     "prompt_tokens": 555,
+     "cached_tokens": 506
+    }
+   ],
+   "peak_mib": 8000.0
+  }
+ }
+}

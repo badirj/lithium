@@ -1,0 +1,661 @@
+{
+ "e8-4": {
+  "model": "e8-4.lmic",
+  "experts": 8,
+  "layers": 5,
+  "expert_bytes": 20736,
+  "context": 256,
+  "file_bytes": 940032,
+  "story": "Once upon a time, a little robot named Bobo lived in a big tree. Bobo was very happy and loved to play in the garden. One day, he saw a big bush while rise. Bobo was very happy and wanted to explore the bush.\nBobo flew to the bush and found a big bush. He was very happy and showed it to his friends. They all wanted to see it too. But then, something unexpected happ",
+  "rows": [
+   {
+    "slots": 4,
+    "eviction": "Lru",
+    "memory_bytes": 285888,
+    "bits_per_byte": 0.8245,
+    "tokens": 15243,
+    "hit_rate": 0.0,
+    "flash_bytes_per_token": 207360,
+    "check": "369ff46ab67b1625"
+   },
+   {
+    "slots": 4,
+    "eviction": "Forecast",
+    "memory_bytes": 285888,
+    "bits_per_byte": 0.8245,
+    "tokens": 15243,
+    "hit_rate": 0.0853,
+    "flash_bytes_per_token": 189664,
+    "check": "369ff46ab67b1625"
+   },
+   {
+    "slots": 40,
+    "eviction": "Forecast",
+    "memory_bytes": 1032672,
+    "bits_per_byte": 0.8245,
+    "tokens": 15243,
+    "hit_rate": 0.9997,
+    "flash_bytes_per_token": 54,
+    "check": "369ff46ab67b1625"
+   }
+  ],
+  "same_check_on": [
+   "windows x86_64",
+   "linux x86_64"
+  ]
+ },
+ "e8-8": {
+  "model": "e8-8.lmic",
+  "experts": 8,
+  "layers": 5,
+  "expert_bytes": 39168,
+  "context": 256,
+  "file_bytes": 1677312,
+  "story": "Once upon a time, a little robot named Robby was playing in the park. He was very curious about the sunrise. He wanted to see what was inside the sky. So, he went to the sun and saw a little girl.\n\"Hi, Robby!\" said Robby. \"Do you want to play with me?\"\n\"Yes, please!\" said Robby. \"I will play with you.\"\nRobby and Robby play",
+  "rows": [
+   {
+    "slots": 1,
+    "eviction": "Forecast",
+    "memory_bytes": 242088,
+    "bits_per_byte": 0.686,
+    "tokens": 15243,
+    "hit_rate": 0.0,
+    "flash_bytes_per_token": 391680,
+    "check": "632d829ef2edeb6d"
+   },
+   {
+    "slots": 4,
+    "eviction": "Lru",
+    "memory_bytes": 359616,
+    "bits_per_byte": 0.686,
+    "tokens": 15243,
+    "hit_rate": 0.0,
+    "flash_bytes_per_token": 391680,
+    "check": "632d829ef2edeb6d"
+   },
+   {
+    "slots": 4,
+    "eviction": "Forecast",
+    "memory_bytes": 359616,
+    "bits_per_byte": 0.686,
+    "tokens": 15243,
+    "hit_rate": 0.0858,
+    "flash_bytes_per_token": 358080,
+    "check": "632d829ef2edeb6d"
+   },
+   {
+    "slots": 10,
+    "eviction": "Lru",
+    "memory_bytes": 594672,
+    "bits_per_byte": 0.686,
+    "tokens": 15243,
+    "hit_rate": 0.2241,
+    "flash_bytes_per_token": 303906,
+    "check": "632d829ef2edeb6d"
+   },
+   {
+    "slots": 10,
+    "eviction": "Forecast",
+    "memory_bytes": 594672,
+    "bits_per_byte": 0.686,
+    "tokens": 15243,
+    "hit_rate": 0.25,
+    "flash_bytes_per_token": 293766,
+    "check": "632d829ef2edeb6d"
+   },
+   {
+    "slots": 20,
+    "eviction": "Lru",
+    "memory_bytes": 986432,
+    "bits_per_byte": 0.686,
+    "tokens": 15243,
+    "hit_rate": 0.4513,
+    "flash_bytes_per_token": 214927,
+    "check": "632d829ef2edeb6d"
+   },
+   {
+    "slots": 20,
+    "eviction": "Forecast",
+    "memory_bytes": 986432,
+    "bits_per_byte": 0.686,
+    "tokens": 15243,
+    "hit_rate": 0.5123,
+    "flash_bytes_per_token": 191017,
+    "check": "632d829ef2edeb6d"
+   },
+   {
+    "slots": 40,
+    "eviction": "Forecast",
+    "memory_bytes": 1769952,
+    "bits_per_byte": 0.686,
+    "tokens": 15243,
+    "hit_rate": 0.9997,
+    "flash_bytes_per_token": 103,
+    "check": "632d829ef2edeb6d"
+   }
+  ],
+  "same_check_on": [
+   "windows x86_64",
+   "linux x86_64"
+  ]
+ },
+ "e32-4": {
+  "model": "e32-4.lmic",
+  "experts": 32,
+  "layers": 5,
+  "expert_bytes": 20736,
+  "context": 256,
+  "file_bytes": 3436544,
+  "story": "Once upon a time, a little robot lived in a big room. The room was very impressive. It had a big, red ball, and a small blue ball. The ball loved to play with the ball.\nOne day, the ball saw a small boy. The boy was sad. The boy wanted to help the boy. He said, \"I will help you find your ball.\"\nThe boy and the boy looked for the boy's ball. They loo",
+  "rows": [
+   {
+    "slots": 1,
+    "eviction": "Forecast",
+    "memory_bytes": 232776,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.0,
+    "flash_bytes_per_token": 207360,
+    "check": "08b2d4f1534344f4"
+   },
+   {
+    "slots": 4,
+    "eviction": "Lru",
+    "memory_bytes": 295008,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.0,
+    "flash_bytes_per_token": 207360,
+    "check": "08b2d4f1534344f4"
+   },
+   {
+    "slots": 4,
+    "eviction": "Forecast",
+    "memory_bytes": 295008,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.0256,
+    "flash_bytes_per_token": 202056,
+    "check": "08b2d4f1534344f4"
+   },
+   {
+    "slots": 10,
+    "eviction": "Lru",
+    "memory_bytes": 419472,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.0682,
+    "flash_bytes_per_token": 193220,
+    "check": "08b2d4f1534344f4"
+   },
+   {
+    "slots": 10,
+    "eviction": "Forecast",
+    "memory_bytes": 419472,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.0716,
+    "flash_bytes_per_token": 192516,
+    "check": "08b2d4f1534344f4"
+   },
+   {
+    "slots": 20,
+    "eviction": "Lru",
+    "memory_bytes": 626912,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.1284,
+    "flash_bytes_per_token": 180731,
+    "check": "08b2d4f1534344f4"
+   },
+   {
+    "slots": 20,
+    "eviction": "Forecast",
+    "memory_bytes": 626912,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.1449,
+    "flash_bytes_per_token": 177304,
+    "check": "08b2d4f1534344f4"
+   },
+   {
+    "slots": 40,
+    "eviction": "Lru",
+    "memory_bytes": 1041792,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.2357,
+    "flash_bytes_per_token": 158493,
+    "check": "08b2d4f1534344f4"
+   },
+   {
+    "slots": 40,
+    "eviction": "Forecast",
+    "memory_bytes": 1041792,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.2823,
+    "flash_bytes_per_token": 148832,
+    "check": "08b2d4f1534344f4"
+   },
+   {
+    "slots": 80,
+    "eviction": "Lru",
+    "memory_bytes": 1871552,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.4912,
+    "flash_bytes_per_token": 105512,
+    "check": "08b2d4f1534344f4"
+   },
+   {
+    "slots": 80,
+    "eviction": "Forecast",
+    "memory_bytes": 1871552,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.5397,
+    "flash_bytes_per_token": 95438,
+    "check": "08b2d4f1534344f4"
+   },
+   {
+    "slots": 160,
+    "eviction": "Forecast",
+    "memory_bytes": 3531072,
+    "bits_per_byte": 0.6341,
+    "tokens": 15243,
+    "hit_rate": 0.999,
+    "flash_bytes_per_token": 218,
+    "check": "08b2d4f1534344f4"
+   }
+  ],
+  "same_check_on": [
+   "windows x86_64",
+   "linux x86_64"
+  ]
+ },
+ "e32-8": {
+  "model": "e32-8.lmic",
+  "experts": 32,
+  "layers": 5,
+  "expert_bytes": 39168,
+  "context": 256,
+  "file_bytes": 6385664,
+  "story": "Once upon a time, a little robot lived in a big town. The robot was very happy because it had a big, red ball. The robot loved to play with his friends, the birds and the squirrels.\nOne day, the robot saw a big tree. The tree had many leaves. The robot wanted to climb the tree. So, the robot started to climb. It was hard work, but the robot was stron",
+  "rows": [
+   {
+    "slots": 1,
+    "eviction": "Forecast",
+    "memory_bytes": 251208,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.0,
+    "flash_bytes_per_token": 391680,
+    "check": "2d2fd330f4b31d3d"
+   },
+   {
+    "slots": 4,
+    "eviction": "Lru",
+    "memory_bytes": 368736,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.0,
+    "flash_bytes_per_token": 391680,
+    "check": "2d2fd330f4b31d3d"
+   },
+   {
+    "slots": 4,
+    "eviction": "Forecast",
+    "memory_bytes": 368736,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.0257,
+    "flash_bytes_per_token": 381628,
+    "check": "2d2fd330f4b31d3d"
+   },
+   {
+    "slots": 10,
+    "eviction": "Lru",
+    "memory_bytes": 603792,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.0682,
+    "flash_bytes_per_token": 364956,
+    "check": "2d2fd330f4b31d3d"
+   },
+   {
+    "slots": 10,
+    "eviction": "Forecast",
+    "memory_bytes": 603792,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.0716,
+    "flash_bytes_per_token": 363649,
+    "check": "2d2fd330f4b31d3d"
+   },
+   {
+    "slots": 20,
+    "eviction": "Lru",
+    "memory_bytes": 995552,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.1294,
+    "flash_bytes_per_token": 341016,
+    "check": "2d2fd330f4b31d3d"
+   },
+   {
+    "slots": 20,
+    "eviction": "Forecast",
+    "memory_bytes": 995552,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.1452,
+    "flash_bytes_per_token": 334823,
+    "check": "2d2fd330f4b31d3d"
+   },
+   {
+    "slots": 40,
+    "eviction": "Lru",
+    "memory_bytes": 1779072,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.2369,
+    "flash_bytes_per_token": 298890,
+    "check": "2d2fd330f4b31d3d"
+   },
+   {
+    "slots": 40,
+    "eviction": "Forecast",
+    "memory_bytes": 1779072,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.2826,
+    "flash_bytes_per_token": 281003,
+    "check": "2d2fd330f4b31d3d"
+   },
+   {
+    "slots": 80,
+    "eviction": "Lru",
+    "memory_bytes": 3346112,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.4935,
+    "flash_bytes_per_token": 198386,
+    "check": "2d2fd330f4b31d3d"
+   },
+   {
+    "slots": 80,
+    "eviction": "Forecast",
+    "memory_bytes": 3346112,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.5421,
+    "flash_bytes_per_token": 179343,
+    "check": "2d2fd330f4b31d3d"
+   },
+   {
+    "slots": 160,
+    "eviction": "Forecast",
+    "memory_bytes": 6480192,
+    "bits_per_byte": 0.5898,
+    "tokens": 15243,
+    "hit_rate": 0.999,
+    "flash_bytes_per_token": 411,
+    "check": "2d2fd330f4b31d3d"
+   }
+  ],
+  "same_check_on": [
+   "windows x86_64"
+  ]
+ },
+ "e128-4": {
+  "model": "e128-4.lmic",
+  "experts": 128,
+  "layers": 5,
+  "expert_bytes": 20736,
+  "context": 256,
+  "file_bytes": 13422592,
+  "story": "Once upon a time, a little robot named Robby was walking in the park. He saw a big tree and decided to climb it. When he got to the top, he saw a little girl named Lily. \n\"Hi, Robby!\" said Lily. \"Do you want to climb the tree with me?\"\n\"Yes, please!\" said Robby.\nLily climbed the tree and saw a bird's nest. \"I wonder what I",
+  "rows": [
+   {
+    "slots": 1,
+    "eviction": "Forecast",
+    "memory_bytes": 269256,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.0,
+    "flash_bytes_per_token": 207360,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 4,
+    "eviction": "Lru",
+    "memory_bytes": 331488,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.0,
+    "flash_bytes_per_token": 207360,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 4,
+    "eviction": "Forecast",
+    "memory_bytes": 331488,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.0085,
+    "flash_bytes_per_token": 205598,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 10,
+    "eviction": "Lru",
+    "memory_bytes": 455952,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.0241,
+    "flash_bytes_per_token": 202355,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 10,
+    "eviction": "Forecast",
+    "memory_bytes": 455952,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.0225,
+    "flash_bytes_per_token": 202695,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 20,
+    "eviction": "Lru",
+    "memory_bytes": 663392,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.0431,
+    "flash_bytes_per_token": 198425,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 20,
+    "eviction": "Forecast",
+    "memory_bytes": 663392,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.045,
+    "flash_bytes_per_token": 198035,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 40,
+    "eviction": "Lru",
+    "memory_bytes": 1078272,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.0757,
+    "flash_bytes_per_token": 191664,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 40,
+    "eviction": "Forecast",
+    "memory_bytes": 1078272,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.0889,
+    "flash_bytes_per_token": 188916,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 80,
+    "eviction": "Lru",
+    "memory_bytes": 1908032,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.1447,
+    "flash_bytes_per_token": 177360,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 80,
+    "eviction": "Forecast",
+    "memory_bytes": 1908032,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.1779,
+    "flash_bytes_per_token": 170462,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 160,
+    "eviction": "Lru",
+    "memory_bytes": 3567552,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.2914,
+    "flash_bytes_per_token": 146926,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 160,
+    "eviction": "Forecast",
+    "memory_bytes": 3567552,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.334,
+    "flash_bytes_per_token": 138108,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 320,
+    "eviction": "Lru",
+    "memory_bytes": 6886592,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.5835,
+    "flash_bytes_per_token": 86373,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 320,
+    "eviction": "Forecast",
+    "memory_bytes": 6886592,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.6033,
+    "flash_bytes_per_token": 82269,
+    "check": "e4e696916c664814"
+   },
+   {
+    "slots": 640,
+    "eviction": "Forecast",
+    "memory_bytes": 13524672,
+    "bits_per_byte": 0.5355,
+    "tokens": 15243,
+    "hit_rate": 0.9958,
+    "flash_bytes_per_token": 871,
+    "check": "e4e696916c664814"
+   }
+  ],
+  "same_check_on": [
+   "windows x86_64",
+   "linux x86_64"
+  ]
+ },
+ "e128-8": {
+  "model": "e128-8.lmic",
+  "experts": 128,
+  "layers": 5,
+  "expert_bytes": 39168,
+  "context": 256,
+  "file_bytes": 25219072,
+  "story": "Once upon a time, a little robot named Robby was walking in the park. He saw a big tree and wanted to climb it. Robby was very excited and started to climb.\nAs Robby climbed higher and higher, he saw a little girl named Lily. Lily was sad because she lost her toy. Robby wanted to help Lily, so he said, \"Don't worry, I will help you find your",
+  "rows": [
+   {
+    "slots": 4,
+    "eviction": "Lru",
+    "memory_bytes": 405216,
+    "bits_per_byte": 0.518,
+    "tokens": 15243,
+    "hit_rate": 0.0,
+    "flash_bytes_per_token": 391680,
+    "check": "04b74d116889591f"
+   },
+   {
+    "slots": 4,
+    "eviction": "Forecast",
+    "memory_bytes": 405216,
+    "bits_per_byte": 0.518,
+    "tokens": 15243,
+    "hit_rate": 0.0086,
+    "flash_bytes_per_token": 388329,
+    "check": "04b74d116889591f"
+   },
+   {
+    "slots": 40,
+    "eviction": "Lru",
+    "memory_bytes": 1815552,
+    "bits_per_byte": 0.518,
+    "tokens": 15243,
+    "hit_rate": 0.0755,
+    "flash_bytes_per_token": 362114,
+    "check": "04b74d116889591f"
+   },
+   {
+    "slots": 40,
+    "eviction": "Forecast",
+    "memory_bytes": 1815552,
+    "bits_per_byte": 0.518,
+    "tokens": 15243,
+    "hit_rate": 0.0883,
+    "flash_bytes_per_token": 357078,
+    "check": "04b74d116889591f"
+   },
+   {
+    "slots": 320,
+    "eviction": "Lru",
+    "memory_bytes": 12784832,
+    "bits_per_byte": 0.518,
+    "tokens": 15243,
+    "hit_rate": 0.5839,
+    "flash_bytes_per_token": 162960,
+    "check": "04b74d116889591f"
+   },
+   {
+    "slots": 320,
+    "eviction": "Forecast",
+    "memory_bytes": 12784832,
+    "bits_per_byte": 0.518,
+    "tokens": 15243,
+    "hit_rate": 0.6036,
+    "flash_bytes_per_token": 155269,
+    "check": "04b74d116889591f"
+   }
+  ],
+  "same_check_on": [
+   "windows x86_64",
+   "linux x86_64"
+  ]
+ }
+}

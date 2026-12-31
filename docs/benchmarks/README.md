@@ -287,7 +287,30 @@ the same section, instructions and chat template. Median and range:
 - Programs ran one after the other, Lithium first, one round. Times of whole answers are in the raw data, but the answers differ in length.
 
 Raw data: [Qwen3.5](../../benchmarks/results/i5-10400f-qwen3.5-0.8b-documents.json), [Granite](../../benchmarks/results/i5-10400f-granite-1b-moe-documents.json),
-written by `scripts/compare_documents.py`. The same under a memory limit, and with a model larger than memory, is prepared as the experiment `documents` but **not measured yet**.
+written by `scripts/compare_documents.py`.
+
+**Under a memory limit, and with a model larger than memory.** The same questions on hosted Linux machines with 4 processors. Each server has its own cgroup without swap, and the
+file cache is dropped at every restart. Seconds to the first word, median and range of six questions, and seconds to prepare the document:
+
+| Model | Limit, MiB | | Lithium | llama.cpp, plain prompt | `--slot-save-path` | `--cache-disk` | Prepare, Lithium | Prepare, slots |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| Qwen3.6 35B, 2 bits (12.6 GB) | 5000 | x86-64 | **4.70** (3.77 to 8.68) | 63.3 (58.4 to 77.8) | 24.8 (18.8 to 32.3) | 20.2 (15.2 to 24.1) | 147 | 383 |
+|  | 5000 | ARM64 | **4.51** (3.74 to 8.69) | 65.8 (54.5 to 67.7) | 15.1 (13.9 to 17.3) | 15.1 (14.2 to 19.4) | 274 | 378 |
+|  | 8000 | x86-64 | **2.08** (1.83 to 7.63) | 32.5 (22.6 to 36.5) | 4.13 (2.75 to 7.82) | 3.88 (2.84 to 9.25) | 80 | 186 |
+|  | 8000 | ARM64 | **3.17** (2.78 to 8.65) | 64.0 (47.5 to 67.7) | 5.58 (3.62 to 11.7) | 5.75 (4.40 to 10.0) | 287 | 357 |
+| Granite 3.1 1B (0.8 GB) | 600 | x86-64 | **0.66** (0.64 to 1.31) | 2.98 (1.70 to 3.29) | 1.45 (1.34 to 1.51) | 1.60 (1.53 to 1.69) | 12 | 16 |
+|  | 600 | ARM64 | **0.80** (0.74 to 1.65) | 7.43 (4.55 to 7.98) | 1.65 (1.46 to 1.79) | 1.91 (1.73 to 2.08) | 45 | 40 |
+
+- **With a limit, we are faster than llama.cpp's own caches**, 1.8 to 4.3 times in these medians, and 4.5 to 20 times faster than a program that sends the section with the question.
+- **The first question after a restart is the slowest** in every row, because the experts still have to be read. The upper end of the range is what a user waits then.
+- **A larger model is worth the memory.** Qwen3.6 answered all six questions correctly on all machines. Granite said twice that the text has no answer, although it has one, and
+  answered one question wrongly.
+- llama.cpp ran with `--no-repack`, its better setting under a limit, and `--cache-ram 300` for Qwen3.6. With 100 MiB, `--cache-disk` had silently stored nothing, which was our mistake.
+- One run of each server per row. Machines differ: in three earlier runs of slightly older versions, the medians of Lithium with 8000 MiB were 1.8 to 3.4 s.
+- With 5000 MiB, Linux ended Lithium while it prepared the document, in every run until the expert cache learned to [watch the memory of the process](../engineering-log.md). Release 0.2.1 has no such
+  check.
+
+Raw data: `ci-linux-*-documents.json` in [results](../../benchmarks/results), from the experiment `documents`.
 
 **Does it admit that a text has no answer?** Qwen3.5 0.8B, two sets of 15 questions about the document and 15 about other passages (`scripts/document_answers.py`). The first set was used to
 improve the prompt, the second only to check it:

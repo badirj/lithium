@@ -10,11 +10,19 @@ before 1.0, minor versions may break APIs.
 - `lithium serve MODEL --documents`: a page and HTTP endpoints that [answer questions about PDF, Word and text files](README.md#ask-your-documents), with the
   source of each answer. Sections are read ahead and kept on disk, so that answers start at once, also after a restart.
 - `Session::cached` and `LoadedModel::state_key` in Rust; `scripts/compare_documents.py` and the experiment `documents`.
+- An experimental engine for [microcontrollers](docs/research/microcontrollers.md), `lithium-micro`: a model with 23.7 M parameters runs in 320 KiB on an emulated RISC-V chip, with its
+  experts in flash. It is separate from the rest, and no real chip has been tried.
 - The README starts with the prebuilt programs, a prompt for coding agents, benchmarks and a drawing of how the parts fit together.
 
 ### Changed
 
 - Saved conversations have a checksum over chunks, which several threads check. Version 0.2 cannot read the new files; the old ones can still be read.
+
+### Fixed
+
+- Under a memory limit, Linux could end the program during long prompts of large models: Qwen3.6 35B with 5000 MiB. The expert cache now compares the memory of the whole process with
+  the limit before it reads, and gives memory up in time. On Windows and macOS the limit is still kept by calculation only.
+- `tiny_http` 0.12.2, because of a security advisory.
 
 ## [0.2.1] - 2026-12-28
 

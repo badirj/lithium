@@ -21,6 +21,7 @@ fn main() {
         embeddings: false,
         max_outputs: 9,
         reserved: 0,
+        process_limit: None,
     };
     for repack in [true, false] {
         let load = LoadConfig {

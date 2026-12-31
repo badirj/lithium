@@ -46,6 +46,7 @@ fn exit_during_generation() {
         embeddings: false,
         max_outputs: 1,
         reserved: 0,
+        process_limit: None,
     };
     let mut s = model.new_session(&session, CancelToken::default()).unwrap();
     std::thread::spawn(move || {

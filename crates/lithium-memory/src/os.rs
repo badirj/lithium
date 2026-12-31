@@ -28,6 +28,15 @@ pub fn system_memory() -> Option<SystemMemory> {
     imp::system_memory()
 }
 
+/// Memory of this process that Linux counts against a limit and cannot take back without swap: its
+/// own pages and the page tables for them. None on other systems.
+pub fn unreclaimable() -> Option<u64> {
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    return imp::unreclaimable();
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+    None
+}
+
 #[cfg(windows)]
 mod imp {
     use super::{ProcessMemory, SystemMemory};
@@ -92,6 +101,11 @@ mod imp {
             peak_rss: field(&t, "VmHWM")?,
             private: field(&t, "RssAnon")?,
         })
+    }
+
+    pub fn unreclaimable() -> Option<u64> {
+        let t = read_to_string("/proc/self/status").ok()?;
+        Some(field(&t, "RssAnon")? + field(&t, "VmPTE")?)
     }
 
     pub fn system_memory() -> Option<SystemMemory> {

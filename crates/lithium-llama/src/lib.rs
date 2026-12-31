@@ -442,6 +442,8 @@ impl Model for LlamaModel {
                 micro_batch: u64::from(config.micro_batch.max(1)),
                 tokens: 0,
                 extra: config.reserved,
+                limit: config.process_limit,
+                over: 0,
             }),
             lease,
         };
@@ -491,6 +493,9 @@ struct Spare {
     /// Bytes per token that ggml's threads need, and the longest batch so far. They keep that memory.
     work: u64,
     longest: u64,
+    /// What the whole process may use, and how much more than the estimate has to be kept back for it.
+    limit: Option<u64>,
+    over: u64,
 }
 
 impl Spare {
@@ -502,6 +507,9 @@ impl Spare {
     /// ggml's threads on x86. Measured: 20 MiB with Granite 3.1 1B on Windows, 32 MiB with OLMoE on
     /// Linux.
     const OVERHEAD: u64 = 36 << 20;
+    /// Left free below the limit for what the system counts and we cannot see: its own structures
+    /// for the process (17 MiB with Qwen3.6 35B on Linux) and the pages of the program's code.
+    const MARGIN: u64 = 32 << 20;
 
     /// The part of a KV tensor that is not in use.
     fn unused(&self, r: &ffi::Range) -> (*mut u8, usize) {
@@ -510,15 +518,31 @@ impl Spare {
         (start, (r.row_bytes * r.rows - used) as usize)
     }
 
-    fn total(&self) -> u64 {
+    /// Compare what the process really uses with its limit. Estimates miss more with larger models:
+    /// with Qwen3.6 35B in 5000 MiB, Linux ended the process.
+    fn measure(&mut self, used: u64) {
+        let Some(limit) = self.limit else { return };
+        let over = (used + Self::MARGIN).saturating_sub(limit);
+        if over > 0 {
+            self.over += over;
+            tracing::debug!(over = self.over, "the expert cache gives memory back");
+        }
+    }
+
+    /// What the expert cache may use beyond its own share. Negative if it has to give some up.
+    fn total(&self) -> i64 {
         let cells = self.kv.iter().map(|r| {
             let (start, len) = self.unused(r);
             lithium_moe::whole_pages(start, len).1 as u64
         });
         let scratch = self.scratch * self.tokens.min(self.micro_batch) / self.micro_batch;
         let unused = cells.sum::<u64>() + self.scratch.saturating_sub(scratch + self.logits);
-        let kept = Self::OVERHEAD.saturating_add(self.work.saturating_mul(self.longest));
-        (unused + self.extra).saturating_sub(kept)
+        // The page tables take 8 bytes for each page of 4 KiB.
+        let kept = Self::OVERHEAD
+            .saturating_add(self.work.saturating_mul(self.longest))
+            .saturating_add(self.limit.unwrap_or(0) / 512);
+        // Only a measurement takes away from the cache's own share, not an estimate.
+        (unused + self.extra).saturating_sub(kept) as i64 - self.over as i64
     }
 
     /// Give the memory of unused cells back to the system.
@@ -583,6 +607,11 @@ impl LlamaSession {
     /// The first successful evaluation shows where the KV cache is. llama.cpp has filled all of it with
     /// zeros.
     fn after_batch(&mut self) -> Result<()> {
+        if let Some(spare) = self.spare.as_mut().filter(|s| s.limit.is_some())
+            && let Some(used) = lithium_memory::unreclaimable()
+        {
+            spare.measure(used);
+        }
         let Some(spare) = self.spare.as_mut().filter(|s| s.kv.is_empty()) else {
             return Ok(());
         };
@@ -893,6 +922,35 @@ mod tests {
     unsafe extern "C" {
         fn ggml_blck_size(t: c_int) -> i64;
         fn ggml_type_size(t: c_int) -> usize;
+    }
+
+    #[test]
+    fn a_measured_excess_is_taken_from_the_expert_cache() {
+        const MIB: u64 = 1 << 20;
+        let mut s = super::Spare {
+            kv: Vec::new(),
+            cells: 0,
+            scratch: 0,
+            micro_batch: 1,
+            logits: 0,
+            tokens: 0,
+            extra: 100 * MIB,
+            work: 0,
+            longest: 0,
+            limit: Some(5120 * MIB),
+            over: 0,
+        };
+        // 36 MiB are always kept back, and 10 MiB for the page tables.
+        assert_eq!(s.total(), 54 << 20);
+        s.measure(5088 * MIB);
+        assert_eq!(s.total(), 54 << 20);
+        s.measure(5118 * MIB);
+        assert_eq!(s.total(), 24 << 20);
+        s.measure(5148 * MIB);
+        assert_eq!(s.total(), -36 << 20);
+        s.limit = None;
+        s.measure(u64::MAX / 2);
+        assert_eq!(s.total(), (54 + 10 - 90) << 20);
     }
 
     /// The GGUF reader has its own table, because it works without native code.

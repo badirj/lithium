@@ -291,6 +291,7 @@ fn plan_as(
         embeddings: req.embeddings,
         max_outputs: 1 + req.speculate.unwrap_or(0).min(MAX_DRAFT),
         reserved: 0,
+        process_limit: None,
     };
     session.batch = session.batch.max(session.micro_batch);
 

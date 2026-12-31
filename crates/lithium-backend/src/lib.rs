@@ -103,6 +103,10 @@ pub struct SessionConfig {
     /// expert cache uses what the session does not need of it.
     #[serde(default)]
     pub reserved: u64,
+    /// What the whole process may use, if somebody chose a limit. Where the system tells how much it
+    /// counts, the expert cache shrinks before the limit is reached.
+    #[serde(default)]
+    pub process_limit: Option<u64>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

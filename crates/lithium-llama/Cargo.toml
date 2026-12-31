@@ -16,6 +16,7 @@ workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 lithium-backend.workspace = true
+lithium-memory.workspace = true
 lithium-storage.workspace = true
 lithium-moe.workspace = true
 
@@ -32,5 +33,4 @@ no-metal = []
 native = []
 
 [dev-dependencies]
-lithium-memory.workspace = true
 tempfile = "3"

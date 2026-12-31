@@ -53,6 +53,8 @@ pub struct Engine {
     backend: LlamaBackend,
     registry: Registry,
     budget: MemoryBudget,
+    /// The limit that somebody chose, plus what the program used before the engine.
+    process_limit: Option<u64>,
     models: Mutex<Vec<Arc<LoadedModel>>>,
     clock: Arc<AtomicU64>,
 }
@@ -197,6 +199,9 @@ impl Engine {
             profile: Mutex::new(profile),
             backend: LlamaBackend::new(),
             budget: MemoryBudget::new(limit),
+            process_limit: config
+                .memory_limit
+                .map(|l| l + lithium_memory::unreclaimable().unwrap_or(0)),
             models: Mutex::new(Vec::new()),
             clock: Arc::new(AtomicU64::new(1)),
             config,
@@ -296,7 +301,7 @@ impl Engine {
         }
         let path = self.registry.locate(reference)?;
         let gguf = Gguf::open(&path)?;
-        let plan = loop {
+        let mut plan = loop {
             let snap = self.budget.snapshot();
             let attempt = self.with_situation(&gguf, snap.available(), |s| plan(req, s));
             // Prefer unloading an idle model over squeezing the new one into a worse plan.
@@ -328,6 +333,7 @@ impl Engine {
             )?);
         }
         let inner = self.backend.load(&path, &plan.load, progress)?;
+        plan.session.process_limit = self.process_limit;
         let model = Arc::new(LoadedModel {
             id: reference.to_owned(),
             path,

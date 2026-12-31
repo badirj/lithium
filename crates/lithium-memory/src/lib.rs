@@ -9,7 +9,7 @@ mod os;
 mod sampler;
 
 pub use budget::{BudgetError, BudgetSnapshot, MemoryBudget, MemoryKind, Reservation};
-pub use os::{ProcessMemory, SystemMemory, process_memory, system_memory};
+pub use os::{ProcessMemory, SystemMemory, process_memory, system_memory, unreclaimable};
 pub use sampler::{MemorySampler, MemoryTrace};
 
 use serde::Serialize;

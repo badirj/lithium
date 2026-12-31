@@ -31,6 +31,7 @@ const RESERVED: u64 = 192 << 20;
 
 fn session_config(max_outputs: u32) -> SessionConfig {
     SessionConfig {
+        process_limit: None,
         context: 512,
         batch: 128,
         micro_batch: 128,

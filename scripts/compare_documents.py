@@ -58,7 +58,7 @@ class Server:
     """A server process, with a memory limit on Linux."""
 
     def __init__(self, command, limit, ready):
-        self.unit, self.samples = None, []
+        self.unit, self.samples, self.held = None, [], 0
         if limit:
             subprocess.run(["sudo", "sh", "-c", "swapoff -a; sync; echo 3 > /proc/sys/vm/drop_caches"], check=True)
             self.unit = f"documents-{os.getpid()}-{time.monotonic_ns()}.scope"
@@ -91,6 +91,7 @@ class Server:
                 keys = ("anon", "file", "file_dirty", "file_writeback", "kernel")
                 self.samples.append([round(time.perf_counter() - started, 1), int(kills)]
                                     + [int(stat[k]) >> 20 for k in keys])
+                self.held = max(self.held, sum(int(stat[k]) for k in ("anon", "kernel")) >> 20)
                 del self.samples[:-60]
                 time.sleep(0.1)
         except (OSError, KeyError, ValueError):
@@ -163,13 +164,13 @@ def lithium(a, home, text, questions):
             if time.perf_counter() - t > a.prepare_timeout:
                 raise RuntimeError(f"only prepared {d}")
             time.sleep(0.2)
-        print("last memory samples", s.samples[-3:], file=sys.stderr, flush=True)
         out |= {"sections": d["sections"], "prepare_s": time.perf_counter() - t, "states_mib": state["cache"]["bytes"] / 2**20}
     except Exception as e:
         raise RuntimeError(f"{type(e).__name__}: {e}; exit {s.p.poll()}; [s, kills, anon, file, dirty, writeback, kernel MiB]: "
                            f"{s.samples}; log: {s.tail()}") from e
     finally:
         out["prepare_peak_mib"] = s.stop()
+        out["prepare_held_mib"] = s.held  # without pages of files, which the system can take back
     s = Server(command, a.limit, "/health")
     out["load_s"], out["rows"], asked = s.load_s, [], []
     try:

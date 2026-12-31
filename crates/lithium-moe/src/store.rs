@@ -153,7 +153,7 @@ struct State {
     /// The budget is what the store owns plus what it was lent. The former can be negative after
     /// `set_budget` was called during a loan.
     own: i64,
-    loan: u64,
+    loan: i64,
 }
 
 /// Physical memory for the experts of one model, bounded by a budget. See the crate docs.
@@ -280,15 +280,16 @@ impl ExpertStore {
     /// the only moment at which no expert memory is being read.
     pub fn set_budget(&self, budget: u64) -> Result<u64, ExpertStoreError> {
         let s = &mut *self.lock();
-        s.own = budget as i64 - s.loan as i64;
+        s.own = budget as i64 - s.loan;
         Ok(self.apply_budget(s))
     }
 
     /// Add memory to the budget that its owner does not need for now. Replaces the previous loan. When
-    /// this returns, the cache has given back what exceeds the new budget.
+    /// this returns, the cache has given back what exceeds the new budget. A negative loan takes memory
+    /// away from the cache.
     ///
     /// Must not be called while an evaluation runs, because it can evict experts in use.
-    pub fn lend(&self, loan: u64) -> Result<(), ExpertStoreError> {
+    pub fn lend(&self, loan: i64) -> Result<(), ExpertStoreError> {
         let s = &mut *self.lock();
         if s.loan == loan {
             return Ok(());
@@ -301,7 +302,7 @@ impl ExpertStore {
     }
 
     fn apply_budget(&self, s: &mut State) -> u64 {
-        let budget = u64::try_from(s.own + s.loan as i64).unwrap_or(0);
+        let budget = u64::try_from(s.own + s.loan).unwrap_or(0);
         s.stats.budget_bytes = budget.max(self.minimum);
         s.stats.budget_bytes
     }

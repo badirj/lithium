@@ -99,7 +99,8 @@ class Server:
 
     def tail(self):
         self.log.seek(0)
-        return self.log.read()[-600:]
+        text = self.log.read()
+        return text if len(text) < 4000 else f"{text[:1500]}\n...\n{text[-2500:]}"
 
     def stop(self):
         """Ask it to end, so that it can write its cache. Returns the peak of its memory in MiB."""
@@ -147,7 +148,7 @@ def document(path, passages, questions):
 
 def lithium(a, home, text, questions):
     # Session memory: enough for one section, the question and the answer in both programs.
-    command = [a.lithium, *(["--memory", f"{a.limit}M"] if a.limit else []), "serve", a.model, "--documents",
+    command = [a.lithium, *(["--memory", f"{a.limit}M", "--log", "warn,lithium_llama=debug"] if a.limit else []), "serve", a.model, "--documents",
                "--address", f"127.0.0.1:{PORT}", "--threads", str(a.threads), "--context", str(a.context), "--no-tuned"]
     os.environ["LITHIUM_HOME"] = home
     api = "/v1/lithium/documents"

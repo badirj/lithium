@@ -20,6 +20,12 @@ on:
       base:
         description: Commit to compare with in `versions`
         default: main
+      documents:
+        description: Models and limits for `documents`, as a JSON list
+        default: >-
+          [{"name": "qwen3.6-35b-5000", "models": "qwen3.6-35b", "file": "Qwen3.6", "options": "--limit 5000 --cache-ram 300 --llama-options=--no-repack"},
+          {"name": "qwen3.6-35b-8000", "models": "qwen3.6-35b", "file": "Qwen3.6", "options": "--limit 8000 --cache-ram 300 --llama-options=--no-repack"},
+          {"name": "granite-600", "models": "moe", "file": "granite", "options": "--limit 600 --llama-options=--no-repack"}]
 
 permissions:
   contents: read
@@ -238,10 +244,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, ubuntu-24.04-arm]
-        run:
-          - { name: qwen3.6-35b-5000, models: qwen3.6-35b, file: Qwen3.6, options: "--limit 5000 --cache-ram 300 --llama-options=--no-repack" }
-          - { name: qwen3.6-35b-8000, models: qwen3.6-35b, file: Qwen3.6, options: "--limit 8000 --cache-ram 300 --llama-options=--no-repack" }
-          - { name: granite-600, models: moe, file: granite, options: "--limit 600 --llama-options=--no-repack" }
+        run: ${{ fromJSON(inputs.documents) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
     steps:

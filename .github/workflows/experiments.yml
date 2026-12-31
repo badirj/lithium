@@ -7,7 +7,7 @@ on:
     inputs:
       experiment:
         type: choice
-        options: [ternary, olmoe, routing, policies, versions, sanitizers, engines, magnitude, documents]
+        options: [ternary, olmoe, routing, policies, versions, sanitizers, engines, magnitude, documents, microcontroller]
         required: true
       half:
         description: Questions for the routing traces. Tune on one half, judge on the other
@@ -261,6 +261,24 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "documents-${{ matrix.run.name }}-${{ matrix.os }}", path: documents.json }
+
+  # Does lithium-micro compute the same without an operating system, in the memory of a chip?
+  microcontroller:
+    if: inputs.experiment == 'microcontroller'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update -q && sudo apt-get install -qy qemu-system-misc python3-numpy
+      - run: rustup target add riscv32imafc-unknown-none-elf
+      - run: python3 experiments/microcontroller/run.py work -o microcontroller.json
+      - run: |
+          for m in e8-4 e8-8 e32-4 e128-4 e128-8; do
+            cargo run --release --quiet -p lithium-micro --example measure -- work/$m.lmic work/stories.txt --slots 1,40,320 --out measure-$m.json
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: microcontroller, path: "*.json" }
 
   # The same against Magnitude, which has to be built. It streams experts only on GPUs, so with a small model.
   magnitude-build:

@@ -1,0 +1,18 @@
+[package]
+name = "microcontroller"
+description = "Runs lithium-micro without an operating system, on an emulated RISC-V chip"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+lithium-micro = { path = "../../crates/lithium-micro" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# Not a member of the workspace: it is built for another machine.
+[workspace]

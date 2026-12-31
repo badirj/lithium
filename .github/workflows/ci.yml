@@ -26,6 +26,11 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo doc --workspace --no-deps --locked
         env: { RUSTDOCFLAGS: -D warnings }
+      - name: The microcontroller experiment builds without a standard library
+        run: |
+          rustup target add riscv32imafc-unknown-none-elf
+          cd experiments/microcontroller && cargo fmt --check
+          cargo clippy --locked --release --target riscv32imafc-unknown-none-elf -- -D warnings
       - name: The Swift package has the current C header
         run: cmp crates/lithium-ffi/include/lithium.h sdk/swift/Sources/CLithium/include/lithium.h
 

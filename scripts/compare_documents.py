@@ -29,6 +29,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 PORT = 8098
@@ -57,7 +58,7 @@ class Server:
     """A server process, with a memory limit on Linux."""
 
     def __init__(self, command, limit, ready):
-        self.unit = None
+        self.unit, self.samples = None, []
         if limit:
             subprocess.run(["sudo", "sh", "-c", "swapoff -a; sync; echo 3 > /proc/sys/vm/drop_caches"], check=True)
             self.unit = f"documents-{os.getpid()}-{time.monotonic_ns()}.scope"
@@ -65,6 +66,8 @@ class Server:
                        "-p", f"MemoryMax={limit}M", f"--uid={os.getuid()}", *command]
         self.log = tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")
         started = time.perf_counter()
+        if self.unit:
+            threading.Timer(1, self.watch).start()
         self.p = subprocess.Popen(command, stdout=self.log, stderr=self.log, stdin=subprocess.DEVNULL)
         while True:
             try:
@@ -76,6 +79,22 @@ class Server:
                     raise RuntimeError(f"no start: {self.tail()}") from None
                 time.sleep(0.05)
         self.load_s = time.perf_counter() - started
+
+    def watch(self):
+        """Remember the last seconds of the cgroup's memory, to explain a program that was killed."""
+        group = f"/sys/fs/cgroup/system.slice/{self.unit}/"
+        started = time.perf_counter()
+        try:
+            while True:
+                stat = dict(x.split() for x in open(group + "memory.stat"))
+                kills = dict(x.split() for x in open(group + "memory.events"))["oom_kill"]
+                keys = ("anon", "file", "file_dirty", "file_writeback", "kernel")
+                self.samples.append([round(time.perf_counter() - started, 1), int(kills)]
+                                    + [int(stat[k]) >> 20 for k in keys])
+                del self.samples[:-60]
+                time.sleep(0.1)
+        except (OSError, KeyError, ValueError):
+            pass  # the group is gone
 
     def tail(self):
         self.log.seek(0)
@@ -144,7 +163,11 @@ def lithium(a, home, text, questions):
             if time.perf_counter() - t > a.prepare_timeout:
                 raise RuntimeError(f"only prepared {d}")
             time.sleep(0.2)
+        print("last memory samples", s.samples[-3:], file=sys.stderr, flush=True)
         out |= {"sections": d["sections"], "prepare_s": time.perf_counter() - t, "states_mib": state["cache"]["bytes"] / 2**20}
+    except Exception as e:
+        raise RuntimeError(f"{type(e).__name__}: {e}; exit {s.p.poll()}; [s, kills, anon, file, dirty, writeback, kernel MiB]: "
+                           f"{s.samples}; log: {s.tail()}") from e
     finally:
         out["prepare_peak_mib"] = s.stop()
     s = Server(command, a.limit, "/health")

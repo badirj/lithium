@@ -239,8 +239,8 @@ jobs:
       matrix:
         os: [ubuntu-24.04, ubuntu-24.04-arm]
         run:
-          - { name: qwen3.6-35b-5000, models: qwen3.6-35b, file: Qwen3.6, options: "--limit 5000 --llama-options=--no-repack" }
-          - { name: qwen3.6-35b-8000, models: qwen3.6-35b, file: Qwen3.6, options: "--limit 8000 --llama-options=--no-repack" }
+          - { name: qwen3.6-35b-5000, models: qwen3.6-35b, file: Qwen3.6, options: "--limit 5000 --cache-ram 300 --llama-options=--no-repack" }
+          - { name: qwen3.6-35b-8000, models: qwen3.6-35b, file: Qwen3.6, options: "--limit 8000 --cache-ram 300 --llama-options=--no-repack" }
           - { name: granite-600, models: moe, file: granite, options: "--limit 600 --llama-options=--no-repack" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
@@ -250,7 +250,8 @@ jobs:
       - run: cargo build --release --locked -p lithium-cli --features native
       - run: scripts/setup_engines.sh engines ${{ matrix.run.models }}
       - run: python3 scripts/fetch_questions.py eng_Latn -o questions
-      - run: |
+      - shell: bash # with pipefail
+        run: |
           python3 scripts/compare_documents.py --lithium target/release/lithium --llama "$(find engines/llama -name llama-server)" \
             --model "$(ls engines/models/${{ matrix.run.file }}*.gguf)" --questions questions/belebele-eng_Latn.jsonl \
             ${{ matrix.run.options }} -o documents.json | tee -a "$GITHUB_STEP_SUMMARY"

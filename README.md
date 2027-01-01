@@ -170,13 +170,29 @@ The first question after a restart takes longer, 7.6 to 8.7 seconds with the lar
 
 llama.cpp can save states, too, but you have to build the search, the sections and the bookkeeping around it yourself. [Conditions](docs/benchmarks/README.md#questions-about-documents).
 
+**With real contracts:** 166 questions about six English and two Turkish contracts, fixed before the model saw them:
+
+| | Qwen3.6 35B, memory limit 8 GB | All 8 contracts |
+|---|---|---:|
+| The contract has the answer | right | **82** of 102 |
+| | only partly right | 7 |
+| | said that there is no answer, or found none | 11 |
+| | wrong | 2 |
+| The contract does not have it | no answer, or said so | **55** of 64 |
+| | something true from the contract that was not asked | 7 |
+| | wrong | 2 |
+
+We graded by reading, and no lawyer checked it. This is after we improved the search because of these contracts, so it is **not in release 0.3.0**, which finds fewer answers. In the two
+contracts that we added afterwards, 17 of 20 answers were right, 3 partly and none wrong. [All answers](docs/benchmarks/README.md#questions-about-real-contracts).
+
 The page is in English and Turkish; the same functions are available [over HTTP](docs/architecture.md#questions-about-documents).
 
 - **Check the answers.** Small models make mistakes, also when the passage is right: asked in Turkish about a lease, Qwen3.5 0.8B wrote that the tenant returns the
   deposit, above a passage that says the landlord does. Use the largest model that your computer can take.
+- **Do not use the smallest models for contracts.** About the two Turkish ones, Qwen3.5 0.8B invented a closing time and a price of 100 TL. Neither is in the text.
 - An answer uses one section, about a page. It cannot compare or summarize whole documents.
 - Scanned pages without text are refused: there is no text recognition.
-- Text and states stay readable in `.lithium/documents` in your home directory until you delete the document. States take 8 GB at most (`--documents-cache`): about 30 MB per section with Qwen3.5 0.8B, 70 MB with Qwen3.6 35B.
+- Text and states stay readable in `.lithium/documents` in your home directory until you delete the document. States take 8 GB at most (2 GB in release 0.3.0, `--documents-cache`): about 30 MB per section with Qwen3.5 0.8B, 70 MB with Qwen3.6 35B.
 
 ## Run a model that does not fit
 

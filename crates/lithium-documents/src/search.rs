@@ -233,4 +233,65 @@ mod tests {
             );
         }
     }
+
+    /// Prints how often a section with a place that lawyers marked is among the first ones, for the contracts of
+    /// CUAD (`CUAD=directory with test.json cargo test -p lithium-documents --release cuad -- --nocapture`).
+    #[test]
+    fn cuad() {
+        let Some(dir) = std::env::var_os("CUAD") else {
+            return;
+        };
+        let read = |p: std::path::PathBuf| -> serde_json::Value {
+            serde_json::from_slice(&std::fs::read(p).unwrap()).unwrap()
+        };
+        let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let asked = read(here.join("../../scripts/contract_questions.json"));
+        let data = read(std::path::Path::new(&dir).join("test.json"));
+        let letters = |s: &str| -> Vec<char> { s.chars().filter(|c| !c.is_whitespace()).collect() };
+        let has = |a: &[char], b: &[char]| a.windows(b.len()).any(|w| w == b);
+        let (mut total, mut contracts, mut found) = (0, 0, [0; 4]);
+        for d in data["data"].as_array().unwrap() {
+            let p = &d["paragraphs"][0];
+            let page = crate::Page {
+                number: None,
+                text: p["context"].as_str().unwrap().to_owned(),
+            };
+            // About as many characters as a token has in these texts.
+            let sections = crate::split(&[page], 700, &|s| s.chars().count() * 10 / 43);
+            if sections.len() < 6 {
+                continue;
+            }
+            contracts += 1;
+            let index = Index::new(sections.iter().map(|s| s.text.as_str()));
+            let texts: Vec<_> = sections.iter().map(|s| letters(&s.text)).collect();
+            for q in p["qas"].as_array().unwrap() {
+                let kind = q["id"].as_str().unwrap().rsplit("__").next().unwrap();
+                let Some(question) = asked["cuad"]["questions"][kind].as_str() else {
+                    continue;
+                };
+                // A long place counts when 60 letters of it are in the section.
+                let places: Vec<Vec<char>> = (q["answers"].as_array().unwrap().iter())
+                    .map(|a| letters(a["text"].as_str().unwrap()))
+                    .collect();
+                let right = |i: usize| {
+                    places.iter().any(|p| {
+                        has(&texts[i], p)
+                            || p.windows(60).step_by(20).any(|part| has(&texts[i], part))
+                    })
+                };
+                if places.is_empty() || !(0..texts.len()).any(right) {
+                    continue;
+                }
+                total += 1;
+                let hits = index.search(question);
+                for (n, k) in found.iter_mut().zip([1, 3, 6, 8]) {
+                    *n += usize::from(hits.iter().take(k).any(|h| right(h.0)));
+                }
+            }
+        }
+        let share = found.map(|n| (1000.0 * n as f64 / total as f64).round() / 10.0);
+        println!(
+            "{contracts} contracts, {total} questions, among the first 1, 3, 6, 8: {share:?} %"
+        );
+    }
 }

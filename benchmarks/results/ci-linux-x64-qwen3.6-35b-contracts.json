@@ -1,0 +1,2229 @@
+{
+ "lithium": "30ac5c1",
+ "run": 53046754635,
+ "machine": "GitHub ubuntu-24.04 x86-64, 4 threads",
+ "note": "Contract texts: CUAD v1, The Atticus Project, CC BY 4.0. Graded by reading, by the coding agent that wrote the questions; no lawyer checked it.",
+ "contracts": {
+  "kira": {
+   "sections": 11,
+   "results": [
+    {
+     "question": "Kira süresi ne kadar?",
+     "document_says": "3 yıl",
+     "answer": "Kira süresi sözleşme imzalandığı tarihten itibaren 3 yıldır.",
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 9478.606943,
+     "grade": "right"
+    },
+    {
+     "question": "İlk yıl için tahmin edilen kira bedeli ne kadar?",
+     "document_says": "46.500 TL",
+     "answer": "İlk yıl için tahmin edilen kira bedeli 46.500,00 TL'dir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 1707.871534,
+     "grade": "right"
+    },
+    {
+     "question": "Kira ayın hangi günlerinde ödenir?",
+     "document_says": "Her ayın 1'i ile 5'i arasında, peşin",
+     "answer": "Kira bedeli her ayın 1’i ile 5’i arası ödenir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 1771.6596610000001,
+     "grade": "right"
+    },
+    {
+     "question": "Kesin teminat oranı nedir?",
+     "document_says": "Bir yıllık ihale bedelinin yüzde altısı",
+     "answer": "Kesin teminat oranı, bir yıllık ihale bedeli üzerinden yüzde altı oranındadır.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 1756.258447,
+     "grade": "right"
+    },
+    {
+     "question": "Kiralanan yer kaç metrekare?",
+     "document_says": "92 m²",
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Kiracı sözleşmeyi başkasına devredebilir mi?",
+     "document_says": "İdarenin izni olmadan hayır",
+     "answer": "Hayır, kiracı idarenin izni olmadan sözleşmenin bir kısmını veya tamamını devredemez. Ancak, kiracının şirket olması halinde hisse devirleri hariçtir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 1848.4151130000002,
+     "grade": "right"
+    },
+    {
+     "question": "Taşınmaz satılırsa kiracının kaç gün içinde çıkması gerekir?",
+     "document_says": "Tebligattan sonra 15 gün; tazminat isteyemez",
+     "answer": "Kiracının, taşınmazın satışı halinde tebligatı takip eden onbeş gün içerisinde taşınmazı tahliye etmesi gerekir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2013.068937,
+     "grade": "right"
+    },
+    {
+     "question": "Kaç taksit ödenmezse sözleşme feshedilir?",
+     "document_says": "Üst üste iki taksit",
+     "answer": "Sözleşme, üst üste iki taksitin vadesinde ödenmemesi hâlinde feshedilir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2012.895296,
+     "grade": "right"
+    },
+    {
+     "question": "Kiracı kurallara uymadığı için sözleşme feshedilirse ne kadar tazminat öder?",
+     "document_says": "Yıllık kira bedelinin yüzde 25'i (ayrıca kesin teminatı gider)",
+     "answer": "Kiracı kurallara uymadığı için sözleşme feshedilirse, tarım arazilerinin kiraya verilmesine ilişkin sözleşmeler hariç cari yıl kira bedelinin yüzde yirmibeşi tazminat olarak tahsil edilir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2236.913891,
+     "grade": "right"
+    },
+    {
+     "question": "Kiracı süre bitince çıkmazsa her gün için ne kadar ceza öder?",
+     "document_says": "Cari yıl kira bedelinin binde beşi",
+     "answer": "Her gün için cari yıl kira bedelinin binde beşi oranında ceza ödenir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2445.8501340000003,
+     "grade": "right"
+    },
+    {
+     "question": "Kiracı yeniden kiralamak isterse ne zaman başvurmalı?",
+     "document_says": "Sürenin bitiminden en az üç ay önce",
+     "answer": "Kiracı, kira süresinin sona ermesinden en az üç ay önce taşınmazın yeniden kiralanmasının talep edilmesine başvurmalıdır.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2325.468212,
+     "grade": "right"
+    },
+    {
+     "question": "Bakım ve onarım giderlerini kim karşılar?",
+     "document_says": "Kiracı",
+     "answer": "Bakım ve onarım giderleri kiracı tarafından karşılanacaktır.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2409.016251,
+     "grade": "right"
+    },
+    {
+     "question": "Anlaşmazlık çıkarsa hangi mahkeme yetkili?",
+     "document_says": "Balıkesir icra daireleri ve mahkemeleri",
+     "answer": "Anlaşmazlık çıkarsa Balıkesir icra daireleri ve mahkemeleri yetkilidir.",
+     "right_section": [
+      false,
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 10322.816776,
+     "grade": "right"
+    },
+    {
+     "question": "İhale hangi gün ve saatte yapılacak?",
+     "document_says": "22 Mart 2023 Çarşamba, 10:30",
+     "answer": "İhale 22-03-2023 tarihinde Çarşamba günü saat 10:30 da yapılacaktır.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2389.7307469999996,
+     "grade": "right"
+    },
+    {
+     "question": "Geçici teminat ne kadar?",
+     "document_says": "Alınmayacak",
+     "answer": "Geçici teminat alınmayacaktır.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2520.4107369999997,
+     "grade": "right"
+    },
+    {
+     "question": "Aylık aidat ne kadar?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Kiracı hangi sigortaları yaptırmak zorunda?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Kiracının kefili kim?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Kantin saat kaçta kapanmak zorunda?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Kiracının taşınmazı satın almada önceliği var mı?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Kiracının adı ve soyadı nedir?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    }
+   ]
+  },
+  "hizmet": {
+   "sections": 41,
+   "results": [
+    {
+     "question": "Hizmet hangi tarihte başlayıp hangi tarihte bitiyor?",
+     "document_says": "01.04.2020 - 31.12.2021",
+     "answer": "Hizmet 01.04.2020 tarihinde başlayıp 31.12.2021 tarihinde bitmektedir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2506.400851,
+     "grade": "right"
+    },
+    {
+     "question": "Yükleniciye avans verilecek mi?",
+     "document_says": "Hayır",
+     "answer": "Hayır, bu iş için avans verilmeyecektir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2390.101021,
+     "grade": "right"
+    },
+    {
+     "question": "Ödemeler hangi aralıklarla yapılacak?",
+     "document_says": "3 aylık dönemlerle",
+     "answer": "Ödemeler, işlem yaptığı tarihten itibaren 15 gün içerisinde bildirimi müteakip 15 gün içerisinde yapılacaktır.",
+     "right_section": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": 8843.526286,
+     "grade": "wrong"
+    },
+    {
+     "question": "İdare sebep göstermeden sözleşmeyi feshetmek isterse kaç gün önce bildirmeli?",
+     "document_says": "En az 30 gün",
+     "answer": "İdare, sözleşmeyi feshetmek istediğinde en az 30 gün önceden bildirim yapmalıdır.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2604.833666,
+     "grade": "right"
+    },
+    {
+     "question": "Gecikme cezalarının toplamı en fazla ne kadar olabilir?",
+     "document_says": "Sözleşme bedelinin yüzde 30'u; ulaşınca sözleşme feshedilir",
+     "answer": "Gecikme cezalarının toplam tutarı, hiçbir durumda sözleşme bedelinin % 30'unu geçemez.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2684.1205879999998,
+     "grade": "right"
+    },
+    {
+     "question": "Ürünlerin garanti süresi ne kadar?",
+     "document_says": "Teslimattan itibaren en az 2 yıl (kesin kabule kadar)",
+     "answer": "Ürünlerin garanti süresi teslimattan itibaren en az 2 yıldır ve her halükarda Kesin Kabule kadar devam eder.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 6505.493549,
+     "grade": "right"
+    },
+    {
+     "question": "Garanti kapsamındaki bir kusur kaç saat içinde giderilmeli?",
+     "document_says": "48 saat",
+     "answer": "Garanti kapsamındaki bir kusur 48 saat içinde giderilmeli ve ürün 48 saat içerisinde yenisi ile değiştirilmelidir.",
+     "right_section": [
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 8110.612131,
+     "grade": "right"
+    },
+    {
+     "question": "İzleme merkezi zamanında devreye alınmazsa günlük ceza oranı nedir?",
+     "document_says": "Sözleşme bedelinin yüzde 0,1'i (binde bir)",
+     "answer": "İzleme merkezi zamanında devreye alınmazsa, geciken her bir gün için sözleşme bedelinin % 0,1’i (bindebir) oranında gecikme cezası uygulanır.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 4339.781376,
+     "grade": "right"
+    },
+    {
+     "question": "Yüklenici mücbir sebebi kaç gün içinde bildirmeli?",
+     "document_says": "10 gün içinde, yazılı",
+     "answer": "Yüklenici, mücbir sebebin meydana geldiği tarihi izleyen on gün içinde İdareye yazılı olarak bildirimde bulunmalıdır.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3223.9284169999996,
+     "grade": "right"
+    },
+    {
+     "question": "İş artışı en fazla yüzde kaç olabilir?",
+     "document_says": "Yüzde 50",
+     "answer": "İş artışı, Sözleşme bedelinin % 50'sine kadar oran dahilinde olabilir.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 6921.684391000001,
+     "grade": "right"
+    },
+    {
+     "question": "Muayene ve kabul işlemleri kaç gün içinde yapılır?",
+     "document_says": "Teslimden itibaren 10 iş günü",
+     "answer": "Muayene ve kabul işlemleri, işin kabule elverişli şekilde teslim edildiği tarihten itibaren 10 iş günü içinde yapılır.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2906.4095610000004,
+     "grade": "right"
+    },
+    {
+     "question": "Yaklaşık kaç kişiye eğitim verilecek?",
+     "document_says": "500",
+     "answer": "Yaklaşık 500 kişiye eğitim verilecektir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3704.986953,
+     "grade": "right"
+    },
+    {
+     "question": "Katma Değer Vergisi sözleşme bedeline dahil mi?",
+     "document_says": "Hayır, İdare ayrıca öder",
+     "answer": "Hayır, Katma Değer Vergisi sözleşme bedeline dahil değildir. İlgili mevzuatı uyarınca hesaplanacak Katma Değer Vergisi, İdare tarafından Yükleniciye ödenecektir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3316.260147,
+     "grade": "right"
+    },
+    {
+     "question": "Cihazlar talep edilen yere en geç ne kadar sürede ulaştırılmalı?",
+     "document_says": "48 saat",
+     "answer": "Cihazlar talep edilen yere en geç 48 saat içerisinde ulaştırılmalıdır.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3427.643193,
+     "grade": "right"
+    },
+    {
+     "question": "Sözleşme bitince izleme merkezindeki donanım kime kalır?",
+     "document_says": "Bedelsiz olarak İdareye (izleme üniteleri hariç)",
+     "answer": "Sözleşme sona erdiğinde, yüklenici tarafından oluşturulan izleme merkezi ve yedekleme sistemleri ile izleme merkezinde kullanılan tüm donanım (elektronik izleme üniteleri hariç) bedelsiz olarak İdareye kalacaktır.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3265.3993630000004,
+     "grade": "right"
+    },
+    {
+     "question": "Sözleşme bittikten sonra yüklenici hizmete en fazla ne kadar devam eder?",
+     "document_says": "3 ay",
+     "answer": "Sözleşme bitim tarihinden itibaren en fazla 3 (üç) ay süreyle hizmete devam edilir.",
+     "right_section": [
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 11764.381877,
+     "grade": "right"
+    },
+    {
+     "question": "Anlaşmazlıklarda hangi mahkemeler yetkili?",
+     "document_says": "Ankara mahkemeleri ve icra daireleri",
+     "answer": "Anlaşmazlıklarda Ankara mahkemeleri ve icra daireleri yetkilidir.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3794.232759,
+     "grade": "right"
+    },
+    {
+     "question": "Yüklenici sözleşmeyi başkasına devredebilir mi?",
+     "document_says": "İdarenin önceden yazılı onayı olmadan hayır",
+     "answer": "Hayır, excerpt'te Yüklenici'nin sözleşmeyi başkasına devretmesine ilişkin bir hüküm bulunmamaktadır; sadece malların ve lisansların İdarenin yazılı onayı ile satılabileceği veya devredilebileceği belirtilmiştir.",
+     "right_section": [
+      false,
+      false
+     ],
+     "first_text_ms": 9685.782535,
+     "grade": "wrong"
+    },
+    {
+     "question": "Sözleşmenin toplam bedeli kaç TL?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Yüklenicinin ticaret unvanı nedir?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Kesin teminatın tutarı ne kadar?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Yüklenici hangi sigortaları yaptırmak zorunda?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Ödemeler hangi bankadaki hesaba yapılacak?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Teknik personelin yıllık izni kaç gün?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Sözleşme hangi tarihte imzalandı?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    }
+   ]
+  },
+  "agape": {
+   "sections": 10,
+   "results": [
+    {
+     "question": "On what date was this agreement made?",
+     "document_says": "15t h day of January 2018",
+     "answer": "The agreement was made on the 15th day of January 2018.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2104.3770240000003,
+     "grade": "right"
+    },
+    {
+     "question": "When does this agreement end, or how long does it last?",
+     "document_says": "This agreement is for a term of ten (10) years.",
+     "answer": "The agreement lasts for a term of ten (10) years and will be automatically renewed at the end of every ten (10) year term.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2194.810276,
+     "grade": "right"
+    },
+    {
+     "question": "Is the agreement renewed after the first term, and for how long?",
+     "document_says": "This agreement will be automatically renewed at the end of every ten (10) year term, with each subsequent term of renewal being for a ten (10) year term.",
+     "answer": "Yes, the agreement is automatically renewed after the first term for a subsequent term of ten (10) years.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2257.9450749999996,
+     "grade": "right"
+    },
+    {
+     "question": "How much notice must a party give to prevent a renewal?",
+     "document_says": "This agreement will be automatically renewed at the end of every ten (10) year term, with each subsequent term of renewal being for a ten (10) year term. A six (6) months notice must be given by either party of their intention to terminate relations due to any reason other than breach of this agreement.",
+     "answer": "A six (6) months notice must be given by either party to prevent a renewal.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2223.9893410000004,
+     "grade": "right"
+    },
+    {
+     "question": "Which law governs this agreement?",
+     "document_says": "This agreement shall be governed by the Laws of England (English common and statutory Law).",
+     "answer": "This agreement shall be governed by the Laws of England (English common and statutory Law).",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2045.579848,
+     "grade": "right"
+    },
+    {
+     "question": "May a party assign this agreement to someone else without consent?",
+     "document_says": "The Customer may not freely transfer or assign its rights or obligations under this agreement without the prior written consent of the Manufacturer. | On either party assigning or attempting to assign this agreement without the prior written consent of the other party. | The Manufacturer may not transfer or assign any of its rights or obligations under this agreement without the prior written consent of the Customer.",
+     "answer": "No, neither party may assign the agreement without prior written consent; the Manufacturer requires the Customer's consent, and the Customer requires the Manufacturer's consent.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2655.0506069999997,
+     "grade": "right"
+    },
+    {
+     "question": "Can a party terminate this agreement without giving a reason?",
+     "document_says": null,
+     "answer": "Yes, a party can terminate the agreement without giving a reason under clause 7.3(c), which allows termination if either party is substantially prevented from performing or becomes unable to perform its obligations, provided this is not due to a default of the other party. Additionally, clause 7.3(d) allows termination if a party assigns the agreement without prior written consent.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 2282.329298,
+     "grade": "wrong"
+    },
+    {
+     "question": "Is there a limit on how much a party can be liable for?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does a party have the right to inspect the other party's books and records?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "What insurance must a party carry?",
+     "document_says": "The Manufacturing Companies utilised by the Agent to manufacture the products listed in Schedule A of this agreement shall maintain throughout the term of this agreement product liability insurance issued by a reputable insurance company under standard terms and conditions in the industry to cover the liability of the Customer and to indemnity the Customer from any costs, expenses, loss or damages resulting from any act, neglect or default of the company. | The Customer shall at all times during the term of this agreement maintain product liability insurance, covering all products sold by the Manufacturer to the Customer and which policy shall name the Manufacturer as Additional Insured.",
+     "answer": "The Manufacturing Companies and the Customer must maintain product liability insurance.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 4611.561079,
+     "grade": "right"
+    },
+    {
+     "question": "Does this agreement give anyone exclusive rights?",
+     "document_says": "The Manufacturer agrees to give the Customer exclusive rights to the marketing, promotion and sales of the new products should the Customer decide to take on the new products. | The Manufacturer covenants not to sell any product listed in this agreement, or product name (as listed in schedule A of this agreement) to any other party without prior written consent of the Customer. | The Manufacturer hereby appoints the Customer to be the sole and exclusive agent for the promotion, sales, marketing, distribution and administration of the products listed in schedule A of this agreement based on minimum annual product purchase requirements as listed in Schedule B of this agreement. | The Manufacturer grants exclusive rights to the Customer for the term of ten (10) years from the date of the signing of this agreement and for an indefinite period upon the customer fulfilling the minimum annual purchase requirement as listed in Schedule B. of this agreement.",
+     "answer": "Yes, the agreement gives the Customer exclusive rights to the marketing, promotion, and sales of new products if the Customer decides to take on those products.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2155.70626,
+     "grade": "partly right"
+    },
+    {
+     "question": "Is a party forbidden to compete with the other party?",
+     "document_says": "The Manufacturer agrees that the Customer has the right under this agreement to consider, source, promote, market and sell other product outside of the products listed in Schedule A of this agreement in line with the following assumptions: That they are non-competing products to the range of products or those products listed in schedule A of this agreement.",
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Is there a minimum amount that must be bought or paid?",
+     "document_says": "Minimum Annual Product Performance Requirements are listed below: Product Name: Agreed Quantity of Units to be purchased per Annum: ATP 1 S Survivor Select 150gm packaged 15,000 ATP 2 Energized Mineral Concentrate 29.5mL packaged 20,000 ATP 3 Ionized Cal-Mag 114gm packaged 15,000 ATP 4 Omega Blend 250mL packaged 15,000 ATP 5 BetaMaxx 150gm packaged 15,000 AGP 1 Iron 29.5mL packaged 1000 YFA Young Formula 450gm packaged 3000 ORYC Organic Soap 150gm packaged 2500 | The Manufacturer agrees to maintain its focus on the design and formulation of new products and agrees to provide the Customer with one new product each quarter for a minimum of four (4) new products per year. | The Manufacturer hereby appoints the Customer to be the sole and exclusive agent for the promotion, sales, marketing, distribution and administration of the products listed in schedule A of this agreement based on minimum annual product purchase requirements as listed in Schedule B of this agreement.",
+     "answer": "Yes, the excerpt lists minimum annual product performance requirements specifying agreed quantities of units to be purchased per annum for each product.",
+     "right_section": [
+      false,
+      true,
+      false,
+      true
+     ],
+     "first_text_ms": 16975.852332,
+     "grade": "right"
+    },
+    {
+     "question": "Is a fixed sum owed if a party breaks or ends the agreement?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "May a party hire the other party's employees?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "How long does the warranty on the products last?",
+     "document_says": "The Customer shall inspect all Products promptly upon receipt thereof and may reject any defective Product, provided that the Customer shall within seven (7) days after receipt of such alleged defective Product, notify the Manufacturer of its rejection and either: (i) request to destroy in field for credit of the value of the defective product and the associated shipping costs (with approval), or (ii) request a Return Material Authorization (\"RMA\") number and within seven (7) days of receipt of the RMA number from the Manufacturer return such rejected Product to the Manufacturer.",
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "What must the parties still do after the agreement has ended?",
+     "document_says": null,
+     "answer": "After the agreement has ended, the termination shall be without prejudice to the rights of either party to payment or other claims due or accrued up to the termination of this agreement.",
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": 14829.571124999999,
+     "grade": "true but not what was asked"
+    },
+    {
+     "question": "What happens if one of the companies is sold or changes its owner?",
+     "document_says": "If control of either party shall pass from the present shareholders or owners or controllers to other persons whom the other party shall in their absolute discretion regard as unsuitable. | Either parties voting stock is transferred to any third party to such extent as to result in a change in effective control of the company or its ownership or active management is changed in any other manner.",
+     "answer": "If control of either party passes to other persons or voting stock is transferred to a third party resulting in a change in effective control, the agreement may be terminated. For termination to be effective, written notice must be served on the other party, and it takes effect immediately upon service.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2354.9980640000003,
+     "grade": "right"
+    },
+    {
+     "question": "Must source code be deposited with a third party?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does intellectual property created under this agreement pass to the other party?",
+     "document_says": "The Manufacturer has appointed the Customer the copyright holder of both the English and the Chinese version of the book How to achieve Super Health beyond 2000 - Advanced Edition, authored by Frank D.P. Ellis and Dr. Michael Tait M.D.",
+     "answer": "The excerpt does not contain the answer.",
+     "right_section": [
+      false,
+      false
+     ],
+     "first_text_ms": 4901.558751,
+     "grade": "no answer"
+    }
+   ]
+  },
+  "biopure": {
+   "sections": 14,
+   "results": [
+    {
+     "question": "On what date was this agreement made?",
+     "document_says": "March 29, 1999",
+     "answer": "This agreement was made as of March 29, 1999.",
+     "right_section": [
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 4848.547042,
+     "grade": "right"
+    },
+    {
+     "question": "When does this agreement end, or how long does it last?",
+     "document_says": "This Agreement will become effective as of the date first written above and will continue in effect thereafter until terminated pursuant to Paragraph 4.2 below.",
+     "answer": "The agreement becomes effective as of the date first written above and will continue in effect thereafter until terminated pursuant to Paragraph 4.2.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 1576.244749,
+     "grade": "right"
+    },
+    {
+     "question": "Is the agreement renewed after the first term, and for how long?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "How much notice must a party give to prevent a renewal?",
+     "document_says": null,
+     "answer": "The excerpt does not contain information regarding notice required to prevent a renewal.",
+     "right_section": [
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": 4911.639080999999,
+     "grade": "says there is none"
+    },
+    {
+     "question": "Which law governs this agreement?",
+     "document_says": "This Agreement and all related business transactions will be governed by the laws of the Commonwealth of Massachusetts (without reference to principles of conflicts or choice of law which would cause the application of the internal laws of any other jurisdiction).",
+     "answer": "The agreement is governed by the laws of the Commonwealth of Massachusetts.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 1579.7576869999998,
+     "grade": "right"
+    },
+    {
+     "question": "May a party assign this agreement to someone else without consent?",
+     "document_says": "Neither party will not assign or otherwise transfer any of its rights or obligations under this Agreement without the express prior written consent of the other party.",
+     "answer": "No, neither party may assign or otherwise transfer any of its rights or obligations under this Agreement without the express prior written consent of the other party.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2032.6022799999998,
+     "grade": "right"
+    },
+    {
+     "question": "Can a party terminate this agreement without giving a reason?",
+     "document_says": "Either party may, at its option, terminate this Agreement       without cause, effective at any time after January 31, 1999, upon giving       at least ninety (90) days prior written notice of such termination to the       other party.",
+     "answer": "Yes, either party may terminate the agreement without cause, effective at any time after January 31, 1999, upon giving at least ninety (90) days prior written notice.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 1709.1318580000002,
+     "grade": "right"
+    },
+    {
+     "question": "Is there a limit on how much a party can be liable for?",
+     "document_says": "In no       way should the Agent be liable for incidental or consequential damages. | In no event will the Company be liable for incidental or consequential damages. | Subject to Subparagraph (c) below, the Agent will indemnify the       Company (and its officers, directors, employees, agents and affiliates)       and hold it (and them) harmless from and against all loss, damage,       liability, cost or expense of any nature whatsoever, including, without       limitation, any and all reasonable attorneys fees and court costs       (together, a \"Loss\"), arising out of or in connection with (i) the       inaccuracy or breach of any representation, warranty or obligation of the       Agent hereunder and/or (ii) the activities of the Agent in connection with       the promotion, sale or collection of payment of the Products in violation       of this Agreement, law or any other duty or obligation of the Agent. | In no event will either party be       liable for special or consequential damages arising out of the breach or       the termination of this Agreement. | The Customer's exclusive remedy for a breach of any of the foregoing warranties will be the replacement, at the delivery point thereof, freight prepaid, of any Product furnished hereunder that fails to meet the foregoing standards.",
+     "answer": "The excerpt does not contain a general limit on how much a party can be liable for; it only specifies a minimum insurance coverage amount of Five Million Dollars ($5,000,000) for liability insurance.",
+     "right_section": [
+      false,
+      true,
+      true,
+      false,
+      false
+     ],
+     "first_text_ms": 10219.454964,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does a party have the right to inspect the other party's books and records?",
+     "document_says": "Except as otherwise expressly provided in the Business Plan, the Agent will at its sole expense | (f) meet with the Company at least once each quarter (starting with       the quarter in which the Agent Launch Date occurs), at a mutually       agreeable time and place to discuss and review the Agent's activities       hereunder, at which meeting the Agent will make available to the Company       information concerning the Agent's sale and marketing of the Products in       the Territory during the quarter and year-to-date, such information to       include details of sales efforts, Product sales volume and such other       information as may be mutually agreed upon in each Business Plan;",
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "What insurance must a party carry?",
+     "document_says": "The Company and the Agent will each maintain, at their own expense, insurance with reputable insurers, such insurance to be in such form and amounts as are customary in the case of entities of established reputation engaged in the same or similar businesses and similarly situated, provided that such insurance will in any event include commercial general liability and umbrella liability insurance (including product liability coverage) for property damage, bodily injury and personal injury in an amount not less than Five Million Dollars ($5,000,000) combined single amount per occurrence and in the aggregate. Each such liability insurance policy of the Agent will name the Company (as its interest may appear) as an additional insured under the policy and provide for at least thirty (30) days prior written notice to the Company of any cancellation, modification or amendment of the policy. Each product liability insurance policy of the Company will name the Agent (as its interest may appear) as an additional insured under the policy and provide for at least thirty (30) days prior written notice to the Agent of any cancellation, modification, or amendment of this policy. Each party will furnish to the other upon request a Certificate of Insurance or other documentation reasonably satisfactory to the other evidencing compliance with this Paragraph 3.3.",
+     "answer": "The Company and the Agent must each maintain commercial general liability and umbrella liability insurance (including product liability coverage) for property damage, bodily injury, and personal injury in an amount not less than Five Million Dollars ($5,000,000) combined single amount per occurrence and in the aggregate.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 1954.127156,
+     "grade": "right"
+    },
+    {
+     "question": "Does this agreement give anyone exclusive rights?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Is a party forbidden to compete with the other party?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Is there a minimum amount that must be bought or paid?",
+     "document_says": "Except as otherwise expressly provided in the Business Plan, the Agent will at its sole expense | All orders will be shipped to the Customer in minimum quantities of one box (two (2) bags). | (i) make all field sales representatives of the Agent available to       work with field sales representatives of the Company at least two (2) full       business days per agreement year.\n\n         (j) maintain sales and promotion of the Company's Products so as to       meet or exceed the previous years annual sales within the same competitive       environment. | (h) make all field sales personnel of the Agent available for at       least four (4) hours, and telesales personnel available for at least one       (1) hour, of initial Products sales and marketing training by the Company,       and for such supplemental training by the Company as the Company may deem       appropriate from time to time, in each case, at such times and locations       as may be mutually agreed upon by the Company and the Agent.",
+     "answer": null,
+     "right_section": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Is a fixed sum owed if a party breaks or ends the agreement?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "May a party hire the other party's employees?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "How long does the warranty on the products last?",
+     "document_says": "The Company hereby warrants that all Products sold to the\n\n\n\n\n\nCustomer hereunder, at the time of shipment to the Customer, (a) will be merchantable and of generally commercially salable quality; and (b) will have a then remaining shelf life of at least twelve (12) months. The Company further    8\n\n                                    -7-\n\nwarrants that the Products have been manufactured, labeled and packaged, and when in the Company's possession or under its control, have been handled, stored and shipped, in compliance with all applicable federal, state and local laws. The Customer's exclusive remedy for a breach of any of the foregoing warranties will be the replacement, at the delivery point thereof, freight prepaid, of any Product furnished hereunder that fails to meet the foregoing standards. In no event will the Company be liable for incidental or consequential damages. All claims by the Customer and/or Agent under this Paragraph 2.6 must be submitted in accordance with the Company's published bulletins concerning such claims, as such bulletins may be amended by the Company from time to time and furnished to the Agent.",
+     "answer": null,
+     "right_section": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "What must the parties still do after the agreement has ended?",
+     "document_says": null,
+     "answer": "After the agreement has ended, the parties must settle the rights created and obligations incurred prior to termination, and the provisions of Paragraph 4.3 and Paragraphs 3.5, 3.6, and 3.7 will survive.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 2461.4760530000003,
+     "grade": "true but not what was asked"
+    },
+    {
+     "question": "What happens if one of the companies is sold or changes its owner?",
+     "document_says": "In the event of any material change in the organization,       ownership, management or control of the business of the Agent, the Company       may, at its option, terminate this Agreement upon giving written notice of       termination to the Agent.",
+     "answer": "If there is a material change in the organization, ownership, management, or control of the Agent's business, the Company may terminate the Agreement upon giving written notice. If the Company terminates, sells, or transfers its veterinary products business in its entirety, it may terminate the Agreement upon giving at least ninety (90) days prior written notice.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2471.749394,
+     "grade": "right"
+    },
+    {
+     "question": "Must source code be deposited with a third party?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does intellectual property created under this agreement pass to the other party?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    }
+   ]
+  },
+  "golf": {
+   "sections": 10,
+   "results": [
+    {
+     "question": "On what date was this agreement made?",
+     "document_says": "13th day of October, 1999",
+     "answer": "This agreement was made on October 13, 1999.",
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 17361.162409999997,
+     "grade": "right"
+    },
+    {
+     "question": "When does this agreement end, or how long does it last?",
+     "document_says": "The term of this Agreement shall begin on January 1, 2000 and continue for an initial period of five (5) years unless earlier terminated in accordance with Section 7 hereof, and may be renewed under Section 8 hereof (the initial period plus any renewal period, the \"Term\").",
+     "answer": "The agreement begins on January 1, 2000, and continues for an initial period of five (5) years.",
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 13493.337226,
+     "grade": "right"
+    },
+    {
+     "question": "Is the agreement renewed after the first term, and for how long?",
+     "document_says": "The Company may renew this Agreement on the same terms and conditions for one (1) additional five year period that shall begin on January 1, 2005 and end on December 31, 2009, by providing a written notice of its intent to effect such renewal to the Professional by November 30, 2004.",
+     "answer": "Yes, the Company may renew the agreement for one additional five-year period.",
+     "right_section": [
+      false,
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 11096.602995,
+     "grade": "right"
+    },
+    {
+     "question": "How much notice must a party give to prevent a renewal?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Which law governs this agreement?",
+     "document_says": "The validity, interpretation,          construction and performance of this Agreement shall be governed in          accordance with the laws of the State of New Jersey without giving          effect to the principles of conflicts of laws of such state.",
+     "answer": "The validity, interpretation, construction and performance of this Agreement shall be governed in accordance with the laws of the State of New Jersey.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2437.592172,
+     "grade": "right"
+    },
+    {
+     "question": "May a party assign this agreement to someone else without consent?",
+     "document_says": "The Options shall not be assigned, transferred or alienated by the Professional. | Any attempt to assign, transfer or alienate the Options without the prior written consent of the Company shall be void. | Any attempted assignment by the Professional without the prior written consent of the Company shall be void. | The sum of the Quarterly Grant Numbers in each calendar year of the Term shall not exceed fifteen thousand (15,000). The options will expire five (5) years after each grant date. | This Agreement is not assignable by the Professional but is assignable by the Company to any affiliate or successor entity. Any attempted assignment by the Professional without the prior written consent of the Company shall be void.",
+     "answer": "The Company may assign the agreement to any affiliate or successor entity, but the Professional may not assign it without the prior written consent of the Company.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2703.5595639999997,
+     "grade": "right"
+    },
+    {
+     "question": "Can a party terminate this agreement without giving a reason?",
+     "document_says": null,
+     "answer": "The excerpt does not contain information regarding whether a party can terminate the agreement without giving a reason.",
+     "right_section": [
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": 8146.057442,
+     "grade": "says there is none"
+    },
+    {
+     "question": "Is there a limit on how much a party can be liable for?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does a party have the right to inspect the other party's books and records?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "What insurance must a party carry?",
+     "document_says": "The Company may require the Professional to provide insurance certificates evidencing the same. | The Professional agrees to maintain at all times during the Term such insurance, including without limitation, health insurance, workers' compensation, automobile and general comprehensive liability coverage, as will protect and hold harmless the Company from any claims, losses, damages, costs, expenses or liability arising out of the Services performed under this Agreement.",
+     "answer": "The Professional must maintain health insurance, workers' compensation, automobile, and general comprehensive liability coverage.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2470.760674,
+     "grade": "right"
+    },
+    {
+     "question": "Does this agreement give anyone exclusive rights?",
+     "document_says": "The Professional hereby grants to the Company an exclusive license to use her name, likeness, image and personal identification, singly or in any combination, in connection with the production, use, marketing and sale of a \"Kathy Whitworth\" signature line of women's golf clubs (the \"Products\"), as described more fully in Section 3 below. | The Professional hereby grants an exclusive, worldwide license to the Company to use the name, likeness, image and personal identification of the Professional, during the Term and for a period of six (6) months after the Term as provided in Section 2.8, in connection with the creation, manufacture, marketing, sale and promotion of the Products. | The Professional hereby grants to the Company an exclusive license to use her name, likeness, image and personal identification in the Company's catalog of products. | The Professional hereby grants to the Company the exclusive and worldwide right to use her name, likeness, image and personal identification, singly or in any combination, during the Term and for a period of six (6) months after the Term as provided in Section 2.8, in the creation of two (2) print advertisements per year and one (1) television advertisement per year (together, the \"Advertisements\") for any golf equipment, along with all rights in any images, videos, advertisement copy or other materials created by the Professional or others. | The Professional agrees to use only the golf clubs and golf bags of the Company in any golf event, whether professional or social, during the Term.",
+     "answer": "Yes, the agreement grants the Company exclusive rights to use the Professional's name, likeness, image, and personal identification for advertisements and an exclusive license to use them in the Company's catalog of products.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2704.738232,
+     "grade": "right"
+    },
+    {
+     "question": "Is a party forbidden to compete with the other party?",
+     "document_says": "The Professional agrees to divest herself of any management or control interest that she currently has in any entity that is a competitor of\n\n\n\n\n\nthe Company, and not to acquire any such interest during the Term. | To avoid any possibility of confusion of the public, trademark infringement or interference with the rights of the Company, the Professional agrees not to endorse, license or otherwise authorize the use of her name, likeness or image in connection with another company's golf clubs or golf-related clothing or equipment during the Term and for a period of two (2) years thereafter. | The Professional agrees (i) to use no golf bag bearing any identification of a competitor of the Company and (ii) to wear no apparel bearing any identification of a competitor of the Company, and will prohibit any caddy of hers from bearing any such identification.",
+     "answer": "The excerpt contains a section titled \"NON-COMPETITION\" (Section 9), but the provided text cuts off before detailing the specific prohibitions or obligations regarding competition. Therefore, the excerpt does not contain the answer.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 2797.508478,
+     "grade": "no answer"
+    },
+    {
+     "question": "Is there a minimum amount that must be bought or paid?",
+     "document_says": "The Professional agrees to participate in a minimum of five (5) other events per calendar year to market and promote the Company's products,\n\n\n\n\n\nincluding but not limited to market consultations, each of which shall include meeting with the Company executives to assist in the design, development, marketing and promotion of the Company's products.",
+     "answer": "No, there are no minimum amounts due from the Company except as specified in Section 4.1.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 3359.874579,
+     "grade": "partly right"
+    },
+    {
+     "question": "Is a fixed sum owed if a party breaks or ends the agreement?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "May a party hire the other party's employees?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "How long does the warranty on the products last?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "What must the parties still do after the agreement has ended?",
+     "document_says": "However, the Company will have the right to dispose of its inventory of Products existing at the time of termination or expiration of this Agreement and the right to use the name, likeness, image and personal identification of the Professional in connection with the disposition of such inventory. | conditions described in Section 4.2 above, to receive a specified royalty for inventory on hand at the expiration of the initial term, and accordingly hereby grants to the Company the right to fill any orders for, assemble components of, market, advertise, promote and sell any inventory of Products in its inventory existing at the expiration or termination of this Agreement, for a period not to exceed two (2) years after such expiration or termination of the original term. | The Professional hereby grants to the Company the worldwide right during the Term and for a period of six (6) months after the Term as provided in Section 2.8 to use, reproduce, print, publish, distribute, broadcast, modify, edit, condense, or expand any materials containing her name, image, likeness or personal identification that are created hereunder. | The Professional acknowledges that she will have a right, pursuant to and under the\n\n                                      -6-    7\n\n                                                                  EXECUTION COPY\n\nconditions described in Section 4.2 above, to receive a specified royalty for inventory on hand at the expiration of the initial term, and accordingly hereby grants to the Company the right to fill any orders for, assemble components of, market, advertise, promote and sell any inventory of Products in its inventory existing at the expiration or termination of this Agreement, for a period not to exceed two (2) years after such expiration or termination of the original term. | The Professional hereby grants an exclusive, worldwide license to the Company to use the name, likeness, image and personal identification of the Professional, during the Term and for a period of six (6) months after the Term as provided in Section 2.8, in connection with the creation, manufacture, marketing, sale and promotion of the Products. | The Professional hereby grants to the Company the exclusive and worldwide right to use her name, likeness, image and personal identification, singly or in any combination, during the Term and for a period of six (6) months after the Term as provided in Section 2.8, in the creation of two (2) print advertisements per year and one (1) television advertisement per year (together, the \"Advertisements\") for any golf equipment, along with all rights in any images, videos, advertisement copy or other materials created by the Professional or others. | The Professional acknowledges that she will have a right, pursuant to and under the",
+     "answer": "After the agreement has ended, the Company has the right to fill orders, assemble components, market, advertise, promote, and sell any inventory of Products existing at the expiration or termination for a period not to exceed two years. Additionally, the Professional agrees not to endorse, license, or authorize the use of her name, likeness, or image in connection with another company's golf clubs or related equipment for a period of two years thereafter.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2861.009115,
+     "grade": "right"
+    },
+    {
+     "question": "What happens if one of the companies is sold or changes its owner?",
+     "document_says": null,
+     "answer": "The excerpt states that the Agreement is assignable by the Company to any affiliate or successor entity, and the term \"Company\" includes any entity to which the Agreement has been assigned. However, the Agreement is not assignable by the Professional without the prior written consent of the Company, and any such attempted assignment is void.",
+     "right_section": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": 12533.822698,
+     "grade": "true but not what was asked"
+    },
+    {
+     "question": "Must source code be deposited with a third party?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does intellectual property created under this agreement pass to the other party?",
+     "document_says": "Recipient hereby assigns and agrees to assign all Recipient's rights in any Intellectual Property to the Company. Recipient hereby grants to the Company power of attorney for the purpose of assigning all Recipient's rights in Intellectual Property to the Company for the purposes of filings, registrations and other formalities deemed necessary by the Company to prosecute, protect, perfect or exploit its ownership and interests in Intellectual Property. Recipient further agrees to execute, acknowledge and deliver any documentation, instruments, specifications or disclosures necessary to assign, prosecute, protect, perfect or exploit the Company ownership of Intellectual Property.",
+     "answer": "Yes, all Intellectual Property developed by the Recipient during her work for the Company shall be the exclusive property of the Company.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 5957.201029,
+     "grade": "right"
+    }
+   ]
+  },
+  "musclepharm": {
+   "sections": 33,
+   "results": [
+    {
+     "question": "On what date was this agreement made?",
+     "document_says": "July 26, 2013",
+     "answer": "The agreement was made on July 26, 2013.",
+     "right_section": [
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 8740.59868,
+     "grade": "right"
+    },
+    {
+     "question": "When does this agreement end, or how long does it last?",
+     "document_says": "This Agreement shall have an Initial Term of three (3) years. | The Term shall commence on July 23, 2013 and shall expire on July 22, 2016, unless otherwise terminated earlier pursuant to Section 9 of this Agreement.",
+     "answer": "The excerpt does not specify a fixed duration or end date for the agreement; it only outlines conditions under which MusclePharm or the AS Parties may terminate it.",
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": 16728.525458,
+     "grade": "no answer"
+    },
+    {
+     "question": "Is the agreement renewed after the first term, and for how long?",
+     "document_says": "In the event that MusclePharm shall achieve Net Sales of $50 million (the \"Second Renewal Threshold\") in the aggregate during the sixth Contract Year, then this Agreement shall automatically be renewed for an additional term of three (3) years (the \"Second Additional Term\") on the same terms and conditions for the initial Term except that: (i) no additional Stock Compensation (as defined below) shall be issued in connection with the renewal Term, (ii) the Cash Compensation for the renewal Term shall be as set forth in Section 7 and Exhibit \"C\" Section (3) attached hereto, (iii) Endorser shall only be obligated to make two (2) Appearances in each Contract Year during the Second Additional Term pursuant to Section 4(a)(ii) below and (iv) the marketing budget to promote the Licensed Products shall be $5.0 in each Contract Year of the Second Additional Term (subject to Section 12(b) of this Agreement). | In the event that MusclePharm shall achieve Net Sales (as defined below) of $20 million (the \"First Renewal Threshold\") in the aggregate during the Third Contract Year, then this Agreement shall automatically be renewed for an additional term of three (3) years (the \"First Additional Term\") on the same terms and conditions for the Initial Term except that: (i) no additional Stock Compensation (as defined below) shall be issued in connection with the renewal Term, (ii) the Cash Compensation for the First Additional Term shall be as set forth in Section 7 and Exhibit \"C\" Section (2) attached hereto, (iii) Endorser shall only be obligated to make two (2) Appearances in each Contract Year during the First Additional Term pursuant to Section 4(a)(ii) below and (iv) the marketing budget to promote the Licensed Products shall be $5.0 million during each Contract Year of the First Additional Term (subject to Section 12(b) of this Agreement). | If this Agreement is renewed for the Second Additional Term, then the Second Additional Term shall commence on July 23, 2019 and the Agreement shall expire and terminate automatically without further notice on July 22, 2022. | If this Agreement is renewed for the First Additional Term, then the First Additional Term shall commence on July 23, 2016, and the Agreement shall expire and terminate automatically without further notice on July 22, 2019.",
+     "answer": "The agreement is automatically renewed for an additional term of three (3) years if MusclePharm achieves Net Sales of $20 million during the Third Contract Year.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2845.698035,
+     "grade": "right"
+    },
+    {
+     "question": "How much notice must a party give to prevent a renewal?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Which law governs this agreement?",
+     "document_says": "This Agreement has been executed and delivered in Los Angeles County in the State of California, and its interpretation, validity and performance shall be construed and enforced in accordance with the laws of the State of California.",
+     "answer": "The agreement is governed by the laws of the State of California.",
+     "right_section": [
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 7924.87105,
+     "grade": "right"
+    },
+    {
+     "question": "May a party assign this agreement to someone else without consent?",
+     "document_says": "Any attempted assignment or transfer by a party of their rights and/or obligations without such consent shall be void. | The license granted by this Agreement is personal to MusclePharm. | Neither party shall voluntarily or by operation of law assign or otherwise transfer the rights and/or obligations incurred pursuant to the terms of this Agreement without the prior written consent of the other party. | Except as set forth below, MusclePharm shall not assign or otherwise transfer, license, sublicense, or delegate any rights or obligations under this Agreement without the express prior written consent of the AS Parties. | This Agreement may also be terminated by MusclePharm, upon fifteen days prior written notice, if death, or physical disability, physical injury, or other incapacity lasting more than eight (8) weeks, causes Endorser to be unable to perform a material amount of the personal or consulting services described in this Agreement.",
+     "answer": "No, neither party may assign the agreement without the prior written consent of the other party, except in specific circumstances. MusclePharm may assign the agreement without consent in connection with a change of control transaction if the acquirer assumes the obligations in writing. Additionally, the Endorser and Lender may sell, transfer, and assign the Cash Compensation and Compensation Shares to third parties.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3430.3413379999997,
+     "grade": "right"
+    },
+    {
+     "question": "Can a party terminate this agreement without giving a reason?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Is there a limit on how much a party can be liable for?",
+     "document_says": "IN NO EVENT SHALL THE AS PARTIES BE LIABLE FOR SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES. | In no event shall the AS Parties' indemnification obligations to MusclePharm hereunder exceed the after-tax value of the Cash Consideration received by Lender under this Agreement.",
+     "answer": "Yes, the AS Parties' indemnification obligations to MusclePharm shall not exceed the after-tax value of the Cash Consideration received by Lender under the Agreement.",
+     "right_section": [
+      true,
+      true
+     ],
+     "first_text_ms": 14208.338756,
+     "grade": "right"
+    },
+    {
+     "question": "Does a party have the right to inspect the other party's books and records?",
+     "document_says": "Lender understands that all books, records, and documents of MusclePharm relating to it have been and remain available for inspection by him or his business and financial advisors upon reasonable notice. | The AS Parties shall have the right, upon at least five (5) days written notice and no more than once each Contract Year of the Term to inspect MusclePharm's books and records and all other documents and material in the possession of or under the control of MusclePharm with respect to the Licensed Products at the place or places where such records are normally retained by MusclePharm | MusclePharm shall at all reasonable times during the Term (but no more than once during each Contract Year of the Term), and upon reasonable notice, permit the AS Parties to send their authorized representatives to inspect the facilities of MusclePharm or its agents in order to confirm that the production of the Licensed Products hereunder is in compliance with the quality standards set out herein and, at MusclePharm's expense, randomly test the formulas of the Licensed Products for quality control purposes, although the AS Parties will have no obligation to do so. | In the event a shortfall in the amount of five percent (5%) or more is discovered, MusclePharm shall reimburse the AS Parties for the cost of the audit including any reasonable attorney's fees incurred in connection therewith.",
+     "answer": "Yes, the AS Parties have the right to inspect MusclePharm's books and records upon at least five (5) days written notice.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 4373.308251,
+     "grade": "right"
+    },
+    {
+     "question": "What insurance must a party carry?",
+     "document_says": "MusclePharm shall, throughout the Term of the Agreement and for a period of not less than four years thereafter, obtain and maintain at its own cost and expense from a qualified insurance company licensed to do business in California and New York, a commercial general liability insurance policy including coverage for contractual liability (applying to the terms and conditions of this agreement), product liability, personal injury liability, and advertiser's liability, in a form approved by the AS Parties, in the amount of at least Five Million Dollars (US$5,000,000) per occurrence naming the AS Parties (for the avoidance of doubt, specifically including each of Lender, Endorser, and Fitness) as additional named insureds | MusclePharm agrees to furnish the AS Parties a certificate of insurance evidencing same within thirty (30) days after execution of this Agreement and, in no event, shall MusclePharm manufacture, distribute, advertise, or sell the Licensed Products prior to receipt by the AS Parties of such evidence of insurance. | The policy shall provide for ten (10) days notice to the AS Parties from the insurer by Registered or Certified Mail, return receipt requested, in the event of any modification, cancellation, or termination thereof. | MusclePharm shall be responsible to provide for any appearances pursuant to this Agreement by Endorser appropriate certificates of insurance with coverage limits of at least Five Million Dollars (US$5,000,000) per occurrence endorsed to name the AS Parties as additional named insureds with respect to claims arising out of appearances by Endorser. | MusclePharm shall be responsible to pay the deductible under any such insurance policies with respect to any claims made under such policies. | Without limiting the generality of the foregoing, such policy shall provide protection against any and all claims, demands, and causes of action arising out of any defects or failure to perform, alleged or otherwise, of the Products and Licensed Products or any material used in connection therewith or any use thereof.",
+     "answer": "The excerpt does not specify what insurance a party must carry; rather, it states that MusclePharm shall carry no worker's compensation, health, accident, or disability insurance to cover the Endorser.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 4061.10565,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does this agreement give anyone exclusive rights?",
+     "document_says": "During the term of this Agreement, or any extensions of this Agreement, Endorser and the Lender hereby agree and warrant that it will not enter into any other endorsement agreement for the use of Endorser's name, image and/or likeness for advertising, marketing and/or endorsement of any other dietary supplements during the Term of this Agreemen",
+     "answer": "Yes, the agreement gives the AS Parties the exclusive right to prosecute, defend, and settle actions involving an infringement of the Name and Appearance Rights or Trademarks, and MusclePharm has the exclusive right to do the same for the MusclePharm trade name, trademarks, and logo.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 4078.1911539999996,
+     "grade": "partly right"
+    },
+    {
+     "question": "Is a party forbidden to compete with the other party?",
+     "document_says": "Endorser shall not use or provide endorsements or testimonials for products that compete with MusclePharm Products or the Licensed Products. | Endorser's duty not to compete with the business of MusclePharm shall continue for a period of one year following the expiration or termination of this Agreement. | Endorser's duty not to compete with the business of MusclePharm shall continue for a period of one year following the expiration or termination of this Agreement. Endorser's non-competition obligation shall not be required in the event of a material breach of this Agreement by MusclePharm. | Products. Any failure of Endorser to disclose such conflicting interests, or any breach of this Section, shall be deemed a material breach of the Agreement.",
+     "answer": "Yes, the Endorser is forbidden to compete with the business of MusclePharm for a period of one year following the expiration or termination of the Agreement. Additionally, the Endorser shall not use or provide endorsements for products that compete with MusclePharm Products or the Licensed Products during the term of the Agreement.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 4437.2160269999995,
+     "grade": "right"
+    },
+    {
+     "question": "Is there a minimum amount that must be bought or paid?",
+     "document_says": "Notwithstanding the foregoing, Lender shall be entitled to receive a guaranteed minimum royalty for each Contract Year including the Additional Term, if any (the \"Guaranteed Minimum Royalty\"), payable in accordance with Exhibit \"C\" attached hereto. | Guaranteed Minimum Royalty during the initial Term:   Contract Year   Minimum Royalty   Timing of Payment One   $1,500,000   $500,000 payment due on the following dates: July 23, 2013; October 1, 2013; February 1, 2014 Two   $2,000,000   $666,666.66 payment due on the following dates: July 23, 2014; October 1, 2014; February 1, 2015 Three   $2,500,000   $833,333.33 payment due on the following dates: July 23, 2015; October 1, 2015; February 1, 2016 | Guaranteed Minimum Royalty during the Second Additional Term:   In the event that the Second Renewal Threshold is achieved in the Sixth Contract Year, during the Second Additional Term the Minimum Royalty and Timing of Payment shall be as follows:   Contract Year   Minimum Royalty   Timing of Payment Seven   $5,000,000   $1,666,666.66 payment due on the following dates: July 23, 2019; October 1, 2019; February 1, 2020 Eight   $5,000,000   $1,666,666.66 payment due on the following dates: July 23, 2020; October 1, 2020; February 1, 2021 Nine   $5,000,000   $1,666,666.66 payment due on the following dates: July 23, 2021; October 1, 2021; February 1, 2022 | Endorser shall also supply MusclePharm with at least fifty (50) signed items for each Contract Year, on the Licensed Products or on other items to be mutually agreed upon by the parties hereto, to be used by MusclePharm in connection with the promotion of the Products and/or Licensed Products. | Guaranteed Minimum Royalty during the First Additional Term:   In the event that the Renewal Threshold is achieved in the Third Contract Year, during the First Additional Term the Minimum Royalty and Timing of Payment shall be as follows:   Contract Year   Minimum Royalty   Timing of Payment Four   $2,500,000   $833,333.33 payment due on the following dates: July 23, 2016; October 1, 2016; February 1, 2017 Five   $2,500,000   $833,333.33 payment due on the following dates: July 23, 2017; October 1, 2017; February 1, 2018 Six   $2,500,000   $833,333.33 payment due on the following dates: July 23, 2018; October 1, 2018; February 1, 2019",
+     "answer": "Yes, the Lender is entitled to receive a guaranteed minimum royalty for each Contract Year, payable in accordance with Exhibit \"C\".",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 9678.670553,
+     "grade": "right"
+    },
+    {
+     "question": "Is a fixed sum owed if a party breaks or ends the agreement?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "May a party hire the other party's employees?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "How long does the warranty on the products last?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "What must the parties still do after the agreement has ended?",
+     "document_says": "During the Term, the right to use Endorser's Name and Appearance Rights granted to MusclePharm in this Section shall extend for six (6) months beyond the expiration of this Agreement (the \"Use-up Period\"). | During the Term of this Agreement and during any sell-off period, MusclePharm shall pay Lender a royalty (the \"Royalty\") of 10% on Net Sales (as defined below) of Licensed Products sold through its wholesale Distribution Channels or retail Distribution Channels, as the case may be and 10% on Net Sales of the Training Video and any Products sold in connection with any Training Video as contemplated pursuant to the last sentence of Section 4(a)(i) above. | Notwithstanding the foregoing, in the event the expiration of this Agreement or termination of this Agreement by Musclepharm pursuant to paragraph 9(a), MusclePharm shall be entitled to sell-off the remaining Licensed Products for six (6) months after such expiration of this Agreement pursuant to paragraph 4(d) herein and shall continue to pay Endorser the Royalty set forth in paragraph 7 herein. | MusclePharm shall create no new advertising during the Use-up Period using Endorser's Name and Appearance, but shall have the right to use during the Use-up Period Endorser's Name and Appearance in advertisements and promotional materials created before the expiration date of this Agreement. | MusclePharm agrees to preserve and keep accessible and available to the AS Parties all relevant books and records for a period of at least three (3) years following the expiration or termination of the Agreement. | MusclePharm's obligations for the payment of a Royalty and the Guaranteed Minimum Royalty (as defined below) shall survive expiration or termination of this Agreement and will continue for so long as MusclePharm continues to manufacture, sell or otherwise market the Licensed Products.",
+     "answer": "After the agreement has ended, each party must hold in strict confidence all proprietary and confidential information for a period of three (3) years thereafter. Additionally, MusclePharm must maintain commercial general liability insurance for a period of not less than four years after the term of the agreement.",
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": 23825.444527,
+     "grade": "partly right"
+    },
+    {
+     "question": "What happens if one of the companies is sold or changes its owner?",
+     "document_says": "Nothwithstanding the foregoing, this Agreement may be assigned without the AS Parties' consent by MusclePharm in connection with a change of control transaction; provided that the acquirer of MusclePharm shall have financial resources substantially similar or greater than MusclePharm and shall specifically assume the obligations of MusclePharm under this Agreement in writing prior to the consummation of the change of control transaction. | Neither party shall voluntarily or by operation of law assign or otherwise transfer the rights and/or obligations incurred pursuant to the terms of this Agreement without the prior written consent of the other party.",
+     "answer": "If MusclePharm undergoes a change of control transaction, the Agreement may be assigned without the AS Parties' consent, provided the acquirer has substantially similar or greater financial resources and assumes MusclePharm's obligations in writing.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 9195.443274000001,
+     "grade": "right"
+    },
+    {
+     "question": "Must source code be deposited with a third party?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does intellectual property created under this agreement pass to the other party?",
+     "document_says": "MusclePharm agrees that any copyrights in works created based upon the Trademarks and/or Name and Appearance Rights shall become the rights of the AS Parties (as among them to be determined among them) | All such works based upon the Trademarks and/or Name and Appearance Rights shall be prepared by an employee-for- hire of MusclePharm (under MusclePharms's sole supervision, responsibility, and monetary obligation) or as a work-for-hire by a third party who assigns to the AS Parties in writing and in perpetuity throughout the universe all right, title, and interest in the same provided however, nothing herein shall preclude MusclePharm from using any of the intellectual property to be retained by MusclePharm contemplated pursuant to Section 9(f) of this Agreement after the termination of this Agreement. | MusclePharm irrevocably and unconditionally transfers and assigns to the AS Parties in perpetuity and throughout the universe any and all of MusclePharm's right, title, and interest, if any (including, without limitation, the rights generally known as 'moral rights') in and to all works, including any packaging, advertising and promotional materials, and other materials based upon the Trademarks and/or Name and Appearance Rights, all of which shall, upon their creation, become and remain the property of the AS Parties.",
+     "answer": "Yes, any copyrights in works created based upon the Trademarks and/or Name and Appearance Rights become the rights of the AS Parties, who receive an irrevocable transfer of MusclePharm's right, title, and interest in such works.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 4295.614227,
+     "grade": "right"
+    }
+   ]
+  },
+  "driven": {
+   "sections": 12,
+   "results": [
+    {
+     "question": "On what date was this agreement made?",
+     "document_says": "May 1, 2019",
+     "answer": "This agreement was made on May 1, 2019.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 6315.007707999999,
+     "grade": "right"
+    },
+    {
+     "question": "When does this agreement end, or how long does it last?",
+     "document_says": "The initial term of this Agreement shall be the sooner of six (6) months from the Effective Date, or replacement of this Agreement with a subsequent agreement between the Parties.",
+     "answer": "The agreement ends upon the sooner of six (6) months from the Effective Date or the replacement of this Agreement with a subsequent agreement between the Parties.",
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 25065.40693,
+     "grade": "right"
+    },
+    {
+     "question": "Is the agreement renewed after the first term, and for how long?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "How much notice must a party give to prevent a renewal?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Which law governs this agreement?",
+     "document_says": "This Agreement shall be governed by the laws of the State of California, without regard to the conflicts of law provisions of any jurisdiction.",
+     "answer": "The agreement is governed by the laws of the State of California.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3049.72757,
+     "grade": "right"
+    },
+    {
+     "question": "May a party assign this agreement to someone else without consent?",
+     "document_says": "Except as may otherwise be provided in this Agreement, Consultant may not sell, assign or delegate any rights or obligations under this Agreement.",
+     "answer": "The Company may assign this agreement without the Consultant's consent, but the Consultant may not sell, assign, or delegate any rights or obligations under the agreement.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3160.177595,
+     "grade": "right"
+    },
+    {
+     "question": "Can a party terminate this agreement without giving a reason?",
+     "document_says": "Either Party may terminate this Agreement, with or without cause, upon giving the other party thirty (30) days prior written notice of such termination pursuant to Section 12.7 of this Agreement.",
+     "answer": "Yes, either party may terminate the agreement with or without cause by providing thirty (30) days prior written notice.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3347.39476,
+     "grade": "right"
+    },
+    {
+     "question": "Is there a limit on how much a party can be liable for?",
+     "document_says": "IN NO EVENT SHALL COMPANY BE LIABLE TO CONSULTANT OR TO ANY OTHER PARTY FOR ANY INDIRECT, INCIDENTAL, SPECIAL OR CONSEQUENTIAL DAMAGES, OR DAMAGES FOR LOST PROFITS OR LOSS OF BUSINESS, HOWEVER CAUSED AND UNDER ANY THEORY OF LIABILITY, WHETHER BASED IN CONTRACT, TORT (INCLUDING NEGLIGENCE) OR OTHER THEORY OF LIABILITY, REGARDLESS OF WHETHER COMPANY WAS ADVISED OF THE POSSIBILITY OF SUCH DAMAGES AND NOTWITHSTANDING THE FAILURE OF ESSENTIAL PURPOSE OF ANY LIMITED REMEDY. | IN NO EVENT SHALL COMPANY'S AGGREGATE LIABILITY ARISING OUT OF OR IN CONNECTION WITH THIS AGREEMENT EXCEED THE AMOUNTS PAID BY COMPANY TO CONSULTANT UNDER THIS AGREEMENT FOR THE SERVICES, DELIVERABLES OR INVENTION GIVING RISE TO SUCH LIABILITY.",
+     "answer": "Yes, the Company's aggregate liability shall not exceed the amounts paid by the Company to the Consultant under the Agreement for the services, deliverables, or invention giving rise to such liability.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3474.1140440000004,
+     "grade": "right"
+    },
+    {
+     "question": "Does a party have the right to inspect the other party's books and records?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "What insurance must a party carry?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does this agreement give anyone exclusive rights?",
+     "document_says": null,
+     "answer": "Yes, the agreement grants the Company the sole and exclusive right, title, and interest in and to all Inventions.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 3313.684212,
+     "grade": "true but not what was asked"
+    },
+    {
+     "question": "Is a party forbidden to compete with the other party?",
+     "document_says": "Consultant does not presently perform or intend to perform, during the term of this Agreement, consulting or other services for, or engage in or intend to engage in an employment relationship with, companies who businesses or proposed businesses in any way involve products or services which would be competitive with the Company's products or services, or those products or services proposed or in development by the Company during the term of this Agreement.",
+     "answer": "Yes, Section 7.3(b) references Section 4.2 (Covenant Not to Compete) as a provision that survives termination, indicating a non-compete obligation exists.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 3388.9840759999997,
+     "grade": "partly right"
+    },
+    {
+     "question": "Is there a minimum amount that must be bought or paid?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Is a fixed sum owed if a party breaks or ends the agreement?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "May a party hire the other party's employees?",
+     "document_says": "Consultant expressly agrees that he will not, without the prior written consent of the Company, either directly or indirectly on his own behalf, or in the service or on behalf of others, solicit, divert or hire away, or attempt to solicit, divert or hire away any person employed by the Company for a period of five (5) years for any reason, and without limitation for the purpose of harming the Company or of obtaining and disseminating its trade secrets, or other proprietary and confidential information.",
+     "answer": "No, the Consultant expressly agrees not to solicit, divert, or hire away any person employed by the Company for a period of five (5) years without the prior written consent of the Company.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 3741.168193,
+     "grade": "right"
+    },
+    {
+     "question": "How long does the warranty on the products last?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "What must the parties still do after the agreement has ended?",
+     "document_says": "Consultant agrees to keep and maintain adequate, current, accurate, and authentic written records of all Inventions made by Consultant (solely or jointly with others) during the term of this Agreement, and for a period of three (3) years thereafter.",
+     "answer": "After the termination of the Agreement, the Consultant's obligations under Section 2.2 regarding the use or disclosure of Company property and proprietary know-how continue. Additionally, the Consultant must maintain the strictest confidence of any third-party confidential information received by the Company and continue to owe a duty to hold such information in confidence.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 3497.933162,
+     "grade": "partly right"
+    },
+    {
+     "question": "What happens if one of the companies is sold or changes its owner?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Must source code be deposited with a third party?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does intellectual property created under this agreement pass to the other party?",
+     "document_says": "Consultant agrees to assist Company, or its designee, at the Company's expense, in every proper way to secure the Company's rights in Inventions in any and all countries, including the disclosure to the Company of all pertinent information and data with respect thereto, the execution of all applications, specifications, oaths, assignments and all other instruments that the Company may deem necessary in order to apply for, register, obtain, maintain, defend, and enforce such rights, and in order to deliver, assign and convey to the Company, its successors, assigns and nominees the sole and exclusive right, title, and interest in and to all Inventions and testifying in a suit or other proceeding relating to such Inventions. | Consultant agrees that, if the Company is unable because of Consultant's unavailability, dissolution, mental or physical incapacity, or for any other reason, to secure Consultant's signature with respect to any Inventions, including, without limitation, for the purpose of applying for or pursuing any application for any United States or foreign patents or mask work or copyright registrations covering the Inventions assigned to the Company in Section 3.1, then Consultant hereby irrevocably designates and appoints the Company and its duly authorized officers and agents as Consultant's agent and attorney-in-fact, to act for and on Consultant's behalf to execute and file any papers and oaths and to do all other lawfully permitted acts with respect to such Inventions to further the prosecution and issuance of patents, copyright and mask work registrations with the same legal force and effect as if executed by Consultant. T | Consultant agrees to keep and maintain adequate, current, accurate, and authentic written records of all Inventions made by Consultant (solely or jointly with others) during the term of this Agreement, and for a period of three (3) years thereafter. The records will be in the form of notes, sketches, drawings, electronic files, reports, or any other format that is customary in the industry and/or otherwise specified by the Company. Such records are and remain the sole property of the Company at all times and upon Company's request, Consultant shall deliver (or cause to be delivered) the same. | Consultant agrees that all right, title, and interest in and to any material, notes, records, drawings, designs, inventions, improvements, developments, discoveries and trade secrets conceived, discovered, authored, invented, developed or reduced to practice by Consultant, solely or in collaboration with others, whether or not patentable or copyrightable, during the term of this Agreement and arising out of, or in connection with, performing the Services under this Agreement and any copyrights, patents, trade secrets, mask work rights or other intellectual property rights relating to the foregoing (collectively, \"Inventions\"), are the sole property of the Company. Consultant also agrees to promptly make full written disclosure to the Company of any Inventions and to deliver and assign (or cause to be assigned) and irrevocably assigns fully to the Company all right, title and interest in and to the Inventions. Without limiting the foregoing, all Inventions shall be deemed Confidential Information of the Company",
+     "answer": "Yes, intellectual property created under this agreement passes to the Company. Section 3.1 states that all Inventions conceived or developed by the Consultant during the term of the Agreement are the sole property of the Company.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 7160.063895,
+     "grade": "right"
+    }
+   ]
+  },
+  "icore": {
+   "sections": 10,
+   "results": [
+    {
+     "question": "On what date was this agreement made?",
+     "document_says": "15 th day of July, 2010",
+     "answer": "The agreement was made on the 15th day of July, 2010.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 3351.9281809999998,
+     "grade": "right"
+    },
+    {
+     "question": "When does this agreement end, or how long does it last?",
+     "document_says": "This Agreement shall commence on the Effective Date of this Agreement and shall remain in effect for a period of 5 years (\"Initial Term\").",
+     "answer": "The agreement lasts for an initial term of 5 years and is automatically renewed on a five-year basis unless terminated. If terminated, compensation continues for an extended period of five years from the date of termination.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 3480.747598,
+     "grade": "right"
+    },
+    {
+     "question": "Is the agreement renewed after the first term, and for how long?",
+     "document_says": "Thereafter, this Agreement shall be renewed automatically on a five (5) year basis, unless one party notifies the other of its desire to terminate this Agreement at least sixty 90 days prior to the expiration of the Initial Term or then current renewal term, as applicable, or unless a new Agreement is signed between the USA MCO and IMedicor which will then invalidate this Agreement.",
+     "answer": "Yes, the agreement is renewed automatically for a period of five years.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 1608.271703,
+     "grade": "right"
+    },
+    {
+     "question": "How much notice must a party give to prevent a renewal?",
+     "document_says": "Thereafter, this Agreement shall be renewed automatically on a five (5) year basis, unless one party notifies the other of its desire to terminate this Agreement at least sixty 90 days prior to the expiration of the Initial Term or then current renewal term, as applicable, or unless a new Agreement is signed between the USA MCO and IMedicor which will then invalidate this Agreement.",
+     "answer": "A party must notify the other of its desire to terminate the Agreement at least sixty 90 days prior to the expiration of the Initial Term or then current renewal term.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 1658.367933,
+     "grade": "right"
+    },
+    {
+     "question": "Which law governs this agreement?",
+     "document_says": "This Agreement shall be governed by the internal laws State of New York.",
+     "answer": "The agreement is governed by the internal laws of the State of New York.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 1750.1335490000001,
+     "grade": "right"
+    },
+    {
+     "question": "May a party assign this agreement to someone else without consent?",
+     "document_says": "The license granted hereunder is specific to the USA MCO and may not be assigned by any act of the USA MCO or by operation of law unless with the written consent of IMedicor.",
+     "answer": "No, the agreement may not be assigned without the written consent of IMedicor.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 3817.83977,
+     "grade": "right"
+    },
+    {
+     "question": "Can a party terminate this agreement without giving a reason?",
+     "document_says": "Both parties may terminate this Agreement upon ninety (\"90\") days written notice to the other party at the address stated in this Agreement as per section 3 above.",
+     "answer": "Yes, both parties may terminate the agreement without cause upon ninety (\"90\") days written notice.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 3761.795339,
+     "grade": "right"
+    },
+    {
+     "question": "Is there a limit on how much a party can be liable for?",
+     "document_says": "Both parties will not have liability for any damages other than direct damages.",
+     "answer": "The excerpt states that both parties will not have liability for any damages other than direct damages.",
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "first_text_ms": 10447.651725,
+     "grade": "right"
+    },
+    {
+     "question": "Does a party have the right to inspect the other party's books and records?",
+     "document_says": "IMedicor will make its records available for audit purposes at any time by USA MCO during regular business hours at the headquarters of iMedicor.",
+     "answer": "Yes, USA MCO has the right to inspect iMedicor's records for audit purposes at any time during regular business hours at the headquarters of iMedicor.",
+     "right_section": [
+      false,
+      true
+     ],
+     "first_text_ms": 4104.269934000001,
+     "grade": "right"
+    },
+    {
+     "question": "What insurance must a party carry?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does this agreement give anyone exclusive rights?",
+     "document_says": null,
+     "answer": "Yes, the agreement states that each party shall exclusively own its respective trademarks, service marks, copyrights, trade secrets, and patents.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 2165.4371279999996,
+     "grade": "true but not what was asked"
+    },
+    {
+     "question": "Is a party forbidden to compete with the other party?",
+     "document_says": null,
+     "answer": "Yes, the excerpt states that the Recipient would be in a unique position to divert business from the Discloser were the Recipient to be allowed to compete with the Discloser, and it references the enforcement of restrictive covenants against the Recipient.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 2123.3584090000004,
+     "grade": "wrong"
+    },
+    {
+     "question": "Is there a minimum amount that must be bought or paid?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Is a fixed sum owed if a party breaks or ends the agreement?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "May a party hire the other party's employees?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "How long does the warranty on the products last?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "What must the parties still do after the agreement has ended?",
+     "document_says": "In such an instance, all compensation will continue for a extended period of five years from the date of termination for all subscriptions tagged as USA MCO.",
+     "answer": "After the agreement has ended, both parties have the right to remove any references to the other party from any of its materials and/or websites and be authorized to notify their customers of the termination without penalty, provided the notification contains no disparaging or disrespectful comments. Additionally, the limitations on warranties contained in Section 6B shall survive and apply notwithstanding the validity of the limited remedies provided for in the agreement.",
+     "right_section": [
+      true
+     ],
+     "first_text_ms": 2205.332858,
+     "grade": "partly right"
+    },
+    {
+     "question": "What happens if one of the companies is sold or changes its owner?",
+     "document_says": null,
+     "answer": "The excerpt states that the Agreement shall be binding upon and shall inure to the benefit of the parties hereto, their heirs, administrators, successors and assigns.",
+     "right_section": [
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": 7044.599849,
+     "grade": "true but not what was asked"
+    },
+    {
+     "question": "Must source code be deposited with a third party?",
+     "document_says": null,
+     "answer": null,
+     "right_section": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "first_text_ms": null,
+     "grade": "no answer"
+    },
+    {
+     "question": "Does intellectual property created under this agreement pass to the other party?",
+     "document_says": null,
+     "answer": "No, intellectual property created under this agreement does not pass to the other party. The excerpt states that each party shall exclusively own its respective intellectual property and will not have any claim or right to the other party's intellectual property.",
+     "right_section": [
+      false
+     ],
+     "first_text_ms": 2318.5060009999997,
+     "grade": "true but not what was asked"
+    }
+   ]
+  }
+ },
+ "model": "Qwen3.6-35B-A3B-UD-Q2_K_XL.gguf",
+ "memory": "8G",
+ "summary": {
+  "in the document": {
+   "right": 82,
+   "no answer": 11,
+   "wrong": 2,
+   "partly right": 7
+  },
+  "not in the document": {
+   "no answer": 53,
+   "wrong": 2,
+   "true but not what was asked": 7,
+   "says there is none": 2
+  }
+ },
+ "median_first_text_ms": 3347
+}

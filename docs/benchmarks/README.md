@@ -325,6 +325,46 @@ improve the prompt, the second only to check it:
 *Answered* does not mean *right*: we read the answers of the first set and saw at least one wrong one (that Homer was unable to compose the Iliad; he was unable to see). In 2 and 3 cases the model
 refused in a sentence of its own instead of the agreed word, so Lithium showed that sentence and did not try the next section. Sixty questions about short encyclopedic texts in English say little about contracts.
 
+### Questions about real contracts
+
+Six English contracts from [CUAD](https://www.atticusprojectai.org/cuad) (The Atticus Project, CC BY 4.0), where lawyers marked which of 41 topics a contract covers and where, and two public Turkish documents: the
+lease conditions of a library canteen and a draft contract of the Ministry of Justice with blank fields. The
+[questions](../../scripts/contract_questions.json) were committed before the model saw them: the same 20 for every English contract, and our own for the Turkish ones. 102 have an answer in the contract, 64 do not.
+
+Qwen3.6 35B in 2 bits with `--memory 8G` on hosted x86-64 Linux machines with 4 processors:
+
+| | 0.3.0, four contracts | After the changes, the same four | After the changes, all eight |
+|---|---:|---:|---:|
+| **Has an answer:** right | 33 of 50 | 39 of 50 | **82 of 102** |
+| partly right | 3 | 2 | 7 |
+| no answer, or said that there is none | 14 | 9 | 11 |
+| wrong | 0 | 0 | 2 |
+| **Has none:** no answer, or said so | 29 of 31 | 27 of 31 | **55 of 64** |
+| something true that was not asked | 1 | 3 | 7 |
+| wrong | 1 | 1 | 2 |
+
+- **Most missing answers were a fault of the search, not of the model.** "How long is the lease?" and "How many square metres?" failed because the section was not among the three that were tried.
+  Lithium now tries eight, and also compares the question with short windows of each section.
+- **The changes were made because of four of these contracts.** The two that were added afterwards (`driven`, `icore`) are the fairer test: 17 of 20 right, 3 partly, none wrong; of 20 questions without an answer,
+  1 got a wrong one.
+- More tries also give more chances to say something beside the point.
+- The first word came after 3.3 s in the median. The slowest took 25 s, because the eighth section had the answer. Reading ahead took 111 s for the shortest and 721 s for 33 sections.
+- With 0.3.0, two contracts did not finish: 2 GB hold only 29 prepared sections of this model, and our script waited for the rest. Lithium itself reads them when asked. The limit is now 8 GB.
+- **Limits of this test:** one reader, the coding agent that wrote the questions, graded it, and no lawyer checked that. Eight contracts are few. The two wrong answers in the Turkish contract were about
+  the payment period and about passing the contract on, which matter in practice.
+
+Right sections among the first ones tried, without a model, for 655 questions about the 80 contracts of CUAD's test set with six or more sections:
+
+| | First | First 3 | First 6 | First 8 |
+|---|---:|---:|---:|---:|
+| Search of 0.3.0 | 45.6 % | **68.1 %** (what it tried) | 82.3 % | 86.7 % |
+| With windows | 49.0 % | 70.5 % | 85.6 % | **88.1 %** (what is tried now) |
+
+Raw data with every answer and grade: [0.3.0](../../benchmarks/results/ci-linux-x64-qwen3.6-35b-contracts-0.3.0.json), [after the changes](../../benchmarks/results/ci-linux-x64-qwen3.6-35b-contracts.json). Not graded:
+Qwen3.5 0.8B with [0.3.0](../../benchmarks/results/i5-10400f-qwen3.5-0.8b-contracts-0.3.0.json) and [after the changes](../../benchmarks/results/i5-10400f-qwen3.5-0.8b-contracts.json). It often writes "the excerpt does not contain the answer" instead of the
+agreed mark, which Lithium takes for an answer, so that it does not look further. Written by `scripts/contract_answers.py`, in the experiment `contracts`; the search by
+`CUAD=directory cargo test -p lithium-documents --release cuad -- --nocapture`.
+
 ### Expert streaming against the page cache
 
 Is a custom cache better than letting the kernel page a mapped file? Only a hard limit that includes

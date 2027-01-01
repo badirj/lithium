@@ -80,7 +80,7 @@ refused. See [ADR 9](adr/0009-save-conversations-as-backend-state.md).
 | `POST /v1/lithium/documents`, `Content-Type: application/octet-stream`, `X-File-Name: lease.pdf` (percent-encoded) | Adds the file in the body |
 | `GET /v1/lithium/documents` | Lists documents, how many sections are prepared, and the disk space |
 | `DELETE /v1/lithium/documents/ID` | Deletes the text and everything prepared from it |
-| `POST /v1/lithium/documents/ask`, `{"question": "...", "documents": ["ID"]}` | Streams events: `source` before each try, `text`, then `done` or `error` |
+| `POST /v1/lithium/documents/ask`, `{"question": "...", "documents": ["ID"]}` | Streams events: `source` before each try, `text`, then `done` or `error`. Text before another `source`, or before `done` with `"found": false`, was no answer after all |
 
 `lithium-documents` extracts the text, splits it into sections and finds the best ones. The server reads every section once while nobody waits and keeps the
 state of the model behind it as a saved conversation. A question restores that state and adds only its own tokens. See

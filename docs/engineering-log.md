@@ -159,6 +159,17 @@ Seven surveys by region, then the best ideas in the order of what they could win
   an emulator into a real test.
 - **The reference was wrong, not the engine.** The new engine seemed 2.5 % worse than our program in Python, which had counted a line break as six bytes.
 
+## 2027-01-01: real contracts
+
+- **Test with the documents that people have.** With passages from Belebele, everything looked fine. With a lease, "How long is the lease?" had no answer, because every section speaks about the lease.
+- **Look where the error is before blaming the model.** 14 of 50 answers of the large model were missing. Most were in a section that was never tried. Trying eight sections instead of three helped most, a better
+  search a little.
+- **A script that waits for "everything is ready" can wait for ever.** Two jobs ran into their limit of 2.5 hours, because the space for prepared sections was full and the rest is read later on purpose. It also
+  showed that 2 GB were too little for one long contract.
+- **Search words from the model were not worth it.** See [the research notes](research/document-questions.md#what-we-measured).
+- **Read the answers, also the ones you count.** A small model "answered" 62 of 64 questions that have no answer. Many of these answers say that there is none, in other words than agreed. Still open: Lithium
+  takes them for answers and stops searching.
+
 ## Next
 
 See the [roadmap](../ROADMAP.md). The most valuable single step is a run on a real phone.

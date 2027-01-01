@@ -5,6 +5,21 @@ before 1.0, minor versions may break APIs.
 
 ## [Unreleased]
 
+### Added
+
+- Questions about [eight real contracts](docs/benchmarks/README.md#questions-about-real-contracts) in English and Turkish, with every answer and grade: `scripts/contract_answers.py` and the experiment `contracts`.
+
+### Changed
+
+- Questions about documents find the right section more often: eight sections are tried instead of three, and the search also looks at short windows of each section. In 80 English contracts, a right
+  section is among those tried for 88 % instead of 68 % of the questions. "Nothing found" takes longer.
+- Prepared sections may take 8 GB on the disk instead of 2 (`--documents-cache`), because 2 GB hold only 29 sections of Qwen3.6 35B.
+
+### Fixed
+
+- When a model explained first why there is no answer and wrote the agreed mark at the end, the explanation counted as the answer. Now the next section is tried. For clients of the HTTP interface:
+  `text` that is followed by another `source` was no answer.
+
 ## [0.3.0] - 2026-12-31
 
 Lithium answers questions about your documents, on your own computer, also with models that are larger than memory. Still experimental, and not tested on a phone.

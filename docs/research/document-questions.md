@@ -45,6 +45,15 @@ method, the other half gave these numbers: the right passage came first / was am
 Languages that build long words gain 13 to 14 points over whole words, and English loses nothing. The passages are short and about different things; sections of one long contract
 resemble each other more, so expect less there.
 
+They do. For contracts we [measured it](../benchmarks/README.md#questions-about-real-contracts) and added windows of about 60 tokens: the score of a section is its own plus half of its best window's, each
+relative to the best one. For the short passages above, that changes little (first / among the first three): English 84.4 / 91.1, Turkish 80.2 / 87.1, German 83.1 / 90.7. With the full weight,
+contracts gained a little more, but these passages lost up to 2.5 points.
+
+**Rejected: search words from the model.** Questions and contracts use different words: "when does it end" and "term". We let Qwen3.6 35B write words that a document might use, and
+searched with them after three sections without an answer. In two samples of CUAD's training contracts, a right section was among six tries for 91.5 and 91.0 % of the questions, and for 91.9 and
+93.2 % with the words in every search. Eight tries without the words reached 89.1 and 92.0 %, in a similar time, and need no good model: writing the words took about 7 s, in Turkish it turned
+"kira süresi" (term of the lease) into "kara süresi", and models with about 1B parameters wrote nothing useful. (These samples were measured with a prototype in Python.)
+
 The questions are Belebele ([Bandarkar et al.](https://arxiv.org/abs/2308.16884)), CC BY-SA 4.0. We do not redistribute them. To repeat the chosen row, put the original files `eng_Latn.jsonl`,
 `tur_Latn.jsonl` and `deu_Latn.jsonl` in a directory:
 

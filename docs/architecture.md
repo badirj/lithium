@@ -54,7 +54,7 @@ experts an address, but not memory:
 - ggml calls back when a layer has chosen its experts (`ffn_moe_topk`). `ExpertStore::request` evicts, commits pages and
   starts parallel reads. Before ggml computes with a tensor, a second callback waits for the missing parts of that tensor
   only; the others keep loading. ggml runs its normal kernels.
-- With a limit for the process, the cache compares the real memory use with it before it reads the experts of a layer, and shrinks if the estimate was too low (Linux and Android).
+- With a limit for the process, the cache compares the real memory use with it before it reads the experts of a layer, and shrinks if the estimate was too low (Linux, Android and macOS).
 - Memory that the session has reserved but does not use yet is [lent to the expert cache](adr/0008-lend-session-memory-to-experts.md)
   and taken back before each batch.
 - Every step of a prompt touches nearly all experts, so prompts use the largest step that fits (up to 2048 tokens).

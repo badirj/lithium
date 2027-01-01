@@ -417,6 +417,14 @@ lth_model * lth_model_load(const char * path, const lth_model_params * p, char *
             { "\\.ffn_(up|down|gate|gate_up)_exps\\.weight$", nullptr },
             { nullptr, nullptr },
         };
+        ggml_backend_dev_t no_devices[] = { nullptr };
+        // No layers on a GPU means the CPU alone. Otherwise llama.cpp still gives large prompt steps to
+        // a GPU backend that is built in. That takes a second set of scratch memory, which the planner
+        // does not know of, changes the logits and, with streamed experts, reads pages that are not
+        // there.
+        if (p->experts || p->n_gpu_layers == 0) {
+            mp.devices = no_devices;
+        }
         if (p->experts) {
             model->experts = make_expert_buft(*p->experts);
             overrides[0].buft = &model->experts->type;

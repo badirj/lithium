@@ -5,6 +5,12 @@ before 1.0, minor versions may break APIs.
 
 ## [Unreleased]
 
+### Fixed
+
+- macOS: a streamed model could end the program with `SIGBUS`, or be refused under a memory limit that is enough for it. llama.cpp gave large prompt
+  steps to Metal although no layer was on the GPU. With 0 GPU layers, and for streamed experts, Lithium now uses the CPU alone.
+- macOS: with a limit for the process, the expert cache now gives memory up when the process comes close to it, as on Linux. The peak can still pass the limit by a few percent.
+
 ## [0.3.1] - 2027-01-01
 
 Better answers about contracts. With Qwen3.6 35B, 82 of 102 questions that eight real contracts answer were answered correctly and 2 wrongly. We graded that ourselves, and four of the contracts guided the changes, so read the passage next to an answer.

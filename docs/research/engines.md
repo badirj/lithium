@@ -376,3 +376,15 @@ Suggested order [I]:
 - Whether loading from inside `cb_eval` is fast enough to be useful.
 - The body of the Edge0 paper; the Magnitude benchmark page was read through a summarizing fetch.
 - Absence of expert streaming in candle, burn, Cactus, LiteRT-LM, MNN, MLC-LLM and ExecuTorch, beyond the partial checks described in section 4.
+
+---
+
+## Update 2027-01-01
+
+Read through a summarizing fetch, nothing run. All numbers of others are their claims.
+
+- [llama.cpp #25294](https://github.com/ggml-org/llama.cpp/pull/25294), streaming routed experts from disk with `O_DIRECT`, is still open. Its author calls the output byte-identical; a commenter reports otherwise for their fork.
+- [Magnitude](https://github.com/magnitudedev/magnitude) now says in its README that it runs on "just a CPU". Section 2 found that 0.3.56 streamed nothing on a CPU. **Check this again before claiming that nobody else streams on CPUs.**
+- [Atomic Engine](https://github.com/AtomicBot-ai/atomic-engine) streams across GPU, RAM and SSD and also has a mode that skips expert work and can change answers.
+- Of six newer papers on offloading, none measured a CPU that streams from an SSD. Exact ideas worth a test: reading ahead with the next layer's router, and choosing the depth from measured read times ([Ferry](https://arxiv.org/abs/2612.14885)). Our earlier test of overlap gave 4 % here, so expect little on a busy disk.
+

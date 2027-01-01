@@ -193,6 +193,21 @@ The last five machines ran the final version; all happened to be AMD. At 600 and
 it kept 8 bits, and no run failed or slowed down at the limit. We do not know why the processors differ. Laptops and phones were not
 measured. `--kv` still overrides the choice. [Raw data](../../benchmarks/results/ci-linux-kv-choice.json).
 
+## Streaming on an Apple M3
+
+16 GB, macOS, 4 threads, Granite 3.1 1B, `lithium bench --prompt-tokens 1900 --context 2048 --generate-tokens 64`, peak memory footprint from `/usr/bin/time -l`, two runs each
+in the order A B B A, 2027-01-01. 0.3.1 did not load this model here with any limit from 550 to 800 MiB. "Without watch" has the fix for that, but does not compare memory with the limit.
+
+| Limit | | Peak footprint | Decode tok/s | Read |
+|---:|---|---:|---:|---:|
+| 550 MiB | without watch | 580 to 582 MiB | 23.5 to 24.0 | 9.9 GB |
+| 550 MiB | with watch | 534 to 535 MiB | 22.3 to 22.7 | 12.1 to 12.3 GB |
+| 700 MiB | without watch | 720 to 727 MiB | 29.7 to 29.9 | 4.1 GB |
+| 700 MiB | with watch | 709 MiB | 29.7 to 30.0 | 4.3 to 4.4 GB |
+
+The limit is not yet exact: with the watch the peak still passed 700 MiB by 9, and with a prompt of 512 tokens it passed limits of 550 to 800 MiB by 6 to 17 MiB.
+We have not compared with other engines on this machine.
+
 ## Accuracy
 
 - **Backend.** The logits of a streamed model are bit-identical to those of llama.cpp's own loading,

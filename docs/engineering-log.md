@@ -170,6 +170,14 @@ Seven surveys by region, then the best ideas in the order of what they could win
 - **Read the answers, also the ones you count.** A small model "answered" 62 of 64 questions that have no answer. Many of these answers say that there is none, in other words than agreed. Still open: Lithium
   takes them for answers and stops searching.
 
+## 2027-01-01: the first run on an Apple laptop
+
+- **Zero GPU layers was not the CPU alone.** llama.cpp gives large steps to a GPU that is built in, whatever holds the weights. On an M3 that read experts which nobody had
+  waited for (`SIGBUS` in our own test) and took 206 MiB that the planner did not know of, so Granite 1B did not load with 550 to 800 MiB. The same hid in the reference of a
+  test: "CPU" logits were partly GPU logits.
+- **CI did not see it.** The tests run on a hosted Mac, and the memory-limit step skips macOS. We assume that its virtual GPU takes other paths; we did not check.
+- **The memory watch costs reads.** With a prompt of 1900 tokens at 550 MiB, it kept the peak at 535 instead of 580 MiB and read 12.1 instead of 9.9 GB.
+
 ## Next
 
 See the [roadmap](../ROADMAP.md). The most valuable single step is a run on a real phone.

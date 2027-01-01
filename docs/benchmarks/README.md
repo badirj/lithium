@@ -208,6 +208,24 @@ in the order A B B A, 2027-01-01. 0.3.1 did not load this model here with any li
 The limit is not yet exact: with the watch the peak still passed 700 MiB by 9, and with a prompt of 512 tokens it passed limits of 550 to 800 MiB by 6 to 17 MiB.
 We have not compared with other engines on this machine.
 
+## Streaming on a Raspberry Pi 5
+
+The first physical ARM board we measured, 2027-01-02. Raspberry Pi 5 with 4 GB, SD card (96 MB/s sequential), Debian 13, no cooler, the official 0.3.1 program, Granite 3.1 1B,
+4 threads, context 256, 32 prompt and 32 generated tokens. Each run had its own cgroup with `MemoryMax` and no swap, after the model left the page cache and the chip had cooled to
+about 58 °C. Two rounds, order A B B A, no throttling in any run ([script](../../scripts/memory_limit_pi.py), [raw data](../../benchmarks/results/pi5-granite-1b-moe-memory-limit.json)).
+
+`mmap` is llama.cpp's own loading, run through Lithium so that both see the same text. It is not the llama.cpp program.
+
+| Memory limit | `mmap`, tok/s | Lithium, tok/s | |
+|---:|---:|---:|---|
+| 450 MiB | 0.24 | 1.04 | 4.3 times faster |
+| 550 MiB | 0.61 | 1.63 | 2.7 times faster |
+| 650 MiB | 1.90 | 2.86 | 1.5 times faster |
+| 750 MiB | 7.14 | 6.04 | **Lithium 15 % slower** |
+| 900 and 1100 MiB | 40.3 to 40.5 | 40.3 to 40.4 | the same, nothing is streamed |
+
+The planner should not have streamed at 750 MiB. This is one model, one short text and a slow card.
+
 ## Accuracy
 
 - **Backend.** The logits of a streamed model are bit-identical to those of llama.cpp's own loading,

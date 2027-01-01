@@ -182,7 +182,7 @@ llama.cpp can save states, too, but you have to build the search, the sections a
 | | something true from the contract that was not asked | 7 |
 | | wrong | 2 |
 
-We graded by reading, and no lawyer checked it. This is after we improved the search because of these contracts, so it is **not in release 0.3.0**, which finds fewer answers. In the two
+We graded by reading, and no lawyer checked it. This is after we improved the search because of four of these contracts, in release 0.3.1. In the two
 contracts that we added afterwards, 17 of 20 answers were right, 3 partly and none wrong. [All answers](docs/benchmarks/README.md#questions-about-real-contracts).
 
 The page is in English and Turkish; the same functions are available [over HTTP](docs/architecture.md#questions-about-documents).
@@ -192,7 +192,7 @@ The page is in English and Turkish; the same functions are available [over HTTP]
 - **Do not use the smallest models for contracts.** About the two Turkish ones, Qwen3.5 0.8B invented a closing time and a price of 100 TL. Neither is in the text.
 - An answer uses one section, about a page. It cannot compare or summarize whole documents.
 - Scanned pages without text are refused: there is no text recognition.
-- Text and states stay readable in `.lithium/documents` in your home directory until you delete the document. States take 8 GB at most (2 GB in release 0.3.0, `--documents-cache`): about 30 MB per section with Qwen3.5 0.8B, 70 MB with Qwen3.6 35B.
+- Text and states stay readable in `.lithium/documents` in your home directory until you delete the document. States take 8 GB at most (`--documents-cache`): about 30 MB per section with Qwen3.5 0.8B, 70 MB with Qwen3.6 35B.
 
 ## Run a model that does not fit
 

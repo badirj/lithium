@@ -1,6 +1,6 @@
 name: lithium_runtime
 description: Run language models on the device with the Lithium engine.
-version: 0.3.0
+version: 0.3.1
 repository: https://github.com/badirj/lithium
 publish_to: none
 

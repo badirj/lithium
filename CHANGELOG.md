@@ -5,6 +5,12 @@ before 1.0, minor versions may break APIs.
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-01
+
+Better answers about contracts. With Qwen3.6 35B, 82 of 102 questions that eight real contracts answer were answered correctly and 2 wrongly. We graded that ourselves, and four of the contracts guided the changes, so read the passage next to an answer.
+
+Known limits: when a model says in its own words that there is no answer, Lithium takes that for the answer and does not look in the next section. Small models do this often, and in Turkish Qwen3.5 0.8B also invented answers: use a large model for contracts. Still not tested on a phone.
+
 ### Added
 
 - Questions about [eight real contracts](docs/benchmarks/README.md#questions-about-real-contracts) in English and Turkish, with every answer and grade: `scripts/contract_answers.py` and the experiment `contracts`.

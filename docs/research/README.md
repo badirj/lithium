@@ -3,6 +3,7 @@
 Surveys from December 2026, with links to the sources:
 
 - [What the world knows about our problem](literature-by-region.md): more than 60 works by country, what we built from them and what we refuted.
+- **[Projects we examined](reviewed-projects.md): every one in a table, with how far we looked and how Lithium compares.**
 - [Inference engines](engines.md): llama.cpp internals, Magnitude, Edge0 and others.
 - [Papers](papers.md): PowerInfer-2, EdgeMoE, BigMoMo, LLM in a Flash and later work; bounds and hypotheses.
 - [An adaptive expert cache](adaptive-cache.md): our own study of six models, with 25 related papers, protocol and failures.
@@ -42,9 +43,8 @@ experts rarely: up to 1.4 times with Granite, up to 18 % *slower* with OLMoE, be
 times slower with today's kernels. [Details](../benchmarks/README.md#ternary-against-4-bits-at-equal-memory).
 
 **Is an expert cache new?** No. llama.cpp has one from RAM to GPU, and Edge0 runs one model on phones.
-What we did not find elsewhere is the combination of a CPU-only cache from storage, for general GGUF
-files, with unchanged output, under an absolute budget shared with everything else, that can shrink
-while running.
+[colibrì](engines.md#update-2027-01-02) does most of what we once called our own combination: a CPU-only cache from storage,
+GGUF files computed as they are, and a limit for the whole process. On a Raspberry Pi 5 Lithium was [1.4 to 2.0 times as fast](../benchmarks/README.md#colibrì-on-a-raspberry-pi-5) with one model.
 
 ## Hypotheses tested so far
 

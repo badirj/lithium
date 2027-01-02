@@ -35,6 +35,8 @@ typedef struct {
     // pays to compute the next node on its own, and -1 to stop the evaluation.
     int32_t (*wait)(const void * address, void * user);
     bool want_scores;
+    // Also place the table of token embeddings, of which an evaluation reads only a few rows.
+    bool lookup;
     void * user;
 } lth_expert_host;
 

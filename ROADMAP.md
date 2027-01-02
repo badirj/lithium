@@ -14,8 +14,14 @@ The first users we build for are makers of software for offices that may not sen
    Measure at the first start. Also tell the user when a model file reads much slower than the disk can.
 4. **Trust no byte**: a checksum per expert, and fuzzing of the whole path from file to first token.
 5. **Documents**: text recognition for scanned pages, answers from several sections, and a check of answers on real contracts in several languages.
-6. **Choose between streaming and `mmap` when a model almost fits.** At 800 MiB `mmap` was up to 15 % faster on
-   ARM, but the planner still streams.
+6. **Streaming or `mmap` when a model almost fits**: the planner now maps a model when at most 5 % are missing. That number comes from
+   [one model on a Raspberry Pi 5](docs/benchmarks/README.md#when-the-model-almost-fits). Measure it with other models and disks.
+7. **[colibrì](docs/benchmarks/README.md#colibrì-on-a-raspberry-pi-5)**: one model on one slow board is measured. Compare Qwen3.6 35B on a machine with a fast disk.
+8. **Drafts**: measure [long copies](docs/benchmarks/README.md#copying-long-passages) on x86-64, and find out why OLMoE with streamed experts gains little.
+
+9. **Ideas from [colibrì](docs/research/engines.md) not tried yet**: read from copies of the model on two drives, and draft what a grammar forces (JSON). The first adds disk speed, the second only helps fixed formats.
+
+10. **Read with `io_uring` on Linux**, into registered buffers, as [chonk.cpp](docs/research/engines.md#chonkcpp) can. Helps only if the disk is fast enough that the calls cost time; an SD card is not.
 
 ## Later
 

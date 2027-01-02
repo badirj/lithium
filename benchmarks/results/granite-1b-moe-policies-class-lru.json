@@ -1,0 +1,121 @@
+{
+ "model": "granite-3.1-1b-a400m-instruct-Q4_K_M",
+ "date": "2027-01-02",
+ "command": "python3 lab/cache.py TRACE --sizes 20,35,50,65 --policy lab/class_lru.py:ClassLru",
+ "chats": [
+  {
+   "label": "history",
+   "messages": [
+    "Explain in detail how the Roman republic became an empire.",
+    "Who opposed this, and why did they fail?"
+   ],
+   "tokens": 160
+  },
+  {
+   "label": "code",
+   "messages": [
+    "Write a Python function that parses a CSV file without libraries, then explain every line.",
+    "Now make it handle quoted fields."
+   ],
+   "tokens": 160
+  },
+  {
+   "label": "turkish",
+   "messages": [
+    "Bana İstanbul'un tarihini anlat.",
+    "Peki Boğaz neden önemli?"
+   ],
+   "tokens": 160
+  },
+  {
+   "label": "cooking",
+   "messages": [
+    "How do I bake sourdough bread at home?",
+    "My loaf is flat. What went wrong?"
+   ],
+   "tokens": 160
+  }
+ ],
+ "hit_rates": [
+  {
+   "trace": "chats",
+   "capacity": "20 %",
+   "lru": 0.0,
+   "lfu": 34.8,
+   "lfru": 41.7,
+   "forecast": 42.6,
+   "class_lru": 40.3,
+   "optimal": 58.1
+  },
+  {
+   "trace": "chats",
+   "capacity": "35 %",
+   "lru": 51.1,
+   "lfu": 54.0,
+   "lfru": 62.5,
+   "forecast": 63.9,
+   "class_lru": 60.4,
+   "optimal": 77.1
+  },
+  {
+   "trace": "chats",
+   "capacity": "50 %",
+   "lru": 69.0,
+   "lfu": 70.1,
+   "lfru": 78.8,
+   "forecast": 79.4,
+   "class_lru": 76.3,
+   "optimal": 88.4
+  },
+  {
+   "trace": "chats",
+   "capacity": "65 %",
+   "lru": 83.5,
+   "lfu": 83.1,
+   "lfru": 90.0,
+   "forecast": 90.4,
+   "class_lru": 88.9,
+   "optimal": 95.3
+  },
+  {
+   "trace": "benchmark text, 1500 tokens",
+   "capacity": "20 %",
+   "lru": 0.0,
+   "lfu": 40.0,
+   "lfru": 42.5,
+   "forecast": 42.8,
+   "class_lru": 38.8,
+   "optimal": 57.1
+  },
+  {
+   "trace": "benchmark text, 1500 tokens",
+   "capacity": "35 %",
+   "lru": 47.7,
+   "lfu": 59.9,
+   "lfru": 63.0,
+   "forecast": 63.7,
+   "class_lru": 60.6,
+   "optimal": 77.1
+  },
+  {
+   "trace": "benchmark text, 1500 tokens",
+   "capacity": "50 %",
+   "lru": 67.4,
+   "lfu": 75.2,
+   "lfru": 78.3,
+   "forecast": 79.0,
+   "class_lru": 76.5,
+   "optimal": 88.5
+  },
+  {
+   "trace": "benchmark text, 1500 tokens",
+   "capacity": "65 %",
+   "lru": 85.2,
+   "lfu": 86.7,
+   "lfru": 89.1,
+   "forecast": 89.4,
+   "class_lru": 88.4,
+   "optimal": 95.0
+  }
+ ]
+}

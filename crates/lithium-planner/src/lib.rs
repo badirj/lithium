@@ -59,6 +59,10 @@ const MAX_DRAFT: u32 = 32;
 /// Qwen3 0.6B on Linux: 48 MiB. A dense model that misses its limit by this much reads its weights
 /// again for every token.
 const UNCOUNTED: u64 = 64 * MIB;
+/// A model that is too large by at most this part of the free memory is mapped instead of streamed.
+/// On a Raspberry Pi 5 `mmap` was faster when 1 and 4 % were missing, streaming when 8 % were
+/// (docs/benchmarks).
+const NEARLY_FITS: u64 = 20;
 
 /// What the caller asked for. None leaves the choice to the planner.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -167,7 +171,7 @@ fn estimate(sit: &Situation, load: &LoadConfig, s: &SessionConfig) -> MemoryEsti
     let kv = 2 * s.kv_type.bytes(m.kv_elements(s.context)) + m.recurrent_bytes;
     MemoryEstimate {
         weights: if load.expert_store.is_some() {
-            m.weight_bytes - m.expert_bytes
+            m.weight_bytes - m.expert_bytes - m.lookup_bytes
         } else {
             host
         },
@@ -349,15 +353,22 @@ fn plan_as(
     let (cache_min, cache_all) = sit.expert_cache_range;
     let can_stream = m.is_moe() && m.shards == 1 && cache_min > 0;
     let base = estimate(sit, &load, &session);
+    let need = m.weight_bytes + base.kv_cache + base.compute;
+    // Mapped pages can pass the limit until the OS takes them back, so only this profile may do it.
+    let nearly_fits = profile == Profile::MaximumCapacity
+        && req.expert_policy.is_none()
+        && !req.record_trace
+        && need <= sit.memory_free + sit.memory_free / NEARLY_FITS;
     let wants_stream = req.expert_cache.is_some()
         || (can_stream
             && load.gpu_layers == 0
+            && !nearly_fits
             && (saving || base.total() > sit.memory_free)
-            && m.weight_bytes + base.kv_cache + base.compute > sit.memory_free);
+            && need > sit.memory_free);
     if wants_stream && can_stream {
         let split = |s: &SessionConfig| {
             let dense = MemoryEstimate {
-                weights: m.weight_bytes - m.expert_bytes,
+                weights: m.weight_bytes - m.expert_bytes - m.lookup_bytes,
                 expert_cache: 0,
                 compute: compute_bytes(m, s, sit.vocab),
                 ..base
@@ -409,6 +420,12 @@ fn plan_as(
             budget / MIB,
             m.expert_bytes / MIB
         ));
+        if m.lookup_bytes > 0 {
+            why.push(format!(
+                "The table of token embeddings stays in the file, which leaves {} MiB for experts.",
+                m.lookup_bytes / MIB
+            ));
+        }
     } else if wants_stream {
         why.push("Expert streaming was requested, but this model does not support it.".into());
     }
@@ -462,10 +479,13 @@ fn plan_as(
         let can_page = load.load_mode == LoadMode::Mmap && load.expert_store.is_none();
         let fixed = memory.kv_cache + memory.compute;
         if profile == Profile::MaximumCapacity && can_page && fixed < sit.memory_free {
-            why.push(
+            why.push(if can_stream && nearly_fits {
+                "The model almost fits: letting the OS re-read a few pages is faster than streaming experts."
+                    .into()
+            } else {
                 "The weights exceed free memory; the OS will re-read them from storage, which is slow."
-                    .into(),
-            );
+                    .into()
+            });
         } else {
             return Err(Infeasible {
                 needed: memory.total(),
@@ -636,6 +656,28 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_model_that_almost_fits_is_mapped() {
+        let (c, m) = (cpu(), model(true));
+        let roomy = plan(&with(Profile::MaximumCapacity), &sit(&c, &m, 16_000)).unwrap();
+        let need = roomy.memory.total() / MIB;
+        let streams = |req: &Request, free| {
+            let p = plan(req, &sit(&c, &m, free)).unwrap();
+            p.load.expert_store.is_some()
+        };
+        let most = with(Profile::MaximumCapacity);
+        assert!(!streams(&most, need + 1));
+        assert!(!streams(&most, need * 100 / 104));
+        assert!(streams(&most, need * 100 / 108));
+        // Whoever asks for little memory or for a policy gets the cache, which keeps to the limit.
+        assert!(streams(&with(Profile::LowMemory), need * 100 / 104));
+        let policy = Request {
+            expert_policy: Some(PolicyKind::Lru),
+            ..most
+        };
+        assert!(streams(&policy, need * 100 / 104));
     }
 
     #[test]

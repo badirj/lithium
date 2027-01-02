@@ -82,7 +82,8 @@ suggest a smaller quantization. Then start the server again.
 
 Lithium 0.2.0 against the newest releases of 2026-12-28, on hosted Linux machines with 4 processors and a hard memory limit. Tokens per second, more is better.
 
-**Models that do not fit in memory: Lithium is the fastest we measured.**
+**Models that do not fit in memory: Lithium is the fastest we measured.** The closest rival, [colibrì](https://github.com/JustVugg/colibri), also streams experts from the disk on a CPU. On a Raspberry Pi 5
+with OLMoE 7B, Lithium generated [1.4 to 2.0 times as fast](docs/benchmarks/README.md#colibrì-on-a-raspberry-pi-5) as its best setting that we found. We have not compared them on other machines.
 
 | Model | Memory limit | Lithium, x86-64 | llama.cpp | Lithium, ARM64 | llama.cpp |
 |---|---:|---:|---:|---:|---:|
@@ -101,7 +102,7 @@ and ONNX Runtime.
 | ARM64 | 46.4 | 44.7 | 38.5 | **83.5** | 65.4 |
 
 On newer x86-64 processors, several also read prompts twice as fast as our released program.
-[All tables, methods and what we know about the reasons](docs/benchmarks/README.md#against-other-engines).
+[All tables, methods and what we know about the reasons](docs/benchmarks/README.md#against-other-engines), and [every project that we examined](docs/research/reviewed-projects.md).
 
 ## How it fits together
 
@@ -130,6 +131,7 @@ and `models import FILE` uses one that you already have.
 | `lithium optimize MODEL` | Measures thread counts and remembers the best |
 | `lithium bench MODEL`, `lithium bench compare A B` | Reproducible benchmarks as JSON and Markdown |
 | `lithium serve MODEL` | OpenAI-compatible server on localhost, with streaming, and a demo page with chat and live memory use |
+| `lithium serve MODEL --chats-cache 2G` | Keeps the states of chats on the disk, so that chats that take turns [are not read again](docs/benchmarks/README.md#chats-that-take-turns) |
 | `lithium serve MODEL --documents` | [Answers questions about your files](#ask-your-documents) on a page of their own |
 | `lithium eval MODEL --questions FILE` | Quality: right answers, or bits per byte of a text |
 | `lithium moe trace`, `simulate`, `chats` | Records expert routing, compares cache policies in a simulator and in real chats |
@@ -236,7 +238,7 @@ continue simple children's stories in English and can do nothing else. [Method, 
 
 `--speculate 4` guesses the next tokens from what was already written, and the model checks all guesses at once. When
 an answer repeats its input, as in edited code, that made Qwen3 0.6B 1.2 to 3.1 times faster, and it cost nothing on a
-story. With streamed experts, leave it off unless you measured a gain: it was 1.4 times faster at best and 18 % slower at worst.
+story. For long passages use `--speculate 32`: on an Apple M3 it rewrote a file with one change 4.7 times faster. With streamed experts, leave it off unless you measured a gain: it was 1.4 times faster at best and 18 % slower at worst.
 [Conditions](docs/benchmarks/README.md#drafting-from-the-text). Off by default, because greedy output may then vary in a near tie.
 
 ## Compared with llama.cpp

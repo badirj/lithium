@@ -170,6 +170,41 @@ Seven surveys by region, then the best ideas in the order of what they could win
 - **Read the answers, also the ones you count.** A small model "answered" 62 of 64 questions that have no answer. Many of these answers say that there is none, in other words than agreed. Still open: Lithium
   takes them for answers and stops searching.
 
+## 2027-01-01: the first run on an Apple laptop
+
+- **Zero GPU layers was not the CPU alone.** llama.cpp gives large steps to a GPU that is built in, whatever holds the weights. On an M3 that read experts which nobody had
+  waited for (`SIGBUS` in our own test) and took 206 MiB that the planner did not know of, so Granite 1B did not load with 550 to 800 MiB. The same hid in the reference of a
+  test: "CPU" logits were partly GPU logits.
+- **CI did not see it.** The tests run on a hosted Mac, and the memory-limit step skips macOS. We assume that its virtual GPU takes other paths; we did not check.
+- **The memory watch costs reads.** With a prompt of 1900 tokens at 550 MiB, it kept the peak at 535 instead of 580 MiB and read 12.1 instead of 9.9 GB.
+
+## 2027-01-02: the first physical ARM board
+
+- **The margin was the cause, not the planner.** On a Raspberry Pi 5 at 750 MiB, Lithium was 15 % slower than `mmap`, and we blamed the planner. Our script had held back 60 MiB. With the whole
+  limit, Lithium was 1.5 times faster, and the peak stayed 51 MiB below the limit. Near the size of the model, every MiB for the cache counts.
+- **Near the size of the model, the planner was wrong.** Without the margin, `mmap` was still 1.6 times faster at 800 MiB and 1.9 times at 825; at 775, streaming won. The planner now maps a model when at most
+  5 % are missing. One model on one board decided that number.
+- **All tests passed and the program failed.** The first version of this change loaded the model on the board and then refused the session: the weights had reserved all memory. The fault was older than the
+  change and hit every mapped model that is too large, but our tests asked only the planner. One now loads such a model and compares its answer with that of a roomy run.
+- **Vision and speech run on the board**, with the tools of llama.cpp and whisper.cpp, not with Lithium. Whisper base wrote a Turkish sentence without a mistake, twice as fast as it was spoken, in 195 MiB. That makes it
+  the first candidate. Vision models made the board throttle: it has no cooler.
+- **We had missed the closest rival.** colibrì streams experts on a CPU, and our notes said that we had found nobody who does. Asking "are we ahead of everyone?" found it in minutes. Search again before every such claim.
+- **Tune the rival, too.** With its defaults colibrì looked 2.5 to 4 times slower than Lithium on the board; with more cache slots and parallel reads the gap was 1.4 to 2.0. Our first guess at its best setting was not the best either.
+  The two also wrote different texts, so a second prompt that both continue alike was needed for a fair count of bytes.
+- **A rival of another kind had a good idea.** Ember Engine, for graphics cards, copies long passages in one step. Our drafts grew slowly and jumped to the latest place with the same three tokens, which in code is often the wrong one. Following the passage raised the
+  hits in a file with Qwen3 from 305 of 518 to 315 of 334. Our old tasks were too short to show it.
+- **Look at what is in memory, not only at what moves.** The disk was busy 95 % of the time, so only fewer bytes could help. Listing the tensors by size showed a table in RAM of which a token needs one row.
+  Mapping it gave 4 to 5 % on the board. colibrì, llama.blood and Ember Engine did not point to it; a list of sizes did.
+- **The same program twice.** The build on the board failed (`cmake` was not in the path), `tail` hid it, and we compared the old program with itself for a quarter of an hour. Equal byte counts gave it away. The script now stops if the build fails or both files are equal.
+- **Long copies do not help a busy disk.** On the board, OLMoE gained nothing at 1500 MiB and 10 % at best at 2500.
+- **A test failed on a hosted x86-64 machine only.** It compared an answer under a tight limit with one under a wide limit. On AMD's processors the planner takes a 16-bit KV cache where there is room, and with 8 bits Granite continues differently.
+  Setting both types by hand on the Mac gave exactly the two texts from CI. The test now fixes the type.
+- **A background shell without `cargo` in its path reported success**, because the last command of the line decides. Look at the number of tests, not at the exit code.
+- **Saved states are only as good as the tokens that come back.** We deleted an earlier state of a chat if the new one began with it. On the board, OLMoE left five files for two chats: the end of an answer is split into other tokens when it returns inside the next
+  prompt. A state now also counts as outdated if fewer than 64 tokens differ at its end. Only the list of files showed it; every answer and every time was right.
+- **A short prompt is not a cheap prompt with streamed experts.** With a restored state OLMoE had to read 28 tokens instead of 380, but the first letter came only 30 % earlier, because those few tokens need most of the experts.
+- **A rival's rule can be tested without its hardware.** chonk.cpp needs a graphics card, but its eviction rule is 30 lines in our simulator. Ours was better on both traces. We first called the rule chonk's own; the same constants in llama.cpp showed where it comes from. Look upstream before you give credit.
+
 ## Next
 
 See the [roadmap](../ROADMAP.md). The most valuable single step is a run on a real phone.

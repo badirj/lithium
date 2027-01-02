@@ -95,6 +95,7 @@ fn with_server(model: &Path, home: &Path, cache_bytes: u64, f: impl FnOnce(&Clie
             dir: home.join("documents"),
             cache_bytes,
         }),
+        chats: None,
     };
     let server = ApiServer::bind(engine, model, &config).unwrap();
     let (stop, c) = (server.stopper(), Client(server.address()));

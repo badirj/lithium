@@ -267,6 +267,11 @@ struct ServeArgs {
     /// Most disk space for prepared states of documents.
     #[arg(long, value_parser = parse_bytes, default_value = "8G", requires = "documents")]
     documents_cache: u64,
+    /// Keep the states of chats on the disk, up to this size (for example 2G), so that chats that take
+    /// turns are not read again. They contain the chats in readable form and stay in `chats` in
+    /// Lithium's directory, also after the server has stopped.
+    #[arg(long, value_parser = parse_bytes, conflicts_with_all = ["embeddings", "documents"])]
+    chats_cache: Option<u64>,
     #[command(flatten)]
     config: ConfigArgs,
 }

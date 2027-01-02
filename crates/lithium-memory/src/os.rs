@@ -28,12 +28,15 @@ pub fn system_memory() -> Option<SystemMemory> {
     imp::system_memory()
 }
 
-/// Memory of this process that Linux counts against a limit and cannot take back without swap: its
-/// own pages and the page tables for them. None on other systems.
+/// Memory of this process that the system counts against a limit and cannot take back by dropping
+/// it. On Linux and Android: its own pages and the page tables for them. On macOS: the physical
+/// footprint. None on other systems.
 pub fn unreclaimable() -> Option<u64> {
     #[cfg(any(target_os = "linux", target_os = "android"))]
     return imp::unreclaimable();
-    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+    #[cfg(target_os = "macos")]
+    return imp::process_memory().map(|m| m.private);
+    #[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos")))]
     None
 }
 
@@ -286,6 +289,18 @@ mod imp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(any(target_os = "linux", target_os = "android", target_os = "macos"))]
+    #[test]
+    fn unreclaimable_memory_counts_written_pages() {
+        const LEN: usize = 64 << 20;
+        let before = unreclaimable().expect("unreclaimable memory");
+        let v = std::hint::black_box(vec![1u8; LEN]);
+        let after = unreclaimable().expect("unreclaimable memory");
+        // Other tests of this crate run at the same time, so leave room for what they free.
+        assert!(after >= before + LEN as u64 / 2, "{before} {after}");
+        drop(v);
+    }
 
     #[test]
     fn reports_plausible_numbers() {

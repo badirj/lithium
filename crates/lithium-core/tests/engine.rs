@@ -177,6 +177,36 @@ fn models_share_one_budget() {
     assert!(e.budget().peak <= e.budget().limit);
 }
 
+/// The planner lets the OS page a model that is a little too large. Sessions must get their memory then too.
+#[test]
+fn a_mapped_model_larger_than_the_limit_answers() {
+    let request = Request {
+        profile: Profile::MaximumCapacity,
+        context: Some(256),
+        gpu_layers: Some(0),
+        // On AMD's processors the planner takes 16 bits where there is room, which changes near ties.
+        kv_type: Some(KvType::Q8),
+        ..Default::default()
+    };
+    let answer = |limit_mib, moe: bool| {
+        let f = fixture(limit_mib)?;
+        let m = f.engine.load(if moe { &f.moe } else { &f.dense }, &request);
+        let m = m.unwrap();
+        assert!(m.plan().load.expert_store.is_none());
+        let total = m.plan().memory.total();
+        let mut s = m.session().unwrap();
+        let text = s.generate("The capital of France is", &greedy(8), &mut |_| true);
+        Some((total > limit_mib << 20, text.unwrap().text))
+    };
+    for (moe, tight) in [(true, 800), (false, 300)] {
+        let Some((too_large, text)) = answer(tight, moe) else {
+            return;
+        };
+        assert!(too_large);
+        assert_eq!((false, text), answer(1200, moe).unwrap());
+    }
+}
+
 #[test]
 fn a_model_that_cannot_fit_is_refused_before_loading() {
     let Some(f) = fixture(150) else { return };

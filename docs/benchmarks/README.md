@@ -124,6 +124,7 @@ python3 scripts/compare_engines.py --engines engines/engines.json --limits 0,700
   without repacking reads prompts up to twice as fast as Lithium.
 - **Magnitude streams experts too, but only on GPUs.** Its own test says "the CPU streams nothing". On these machines it refused to load Qwen3.6
   35B even without a limit: it asked for 13.6 GB and 13.0 GB were free. We did not compare on a GPU.
+- [colibrì](https://github.com/JustVugg/colibri), which also streams experts from the disk on a CPU, is missing here. We measured it [on a Raspberry Pi 5](#colibrì-on-a-raspberry-pi-5) only.
 - MNN, LiteRT-LM and ONNX Runtime are missing because we did not find or make files of these models for them. That is not a result about them.
 
 ### A small dense model
@@ -193,6 +194,112 @@ The last five machines ran the final version; all happened to be AMD. At 600 and
 it kept 8 bits, and no run failed or slowed down at the limit. We do not know why the processors differ. Laptops and phones were not
 measured. `--kv` still overrides the choice. [Raw data](../../benchmarks/results/ci-linux-kv-choice.json).
 
+## Streaming on an Apple M3
+
+16 GB, macOS, 4 threads, Granite 3.1 1B, `lithium bench --prompt-tokens 1900 --context 2048 --generate-tokens 64`, peak memory footprint from `/usr/bin/time -l`, two runs each
+in the order A B B A, 2027-01-01. 0.3.1 did not load this model here with any limit from 550 to 800 MiB. "Without watch" has the fix for that, but does not compare memory with the limit.
+
+| Limit | | Peak footprint | Decode tok/s | Read |
+|---:|---|---:|---:|---:|
+| 550 MiB | without watch | 580 to 582 MiB | 23.5 to 24.0 | 9.9 GB |
+| 550 MiB | with watch | 534 to 535 MiB | 22.3 to 22.7 | 12.1 to 12.3 GB |
+| 700 MiB | without watch | 720 to 727 MiB | 29.7 to 29.9 | 4.1 GB |
+| 700 MiB | with watch | 709 MiB | 29.7 to 30.0 | 4.3 to 4.4 GB |
+
+The limit is not yet exact: with the watch the peak still passed 700 MiB by 9, and with a prompt of 512 tokens it passed limits of 550 to 800 MiB by 6 to 17 MiB.
+We have not compared with other engines on this machine.
+
+## Streaming on a Raspberry Pi 5
+
+The first physical ARM board we measured, 2027-01-02. Raspberry Pi 5 with 4 GB, SD card (96 MB/s sequential), Debian 13, no cooler, the official 0.3.1 program, Granite 3.1 1B,
+4 threads, context 256, 32 prompt and 32 generated tokens. Each run had its own cgroup with `MemoryMax` and no swap, after the model left the page cache and the chip had cooled to
+about 58 °C. Two rounds, order A B B A, no throttling in any run ([script](../../scripts/memory_limit_pi.py), [raw data](../../benchmarks/results/pi5-granite-1b-moe-memory-limit.json)).
+
+`mmap` is llama.cpp's own loading, run through Lithium so that both see the same text. It is not the llama.cpp program.
+
+| Memory limit | `mmap`, tok/s | Lithium, tok/s | |
+|---:|---:|---:|---|
+| 450 MiB | 0.24 | 1.04 | 4.3 times faster |
+| 550 MiB | 0.61 | 1.63 | 2.7 times faster |
+| 650 MiB | 1.90 | 2.86 | 1.5 times faster |
+| 750 MiB | 7.14 | 6.04 | **Lithium 15 % slower** |
+| 900 and 1100 MiB | 40.3 to 40.5 | 40.3 to 40.4 | the same, nothing is streamed |
+
+In this table, Lithium got 60 MiB less than the limit (`--memory` = limit − 60 MiB). A second run on the same day, with the same settings and no throttling, measured what that margin costs
+([raw data](../../benchmarks/results/pi5-granite-1b-moe-headroom.json)):
+
+| Memory limit | `mmap`, tok/s | limit − 60 MiB | limit − 20 MiB | the whole limit | Peak with the whole limit |
+|---:|---:|---:|---:|---:|---:|
+| 550 MiB | 0.61 | 1.63 | 2.02 | 2.27 | 515 MiB |
+| 650 MiB | 1.84 | 2.88 | 3.78 | 4.32 | 608 MiB |
+| 700 MiB | 3.70 | 4.04 | not measured | not measured | |
+| 750 MiB | 6.99 | 6.13 | 8.54 | 10.21 | 699 MiB |
+| 800 MiB | 26.68 | 9.29 | not measured | not measured | |
+
+So at 750 MiB the margin made Lithium slower than `mmap`, not streaming itself. With the whole limit it is 1.5 times faster there, and none of these six runs was killed.
+At 800 MiB, where the model almost fits, `mmap` is 2.9 times faster than Lithium with the margin. This is one model, one short text and a slow card.
+
+### When the model almost fits
+
+The same day and settings, with the whole limit for Lithium ([raw data](../../benchmarks/results/pi5-granite-1b-moe-nearly-fits.json)). By its own estimate the planner needs 835 MiB for this model and session.
+Means of four measurements in two runs, tok/s:
+
+| Memory limit | Missing | `mmap` | Lithium 0.3.1, streams | Peak RSS, `mmap` and streaming |
+|---:|---:|---:|---:|---:|
+| 775 MiB | 7.7 % | 10.6 | **12.7** | 774 to 781, 722 MiB |
+| 785 MiB | 6.3 % | 15.2 | 14.1 (new build) | 790 to 791, 731 MiB |
+| 800 MiB | 4.3 % | **25.7** | 16.5 | 807, 745 MiB |
+| 825 MiB | 1.2 % | **40.0** | 21.3 | 829, 767 MiB |
+| 850 MiB | fits | 40.4 | 39.3 | 829 MiB, nothing is streamed |
+
+So the profile `maximum-capacity`, which `auto` chooses for such models, now maps a model when at most 5 % are missing. The same build with the old and the new choice:
+
+| Memory limit | Always stream, tok/s | New choice, tok/s | | First token |
+|---:|---:|---:|---|---:|
+| 775 MiB | 12.9 | 13.0 | the same choice | 1391 and 1379 ms |
+| 800 MiB | 16.3 | 25.2 | 1.5 times faster | 1157 → 642 ms |
+| 825 MiB | 21.8 | 40.9 | 1.9 times faster | 901 → 310 ms |
+
+- The 5 % come from one model on one board with a slow card. On hosted machines with a faster disk both ways were about equal at 800 MiB. Elsewhere the best value may differ.
+- **Mapped pages can pass the limit** until the system takes them back: here the peak RSS was 807 MiB at 800. The profile `low-memory`, `--expert-cache` and `--expert-policy` still stream.
+- The board had throttled while it compiled, but stayed below 76 °C in these runs; throttling starts at 80 °C.
+
+### colibrì on a Raspberry Pi 5
+
+[colibrì](https://github.com/JustVugg/colibri) 2.5.0 is the closest rival: it streams experts from the disk on a CPU too. Both engines ran the same OLMoE 7B file (Q4_K_M, 4.2 GB) on the board described above, 4 threads, context 512,
+32 new tokens, greedy, each run in its own control group with `MemoryMax`, swap off, model dropped from the file cache ([script](../../scripts/compare_colibri.py), [raw data](../../benchmarks/results/pi5-olmoe-1b-7b-colibri.json), 2027-01-02). tok/s:
+
+| Text, limit | **Lithium**, default | colibrì, default | colibrì, best setting we found |
+|---|---:|---:|---:|
+| Story, 1500 MiB | **0.45** | 0.18 | 0.31 |
+| Story, 2500 MiB | **1.26** | 0.31 | 0.75 |
+| Same continuation, 1500 MiB | **0.60** | not run | 0.39 |
+| Same continuation, 2500 MiB | **1.76** | not run | 0.89 |
+
+- **Lithium generated 1.4 to 2.0 times as fast as colibrì's best setting.** It read less: for the same continuation 8.1 against 11.4 GB at 1500 MiB and 4.8 against 7.1 GB at 2500. Its first token came after 33 to 34 s, against 37 to 38 s. colibrì loads faster: 3.4 against 4.2 s.
+- After the story prompt the two wrote different texts, which need different experts. So we added a text that both know by heart, the Declaration of Independence. There both wrote the same words.
+- With its defaults, colibrì itself held only 820 MiB at 1500 and 1631 MiB at 2500, leaving the rest to the file cache, and it read one expert at a time. Its best setting here had as many cache slots as fit (19 and 36 per layer; with 37 the kernel ended it), `PAR_LOAD=16` and `EXPERT_DROP=1`. It read its own packed
+  layout of the file (`--mode copy`). We tried about a dozen settings; its authors may know better ones.
+- Story: two runs each, which differed by less than 1 %. Same continuation: one run each.
+- One model, one board, a slow card, short texts. colibrì supports much larger models, graphics cards, pictures and speech, which Lithium does not.
+
+## Vision and speech on a Raspberry Pi 5
+
+**Lithium was not used here; it has no vision or speech yet.** These are the tools of llama.cpp (our pinned commit) and whisper.cpp 1.9.6, compiled on the board described above, 4 threads, two rounds, 2027-01-02.
+Times are for the whole program including loading, each started at 57 to 59 °C ([script](../../scripts/multimodal_pi.py), [raw data](../../benchmarks/results/pi5-vision-and-speech.json)).
+
+| Model | Input | Time | Peak RSS | Result |
+|---|---|---:|---:|---|
+| SmolVLM 256M, 8 bits | Photo of a newspaper, "What does the headline say?" | 6.2, 8.6 s | 542 MiB | Did not read it |
+| SmolVLM2 500M, 8 bits | The same | 8.4, 12.6 s | 1078 MiB | Read it with one wrong word (PLAN for PLAIN) |
+| Whisper base, q5_1 | 7.4 s of Turkish | 3.8, 3.8 s | 195 MiB | Every word right |
+| Whisper base, q5_1 | 17.4 s of English | 5.1, 5.1 s | 196 MiB | Not checked word by word |
+| Qwen3-ASR 0.6B, 8 bits | The same Turkish | 10.7, 10.4 s | 2075 MiB | One wrong word ("su" for "süt") |
+| tiny-voca | Text for 5.0 s of English speech | 0.7, 0.7 s | 87 MiB | Nobody judged the sound |
+
+One input per task shows that it runs, not how good a model is. The Turkish recording is a synthetic voice (macOS, Yelda) without noise, which is easier than a person.
+The vision models reached 82 to 83 °C and the board throttled, so their times are not its full speed; speech did not throttle.
+
 ## Accuracy
 
 - **Backend.** The logits of a streamed model are bit-identical to those of llama.cpp's own loading,
@@ -259,6 +366,26 @@ About 1200 tokens of text, then a question. Seconds from starting the program to
 | Qwen3 0.6B in RAM | 3.0 to 4.0 s | 1.3 s | 138.6 MB (16-bit KV) |
 
 The system had the saved file in its cache; from this SSD it would take up to 0.9 s more. With streamed experts most of the rest is filling the empty expert cache.
+
+### Chats that take turns
+
+The server has one KV cache, so a chat used to be read again whenever another one was answered in between. With `--chats-cache` its state waits on the disk. Two chats
+with a page of instructions each, one message after the other, on a Raspberry Pi 5 with 4 GB and an SD card. Seconds to the first letter:
+
+| | Chat 1, 2 begin | Second message of each | Third message of each |
+|---|---:|---:|---:|
+| Granite 1B in RAM, 1200 MiB (two runs each) | 3.3, 3.3 to 3.8 | 4.1 to 4.7 | 4.8 to 5.4 |
+| with `--chats-cache 2G` | 3.3, 4.5 | **1.0 to 1.1** | **1.0 to 1.2** |
+| OLMoE 7B streamed, 1500 MiB (one run) | 45.2, 34.3 | 35.2, 35.4 | 36.1, 36.3 |
+| with `--chats-cache 2G` (two runs) | 45.2 to 46.6, 35.3 to 35.7 | **24.5 to 25.0** | **25.4 to 25.9** |
+
+- All answers were the same with and without it.
+- **It costs the first change of chat**: the second chat began up to 1.2 s later with Granite and 1.0 to 1.4 s later with OLMoE, because the first one is written to the disk. With a single chat nothing is written.
+- **OLMoE gains less**, because even the 28 to 29 new tokens need most of the experts, and those come from the disk. The time no longer grows with the length of the chat as it did.
+- A state of OLMoE took 25 to 28 MB.
+- `llama-server` has a similar cache in RAM, on by default (`--cache-ram`), and can save a slot to a file on request. We did not compare them. Ours is for devices without RAM to spare, and it survives a restart.
+
+[Raw data](../../benchmarks/results/pi5-chats-take-turns.json), [script](../../scripts/chats_take_turns.py).
 
 ### Questions about documents
 
@@ -447,6 +574,33 @@ A B B A on hosted machines with 4 threads. Each pair ran on one machine, but the
 - The texts of the chats differ between the versions, because [larger steps change the last digits](#batches-change-the-last-digits), and one old run was 7 tokens shorter.
   Within a version they are equal.
 
+### The table of token embeddings stays in the file
+
+A model with an output matrix of its own reads only a few rows of its table of token embeddings per evaluation. With streamed experts that table is now mapped from the file, and the expert cache gets
+its memory. Same limit before and after, runs in the order before, after, after, before.
+
+OLMoE on the Raspberry Pi 5 (SD card), 32 prompt and 24 generated tokens, two runs each, own cgroup without swap, model out of the page cache ([raw data](../../benchmarks/results/pi5-olmoe-1b-7b-lookup.json)):
+
+| Limit | Expert cache, MiB | Decode tok/s | | Read |
+|---:|---:|---:|---:|---:|
+| 800 MiB | 421 → 477 | 0.284 → 0.295 | +4 % | −2.5 % |
+| 1000 MiB | 621 → 677 | 0.326 → 0.340 | +4 % | −2.7 % |
+| 1500 MiB | 1121 → 1177 | 0.509 → 0.537 | +5 % | −3.1 % |
+
+Granite 3.1 1B on an Apple M3, 64 and 64 tokens, context 2048, four runs each ([raw data](../../benchmarks/results/macos-m3-granite-1b-untied-lookup.json)). The published file has no output matrix of its own, so nothing changes
+for it. We stored its table twice ([`lab/untie.py`](../../lab/untie.py)) to have a small model for the test:
+
+| Limit | Decode tok/s, mean (lowest to highest) | | Read |
+|---:|---:|---:|---:|
+| 350 MiB | 17.4 (16.6 to 18.0) → 19.1 (18.0 to 19.7) | +10 % | −12 % |
+| 400 MiB | 19.7 (18.1 to 20.2) → 22.1 (20.5 to 22.9) | +12 % | −14 % |
+| 500 MiB | 26.3 (24.0 to 27.6) → 30.1 (27.4 to 31.5) | +14 % | −15 % |
+
+- The logits are bit-identical to those of the mapped model: the test `streamed_experts_give_identical_logits` passed with this file.
+- The gain depends on the size of the table compared with the cache: 55 MiB in OLMoE, 333 MiB in Qwen3.6 35B (UD-Q2_K_XL), which we have not measured.
+- The chip's throttling flags were already set from earlier work, so they cannot tell whether a run on the board was throttled. Runs of a pair differed by at most 0.1 %.
+- Not on Windows, where the table is loaded as before.
+
 ## Expert cache policies
 
 Since December 2026 the default is `forecast`. On test traces of six models it has 6 to 14 % fewer misses than LFRU, and in real chats with two
@@ -481,6 +635,25 @@ OLMoE has 1024 experts, 64 per layer. The frequency policies lead there too, by 
 lithium moe trace granite-1b-moe -o trace.txt --text FILE
 lithium moe simulate trace.txt
 ```
+
+### Against the rule of llama.cpp and chonk.cpp
+
+llama.cpp keeps experts in the memory of a graphics card and evicts them with *ClassLRU*; [chonk.cpp](../research/engines.md#chonkcpp) took the rule over. Lithium has no such cache, so the engines cannot be compared there. We wrote the rule anew for our simulator
+([`lab/class_lru.py`](../../lab/class_lru.py)) and recorded two traces of Granite 3.1 1B: eight questions in four chats, one of them in Turkish, and a text. Hit rate in percent, 2027-01-02:
+
+| Trace | Capacity | LRU | LFRU | ClassLRU | Lithium (`forecast`) | Optimal |
+|---|---:|---:|---:|---:|---:|---:|
+| chats | 20 % | 0.0 | 41.7 | 40.3 | **42.6** | 58.1 |
+|  | 35 % | 51.1 | 62.5 | 60.4 | **63.9** | 77.1 |
+|  | 50 % | 69.0 | 78.8 | 76.3 | **79.4** | 88.4 |
+|  | 65 % | 83.5 | 90.0 | 88.9 | **90.4** | 95.3 |
+| benchmark text, 1500 tokens | 20 % | 0.0 | 42.5 | 38.8 | **42.8** | 57.1 |
+|  | 35 % | 47.7 | 63.0 | 60.6 | **63.7** | 77.1 |
+|  | 50 % | 67.4 | 78.3 | 76.5 | **79.0** | 88.5 |
+|  | 65 % | 85.2 | 89.1 | 88.4 | **89.4** | 95.0 |
+
+Our rule hit 1.0 to 4.0 points more often in all eight cases. This compares the rules on one small model, not the engines: theirs is made to be computed on the graphics card, where a simple rule may be worth more.
+[Raw data](../../benchmarks/results/granite-1b-moe-policies-class-lru.json).
 
 ## Drafting from the text
 
@@ -528,6 +701,31 @@ The same with OLMoE on hosted machines (2000 MiB cache, 64 tokens, one run each)
 worth using without a test: OLMoE never gained, even with 46 of 54 guesses right, because a batch of tokens needs more
 experts than it saves evaluations. In every row, speed rose only if the bytes per token fell. The gate limits the loss
 but does not prevent it. The planner says so when both are requested.
+
+### Copying long passages
+
+A guess now has full length at once when at least 16 tokens before it match, and it follows the passage that is being copied instead of the latest place with the same three tokens. After a copy that ended early, a longer match is needed.
+The idea of a separate mode for long matches is from [Ember Engine](https://github.com/Kryzern/ember-engine); the code is ours. Apple M3, models in RAM, `--speculate 32`, mean of two runs in the order old, new, new, old
+([raw data](../../benchmarks/results/macos-m3-draft-copies.json)):
+
+| Model, task | No drafts | Before | Now | | Drafts right, before and now |
+|---|---:|---:|---:|---:|---:|
+| Qwen3 0.6B, rewrite a file of 1.4 kB with one change | 143 | 423 | **669** | 1.58 × | 305 of 518, 315 of 334 |
+| Qwen3 0.6B, edit code | 154 | 221 | 219 | 0.99 × | 49 of 104, the same |
+| Qwen3 0.6B, repeat a text with a change | 154 | 569 | 577 | 1.01 × | 84 of 84, the same |
+| Qwen3 0.6B, list facts from a text | 155 | 174 | 172 | 0.98 × | 22 of 47, 24 of 62 |
+| Granite 1B, rewrite a file | 188 | 623 | **830** | 1.33 × | 351 of 440, 355 of 364 |
+| Granite 1B, edit code | 196 | 457 | **641** | 1.40 × | 68 of 78, 69 of 78 |
+| Granite 1B, repeat a text with a change | 195 | 300 | **366** | 1.22 × | 80 of 119, 82 of 105 |
+| Granite 1B, list facts from a text | 195 | 202 | 203 | 1.00 × | 29 of 52, the same |
+
+- Every answer was the same as without drafts. Stories do not change.
+- The length matters as much: with the old build, `--speculate 32` instead of 8 took the file with Qwen3 from 357 to 423 tok/s.
+- With streamed experts (300 MiB cache) the file needed 12.1 instead of 13.8 MiB per token. We give no speeds, because other programs used the machine. OLMoE, which lost with drafts before, was not tried again.
+- Two small models and one processor. Not measured on x86-64 or on a phone.
+- OLMoE streamed from the SD card of a Raspberry Pi 5, the file task, 96 tokens, **one run each** ([1500 MiB](../../benchmarks/results/pi5-olmoe-1b-7b-draft-1500.json),
+  [2500 MiB](../../benchmarks/results/pi5-olmoe-1b-7b-draft-2500.json)): drafts of 8 and 32 gave 1.01 and 1.01 times the speed at 1500 MiB, and 0.91 and 1.10 times at 2500. The text was the same. Long copies hardly help
+  when the disk decides.
 
 ### Batches change the last digits
 

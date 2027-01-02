@@ -6,7 +6,7 @@ mod read;
 mod search;
 mod split;
 
-pub use library::{Document, Library};
+pub use library::{Document, Library, private_dir};
 pub use read::{Page, read};
 pub use search::Index;
 pub use split::{Section, split};

@@ -174,7 +174,7 @@ impl Library {
 
 /// Create a directory that other users of the computer cannot read. On Windows, a directory below the
 /// user's own already is.
-fn private_dir(dir: &Path) -> std::io::Result<()> {
+pub fn private_dir(dir: &Path) -> std::io::Result<()> {
     let mut b = fs::DirBuilder::new();
     b.recursive(true);
     #[cfg(unix)]

@@ -1,0 +1,51 @@
+{
+ "arguments": {
+  "lithium": "limited.sh",
+  "model": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+  "expert_cache": null,
+  "drafts": "0,8,32",
+  "tokens": 96,
+  "tasks": "rewrite file",
+  "rounds": 1,
+  "suffix": "",
+  "output": null
+ },
+ "rows": [
+  {
+   "task": "rewrite file",
+   "draft": 0,
+   "tokens": 96,
+   "tok_s": [
+    1.8448007852604968
+   ],
+   "drafted": 0,
+   "accepted": 0,
+   "bytes_per_token": 80482304.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "rewrite file",
+   "draft": 8,
+   "tokens": 96,
+   "tok_s": [
+    1.6799445920137082
+   ],
+   "drafted": 108,
+   "accepted": 60,
+   "bytes_per_token": 86854656.0,
+   "same_text": 1.0
+  },
+  {
+   "task": "rewrite file",
+   "draft": 32,
+   "tokens": 96,
+   "tok_s": [
+    2.035939062490341
+   ],
+   "drafted": 91,
+   "accepted": 71,
+   "bytes_per_token": 78589952.0,
+   "same_text": 1.0
+  }
+ ]
+}

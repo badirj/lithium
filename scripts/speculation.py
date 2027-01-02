@@ -31,7 +31,49 @@ def average(items):
         result = result + item.price
     return result / len(items)
 """
+FILE = """class Inventory:
+    def __init__(self, name, capacity):
+        self.name = name
+        self.capacity = capacity
+        self.items = {}
+        self.history = []
+
+    def add(self, sku, count, price):
+        if count <= 0:
+            raise ValueError("count must be positive")
+        if self.total_count() + count > self.capacity:
+            raise OverflowError("the store is full")
+        old = self.items.get(sku, (0, price))
+        self.items[sku] = (old[0] + count, price)
+        self.history.append(("add", sku, count))
+
+    def remove(self, sku, count):
+        if sku not in self.items:
+            raise KeyError(sku)
+        have, price = self.items[sku]
+        if count > have:
+            raise ValueError("not enough in stock")
+        if count == have:
+            del self.items[sku]
+        else:
+            self.items[sku] = (have - count, price)
+        self.history.append(("remove", sku, count))
+
+    def total_count(self):
+        return sum(count for count, _ in self.items.values())
+
+    def total_value(self):
+        return sum(count * price for count, price in self.items.values())
+
+    def report(self):
+        lines = [f"Inventory of {self.name}"]
+        for sku, (count, price) in sorted(self.items.items()):
+            lines.append(f"{sku}: {count} at {price:.2f}")
+        lines.append(f"Value: {self.total_value():.2f}")
+        return "\\n".join(lines)
+"""
 TASKS = {
+    "rewrite file": f"Change the text \"the store is full\" to \"no space left\" in this file. Answer with the whole file only.\n\n{FILE}",
     "edit code": f"Rename the variable `result` to `amount` in this code. Answer with the full code only.\n\n{CODE}",
     "correct text": f"Repeat this text word for word, but write every time without a colon.\n\n{PASSAGE}",
     "question": f"{PASSAGE}\n\nList each vessel with its arrival time and its cargo.",

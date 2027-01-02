@@ -376,3 +376,49 @@ Suggested order [I]:
 - Whether loading from inside `cb_eval` is fast enough to be useful.
 - The body of the Edge0 paper; the Magnitude benchmark page was read through a summarizing fetch.
 - Absence of expert streaming in candle, burn, Cactus, LiteRT-LM, MNN, MLC-LLM and ExecuTorch, beyond the partial checks described in section 4.
+
+---
+
+## Update 2027-01-01
+
+Read through a summarizing fetch, nothing run. All numbers of others are their claims.
+
+- [llama.cpp #25294](https://github.com/ggml-org/llama.cpp/pull/25294), streaming routed experts from disk with `O_DIRECT`, is still open. Its author calls the output byte-identical; a commenter reports otherwise for their fork.
+- [Magnitude](https://github.com/magnitudedev/magnitude) now says in its README that it runs on "just a CPU". Section 2 found that 0.3.56 streamed nothing on a CPU. **Check this again before claiming that nobody else streams on CPUs.**
+- [Atomic Engine](https://github.com/AtomicBot-ai/atomic-engine) streams across GPU, RAM and SSD and also has a mode that skips expert work and can change answers.
+- Of six newer papers on offloading, none measured a CPU that streams from an SSD. Exact ideas worth a test: reading ahead with the next layer's router, and choosing the depth from measured read times ([Ferry](https://arxiv.org/abs/2612.14885)). Our earlier test of overlap gave 4 % here, so expect little on a busy disk.
+
+## Update 2027-01-02
+
+Read; of these only colibrì was run.
+
+- **[colibrì](https://github.com/JustVugg/colibri) (v2.5.0, Apache-2.0, C) is the closest rival, and our survey had missed it.** Every engine of it runs on the CPU and reads missing experts from the disk. It reads GGUF files in place for a list of
+  architectures, Qwen3.6 35B and OLMoE among them, sizes its cache from the free memory or the limit of the control group, and takes `--ram` as a ceiling for the whole process
+  ([gguf.md](https://github.com/JustVugg/colibri/blob/v2.5.0/docs/gguf.md), [olmoe.c](https://github.com/JustVugg/colibri/blob/v2.5.0/c/olmoe.c)) [S]. It also supports far larger models, split files, GPUs, pictures and speech. Lithium was [1.4 to 2.0 times as fast](../benchmarks/README.md#colibrì-on-a-raspberry-pi-5) with OLMoE on a Raspberry Pi 5 (our measurement); nothing else is compared.
+- [Strata](https://github.com/Niko1221/Strata) (v0.2.49, MIT) places experts on the GPU, in RAM and on the SSD. Its list of hardware names GPUs and Apple Silicon only; we did not check whether a CPU alone works.
+- Magnitude: a test on its main branch of today still says "the CPU streams nothing"
+  ([98ecb66](https://github.com/magnitudedev/magnitude/blob/98ecb667a9b6f1d0d9a3a595ab32b110dd27a3e1/inference/engine/executor/src/assessment/streaming_costs.rs#L2600)) [S].
+- llama.cpp's cache for CPUs ([#33269](https://github.com/ggml-org/llama.cpp/pull/33269)) is still an open pull request, last changed on 2026-11-28.
+- [Ember Engine](https://github.com/Kryzern/ember-engine) ([9025d7d](https://github.com/Kryzern/ember-engine/tree/9025d7d055349e29c77a85eb89fc5d3856ab97e6), MIT) is no rival: it runs three prepared models on one NVIDIA card with 16 GB. We found no code in it that streams experts from
+  the disk or computes on a CPU [S]. Its copy mode, for answers that repeat a long passage, gave us the idea for [long copies](../benchmarks/README.md#copying-long-passages).
+
+## chonk.cpp
+
+[chonk.cpp](https://github.com/V3sr/chonk.cpp/tree/7310c976acd085fb0dec8b1bb2491581accd4e85) (v2.6.0, MIT, 405 stars), read on 2027-01-02, not run: it needs a graphics card, NVIDIA or with Vulkan. A large patch on llama.cpp plus a launcher. Speeds are the project's own [C].
+
+- **The same idea, one level higher.** Experts are cached in the memory of one graphics card and come from RAM, or from an NVMe drive if the model is larger than RAM. It is made for models of 95 to 754 billion parameters. Its example for the drive: 560 B in 2 bits at 6.1 to 6.4 tokens/s with an RTX 3090 in a PC with 64 GB.
+- **Not for our devices.** Its launcher stops without a graphics card, and we found no mode that computes on the CPU alone [S]. Lithium has no expert cache on a graphics card, so there it is clearly ahead of us.
+- **It can change answers**: `--chonk-fast` approximates the routing. Off by default [D].
+- **Eviction** ([moe_cache_core](https://github.com/V3sr/chonk.cpp/blob/7310c976acd085fb0dec8b1bb2491581accd4e85/csrc/chonk_moe_cache_core.hpp)) [S]: ClassLRU, taken from llama.cpp (section 1): the largest age divided by 2^class goes first. On our traces our rule [hit 1.0 to 4.0 points more often](../benchmarks/README.md#against-the-rule-of-llamacpp-and-chonkcpp).
+- **Worth a test:** reading with `io_uring` into registered buffers on Linux. Its table has a faster run with it, but several other things changed in the same run, so it proves nothing yet. Also good: its page on how to compare runs, and raw "receipts" for most of its numbers.
+
+## llama.blood
+
+[llama.blood](https://github.com/Heman10x-NGU/llama.blood/tree/7accbc030a445b399b7f8cfc548fdd378aa971d1) (MIT, first commit 2026-12-25), read on 2027-01-02, not run. An engine written in the new language Blood with its own Metal and CUDA kernels. Speeds below are the project's own.
+
+- **Another goal.** Up to 16 agents share one long prompt: one pass over the shared KV cache serves up to 8 of them. Over HTTP it reports up to 3.9 times the tokens of `llama-server` for 16 agents, and 0.7 to 0.95 times for one user. In the engine alone it is 0.65 to 1.3 times
+  as fast with 16 agents on an H100.
+- **No overlap with us.** We found no CPU backend and no streaming of experts from a disk. GGUF files with experts are refused; its one mixture-of-experts model runs from GPU memory.
+- **An [independent test](https://github.com/CloudNsite/llama-blood-benchmark)** on one Mac agrees in direction: longer replies faster with a shared prompt, first words later, and llama.cpp faster for one user.
+- **Worth a test: prompts on the disk by content.** The KV cache of a shared prompt is stored in blocks of 256 tokens, each named by a hash of the model and all tokens up to its end, so that equal beginnings share files and a restart reads nothing again
+  ([kvstore.blood](https://github.com/Heman10x-NGU/llama.blood/blob/7accbc030a445b399b7f8cfc548fdd378aa971d1/server/kvstore.blood)). It reports 0.42 instead of 9.06 s to the first token. We save whole conversations and sections of documents, but our server has one KV cache, so two chats that take turns read their prompts again. **Done on the same day**, per chat instead of per block: [results](../benchmarks/README.md#chats-that-take-turns).

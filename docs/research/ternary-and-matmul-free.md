@@ -96,3 +96,15 @@ We searched for these and found nothing. That is not proof that they do not exis
 1. Quality of ternary against 4-bit models **at equal memory**, on phones, in languages other than English.
 2. **Measured** energy per token of ternary against 4-bit weights on a phone, data movement included.
 3. Streaming of ternary experts from flash.
+
+## Update 2027-01-02: BitNet read again
+
+Source and issues read on GitHub, nothing built or run.
+
+- **`microsoft/BitNet` computes its own 2B model wrongly.** Its llama.cpp fork (`390c3077`, `src/models/bitnet.cpp:133`) uses SiLU where `bitnet-b1.58-2B-4T` was trained
+  with squared ReLU. Others report a perplexity of 99.8 instead of 17.1 ([BitNet #588](https://github.com/microsoft/BitNet/issues/588), open since July 2026).
+- **llama.cpp fixed it on 2026-12-29** ([#36177](https://github.com/ggml-org/llama.cpp/pull/36177), `b20d25c`). **Our pin, `fd36a77`, is 60 commits older and has the same fault**
+  (`src/models/bitnet.cpp:116`). Do not offer this model before the pin moves.
+- The official GGUF file uses the fork's `I2_S` type (number 36), which llama.cpp does not have. The model has to be converted from the safetensors files.
+- The fork joined llama.cpp last in July 2026. Its newer work is parallel `I2_S` kernels, embedding models (x86 only) and speech recognition.
+- Nothing there plans memory or streams weights from storage, so it does not compete with expert streaming.

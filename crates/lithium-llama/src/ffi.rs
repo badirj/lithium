@@ -25,6 +25,7 @@ pub struct ExpertHost {
     pub route: extern "C" fn(i32, *const i32, usize, *const f32, usize, *mut c_void) -> bool,
     pub wait: extern "C" fn(*const c_void, *mut c_void) -> i32,
     pub want_scores: bool,
+    pub lookup: bool,
     pub user: *mut c_void,
 }
 

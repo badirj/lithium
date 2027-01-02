@@ -14,4 +14,5 @@ issues. Only the latest release gets fixes.
 - **The server** listens on localhost, sends no CORS headers and accepts only JSON, so web pages cannot
   use it. Without an API key it also rejects requests whose `Host` is not local. If you bind it to another address, set `LITHIUM_API_KEY` and put TLS in front.
 - **Privacy.** Prompts and answers stay on the device and are not logged. Lithium connects to the network
-  only for the model commands, and sends no telemetry.
+  only for the model commands, and sends no telemetry. Two options of the server write to the disk in readable form, in a directory that only the user
+  can open: `--documents` and `--chats-cache`. Delete `documents` or `chats` in Lithium's directory to remove it.

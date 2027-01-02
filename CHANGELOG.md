@@ -5,6 +5,27 @@ before 1.0, minor versions may break APIs.
 
 ## [Unreleased]
 
+### Added
+
+- `lithium serve --chats-cache 2G` keeps the states of chats on the disk, so that chats that take turns are not read again. On a Raspberry Pi 5 the first letter came after 1.0 to 1.2 instead of 4.1 to 5.4 s with Granite 1B, and after 25 instead of
+  36 s with OLMoE streamed. Off by default, because the files contain the chats in readable form.
+- A table of [all projects that we examined](docs/research/reviewed-projects.md), with how far we looked and how Lithium compares.
+
+### Changed
+
+- Streamed models with an output matrix of their own leave the table of token embeddings in the file, and the expert cache gets its memory. OLMoE became 4 to 5 % faster on a Raspberry Pi 5 under the same limit,
+  with the same output. Not on Windows.
+- `--speculate`: when the answer copies a long passage, the guess now has full length at once and follows that passage. Rewriting a file with one change became 1.3 to 1.6 times faster on an Apple M3 with `--speculate 32`.
+- A mixture-of-experts model that is at most 5 % larger than the memory is mapped instead of streamed, with the profiles `auto` and `maximum-capacity`. On a Raspberry Pi 5, Granite 3.1 1B became 1.5 times faster
+  at 800 MiB and 1.9 times at 825. Mapped pages can pass the limit for a short time; `low-memory` keeps to it.
+
+### Fixed
+
+- `maximum-capacity` accepted a mapped model that is larger than the memory, but then refused every session ("memory budget exceeded"), because the weights had reserved all of it.
+- macOS: a streamed model could end the program with `SIGBUS`, or be refused under a memory limit that is enough for it. llama.cpp gave large prompt
+  steps to Metal although no layer was on the GPU. With 0 GPU layers, and for streamed experts, Lithium now uses the CPU alone.
+- macOS: with a limit for the process, the expert cache now gives memory up when the process comes close to it, as on Linux. The peak can still pass the limit by a few percent.
+
 ## [0.3.1] - 2027-01-01
 
 Better answers about contracts. With Qwen3.6 35B, 82 of 102 questions that eight real contracts answer were answered correctly and 2 wrongly. We graded that ourselves, and four of the contracts guided the changes, so read the passage next to an answer.

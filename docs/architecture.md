@@ -50,11 +50,12 @@ experts an address, but not memory:
 - `ExpertArena` reserves address space for all experts and places each one at the same offset modulo
   16 KiB as in the file. A page can therefore be filled by a direct read, without a copy.
 - The C++ shim registers a ggml buffer type whose tensors point into the arena.
+- The table of token embeddings is mapped from the file if the model has an output matrix of its own, because an evaluation reads only the rows of its tokens. The cache gets that memory (not on Windows).
 - While loading, the shim hides the names of expert tensors from llama.cpp, so it does not read them.
 - ggml calls back when a layer has chosen its experts (`ffn_moe_topk`). `ExpertStore::request` evicts, commits pages and
   starts parallel reads. Before ggml computes with a tensor, a second callback waits for the missing parts of that tensor
   only; the others keep loading. ggml runs its normal kernels.
-- With a limit for the process, the cache compares the real memory use with it before it reads the experts of a layer, and shrinks if the estimate was too low (Linux and Android).
+- With a limit for the process, the cache compares the real memory use with it before it reads the experts of a layer, and shrinks if the estimate was too low (Linux, Android and macOS).
 - Memory that the session has reserved but does not use yet is [lent to the expert cache](adr/0008-lend-session-memory-to-experts.md)
   and taken back before each batch.
 - Every step of a prompt touches nearly all experts, so prompts use the largest step that fits (up to 2048 tokens).
@@ -70,6 +71,9 @@ Limits: one session per streaming model; CPU only; single-file GGUF.
 `Session::save` writes the messages and the KV cache to a file, `Session::restore` continues from it, bit for bit as if the
 session had never ended. The file has a checksum and names its model, KV type and backend version; anything else is
 refused. See [ADR 9](adr/0009-save-conversations-as-backend-state.md).
+
+The server has one KV cache. With `--chats-cache`, a request that would overwrite the state of another chat saves it first, and a prompt that begins like a saved state continues
+from there. See [ADR 11](adr/0011-park-chats-on-the-disk.md).
 
 ## Questions about documents
 

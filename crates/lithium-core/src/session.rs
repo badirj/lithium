@@ -207,6 +207,11 @@ impl Session {
         Ok(())
     }
 
+    /// Tokens whose state is in the KV cache.
+    pub fn tokens(&self) -> &[Token] {
+        &self.cached
+    }
+
     /// How many tokens at the start of `prompt` are in the KV cache, and whether the cache holds more than
     /// those. Backends that cannot rewind have to read a prompt again if it does.
     pub fn cached(&self, prompt: &[Token]) -> (usize, bool) {

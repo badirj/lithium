@@ -1,6 +1,7 @@
 # Speech and vision: engine and model survey
 
-Research date: 2026-12-27. Nothing here was built or run; Lithium has no measurements of its own yet.
+Research date: 2026-12-27. Nothing here was built or run for this survey. On 2027-01-02 we ran five of these models
+with the tools of llama.cpp and whisper.cpp [on a Raspberry Pi 5](../benchmarks/README.md#vision-and-speech-on-a-raspberry-pi-5); Lithium itself does not support them yet.
 
 **How to read the evidence labels**
 

@@ -7,6 +7,8 @@ before 1.0, minor versions may break APIs.
 
 ### Changed
 
+- Streamed models with an output matrix of their own leave the table of token embeddings in the file, and the expert cache gets its memory. OLMoE became 4 to 5 % faster on a Raspberry Pi 5 under the same limit,
+  with the same output. Not on Windows.
 - `--speculate`: when the answer copies a long passage, the guess now has full length at once and follows that passage. Rewriting a file with one change became 1.3 to 1.6 times faster on an Apple M3 with `--speculate 32`.
 - A mixture-of-experts model that is at most 5 % larger than the memory is mapped instead of streamed, with the profiles `auto` and `maximum-capacity`. On a Raspberry Pi 5, Granite 3.1 1B became 1.5 times faster
   at 800 MiB and 1.9 times at 825. Mapped pages can pass the limit for a short time; `low-memory` keeps to it.

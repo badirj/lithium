@@ -96,6 +96,8 @@ pub struct ModelSummary {
     pub file_size: u64,
     pub weight_bytes: u64,
     pub expert_bytes: u64,
+    /// Size of [`Gguf::lookup_tensor`].
+    pub lookup_bytes: u64,
     pub layers: u32,
     /// Layers with a KV cache. The others, in hybrid models, keep a state of fixed size.
     pub attention_layers: u32,
@@ -444,6 +446,15 @@ impl Gguf {
             .collect()
     }
 
+    /// The table with a row for each token of the vocabulary, if an evaluation reads only the rows of
+    /// its own tokens. Then the table need not be in memory: the OS can read the rows from a file
+    /// mapping. Models without an output matrix of their own read the whole table for every token.
+    pub fn lookup_tensor(&self) -> Option<&TensorInfo> {
+        let find = |name: &str| self.tensors.iter().find(|t| t.name == name);
+        find("output.weight")?;
+        find("token_embd.weight").filter(|t| cfg!(unix) && t.size > 0)
+    }
+
     /// Memory per token of a batch that ggml's threads need to multiply with experts, apart from the
     /// buffers that llama.cpp reports: a list of rows for each expert, and the input in 8 bits.
     pub fn expert_work_bytes(&self) -> u64 {
@@ -499,6 +510,7 @@ impl Gguf {
             file_size: self.file_size,
             weight_bytes,
             expert_bytes: per_layer.values().sum(),
+            lookup_bytes: self.lookup_tensor().map_or(0, |t| t.size),
             layers,
             attention_layers,
             recurrent_bytes: u64::from(layers - attention_layers) * self.state_bytes(),
@@ -655,6 +667,22 @@ mod tests {
         assert!(m.is_moe());
         // An input row of 8 floats, and a list for 4 experts, 2 of which are used.
         assert_eq!(g.expert_work_bytes(), 8 * 4 + 4 * 2 * 8);
+    }
+
+    #[test]
+    fn only_an_untied_table_can_stay_in_the_file() {
+        let mut g = parse(&sample()).unwrap();
+        assert_eq!(g.summary().lookup_bytes, 0);
+        g.tensors.push(TensorInfo {
+            name: "token_embd.weight".into(),
+            dims: vec![8, 3],
+            ggml_type: 0,
+            offset: 0,
+            size: 96,
+        });
+        assert_eq!(g.summary().lookup_bytes, if cfg!(unix) { 96 } else { 0 });
+        g.tensors.retain(|t| t.name != "output.weight");
+        assert_eq!(g.summary().lookup_bytes, 0);
     }
 
     #[test]

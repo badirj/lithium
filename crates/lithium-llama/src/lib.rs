@@ -18,7 +18,7 @@ use lithium_backend::{
     SessionConfig, SessionMemory, Token,
 };
 use lithium_moe::{ExpertStore, sim::Trace};
-use lithium_storage::Gguf;
+use lithium_storage::{Gguf, MappedRange};
 
 /// Revision of the vendored llama.cpp submodule.
 pub const LLAMA_CPP_VERSION: &str = "b13735";
@@ -131,12 +131,20 @@ impl Backend for LlamaBackend {
                     .iter()
                     .map(|t| t.stride * u64::from(t.experts))
                     .sum();
+                let lookup = match gguf.lookup_tensor() {
+                    Some(t) => {
+                        Some(MappedRange::open(path, t.offset, t.size).map_err(|e| load_err(&e))?)
+                    }
+                    None => None,
+                };
+                let streamed = streamed + gguf.summary().lookup_bytes;
                 let all: u64 = gguf.tensors.iter().map(|t| t.size).sum();
                 speed = all as f32 / all.saturating_sub(streamed).max(1) as f32;
                 let store =
                     ExpertStore::new(path, tensors, cfg.clone()).map_err(|e| load_err(&e))?;
                 Some(Box::new(ExpertBridge {
                     store,
+                    lookup,
                     work: gguf.expert_work_bytes(),
                     error: Mutex::new(None),
                 }))
@@ -147,6 +155,7 @@ impl Backend for LlamaBackend {
             route: on_route,
             wait: on_wait,
             want_scores: config.expert_store.as_ref().is_some_and(|c| c.record_trace),
+            lookup: b.lookup.is_some(),
             user: std::ptr::from_ref::<ExpertBridge>(b).cast_mut().cast(),
         });
 
@@ -206,6 +215,8 @@ fn path_string(path: &Path) -> std::result::Result<CString, String> {
 /// first one is kept here until the evaluation has stopped.
 struct ExpertBridge {
     store: ExpertStore,
+    /// See [`Gguf::lookup_tensor`].
+    lookup: Option<MappedRange>,
     /// See [`Gguf::expert_work_bytes`].
     work: u64,
     error: Mutex<Option<String>>,
@@ -228,6 +239,12 @@ extern "C" fn on_place(name: *const c_char, _size: usize, user: *mut c_void) -> 
     // SAFETY: `user` is the ExpertBridge owned by the model that is being loaded, and `name` is a
     // NUL-terminated tensor name.
     let (bridge, name) = unsafe { (&*user.cast::<ExpertBridge>(), CStr::from_ptr(name)) };
+    if let Some(table) = &bridge.lookup
+        && name == c"token_embd.weight"
+    {
+        // llama.cpp only reads weights.
+        return table.as_ptr().cast_mut().cast();
+    }
     name.to_str()
         .ok()
         .and_then(|n| bridge.store.address_of(n))

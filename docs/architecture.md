@@ -50,6 +50,7 @@ experts an address, but not memory:
 - `ExpertArena` reserves address space for all experts and places each one at the same offset modulo
   16 KiB as in the file. A page can therefore be filled by a direct read, without a copy.
 - The C++ shim registers a ggml buffer type whose tensors point into the arena.
+- The table of token embeddings is mapped from the file if the model has an output matrix of its own, because an evaluation reads only the rows of its tokens. The cache gets that memory (not on Windows).
 - While loading, the shim hides the names of expert tensors from llama.cpp, so it does not read them.
 - ggml calls back when a layer has chosen its experts (`ffn_moe_topk`). `ExpertStore::request` evicts, commits pages and
   starts parallel reads. Before ggml computes with a tensor, a second callback waits for the missing parts of that tensor

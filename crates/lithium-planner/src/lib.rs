@@ -171,7 +171,7 @@ fn estimate(sit: &Situation, load: &LoadConfig, s: &SessionConfig) -> MemoryEsti
     let kv = 2 * s.kv_type.bytes(m.kv_elements(s.context)) + m.recurrent_bytes;
     MemoryEstimate {
         weights: if load.expert_store.is_some() {
-            m.weight_bytes - m.expert_bytes
+            m.weight_bytes - m.expert_bytes - m.lookup_bytes
         } else {
             host
         },
@@ -368,7 +368,7 @@ fn plan_as(
     if wants_stream && can_stream {
         let split = |s: &SessionConfig| {
             let dense = MemoryEstimate {
-                weights: m.weight_bytes - m.expert_bytes,
+                weights: m.weight_bytes - m.expert_bytes - m.lookup_bytes,
                 expert_cache: 0,
                 compute: compute_bytes(m, s, sit.vocab),
                 ..base
@@ -420,6 +420,12 @@ fn plan_as(
             budget / MIB,
             m.expert_bytes / MIB
         ));
+        if m.lookup_bytes > 0 {
+            why.push(format!(
+                "The table of token embeddings stays in the file, which leaves {} MiB for experts.",
+                m.lookup_bytes / MIB
+            ));
+        }
     } else if wants_stream {
         why.push("Expert streaming was requested, but this model does not support it.".into());
     }

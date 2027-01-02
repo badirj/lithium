@@ -1,0 +1,741 @@
+{
+ "model": "granite-3.1-1b-a400m-instruct-Q4_K_M.gguf",
+ "rows": [
+  {
+   "limit_mib": 550,
+   "variant": "mmap",
+   "round": 0,
+   "start_temp": 58.2,
+   "end_temp": 62.6,
+   "throttled": "0x0",
+   "decode": [
+    0.586314590212383,
+    0.6256314076000249
+   ],
+   "prefill": [
+    5.196093809199442,
+    4.636968800048199
+   ],
+   "first_token_ms": [
+    6158.54548,
+    6901.158905
+   ],
+   "peak_rss": 582926336,
+   "streaming": false,
+   "read": null
+  },
+  {
+   "limit_mib": 550,
+   "variant": "lithium-60",
+   "round": 0,
+   "start_temp": 58.2,
+   "end_temp": 65.9,
+   "throttled": "0x0",
+   "decode": [
+    1.569545829592734,
+    1.6852022969709148
+   ],
+   "prefill": [
+    7.444125866693607,
+    7.336097690027969
+   ],
+   "first_token_ms": [
+    4298.760407,
+    4362.053729
+   ],
+   "peak_rss": 480968704,
+   "streaming": true,
+   "read": 4042194944
+  },
+  {
+   "limit_mib": 550,
+   "variant": "lithium-20",
+   "round": 0,
+   "start_temp": 58.2,
+   "end_temp": 66.4,
+   "throttled": "0x0",
+   "decode": [
+    1.9296171790350611,
+    2.1099255515893174
+   ],
+   "prefill": [
+    8.417514597349337,
+    8.413035340992481
+   ],
+   "first_token_ms": [
+    3801.644273,
+    3803.6683399999997
+   ],
+   "peak_rss": 520585216,
+   "streaming": true,
+   "read": 3292708864
+  },
+  {
+   "limit_mib": 550,
+   "variant": "lithium-0",
+   "round": 0,
+   "start_temp": 57.1,
+   "end_temp": 67.0,
+   "throttled": "0x0",
+   "decode": [
+    2.158266239832897,
+    2.3621117059264143
+   ],
+   "prefill": [
+    8.66057244286365,
+    8.674168464881424
+   ],
+   "first_token_ms": [
+    3694.9706340000002,
+    3689.179034
+   ],
+   "peak_rss": 540295168,
+   "streaming": true,
+   "read": 2926182400
+  },
+  {
+   "limit_mib": 650,
+   "variant": "mmap",
+   "round": 0,
+   "start_temp": 56.5,
+   "end_temp": 68.6,
+   "throttled": "0x0",
+   "decode": [
+    1.6950483730865185,
+    2.0251113465975474
+   ],
+   "prefill": [
+    6.438048721154512,
+    6.9718123346144365
+   ],
+   "first_token_ms": [
+    4970.51891,
+    4589.978213
+   ],
+   "peak_rss": 688766976,
+   "streaming": false,
+   "read": null
+  },
+  {
+   "limit_mib": 650,
+   "variant": "lithium-60",
+   "round": 0,
+   "start_temp": 58.7,
+   "end_temp": 67.5,
+   "throttled": "0x0",
+   "decode": [
+    2.8001593088673964,
+    2.985687239287178
+   ],
+   "prefill": [
+    9.684356726207108,
+    9.640754814980768
+   ],
+   "first_token_ms": [
+    3304.365719,
+    3319.310195
+   ],
+   "peak_rss": 579026944,
+   "streaming": true,
+   "read": 2319613952
+  },
+  {
+   "limit_mib": 650,
+   "variant": "lithium-20",
+   "round": 0,
+   "start_temp": 56.5,
+   "end_temp": 67.5,
+   "throttled": "0x0",
+   "decode": [
+    3.6190138285100732,
+    3.9338378951140784
+   ],
+   "prefill": [
+    11.279637758437659,
+    10.854565096997291
+   ],
+   "first_token_ms": [
+    2837.034055,
+    2948.137032
+   ],
+   "peak_rss": 618020864,
+   "streaming": true,
+   "read": 1768538112
+  },
+  {
+   "limit_mib": 650,
+   "variant": "lithium-0",
+   "round": 0,
+   "start_temp": 56.0,
+   "end_temp": 67.5,
+   "throttled": "0x0",
+   "decode": [
+    4.17907572766349,
+    4.419108262387487
+   ],
+   "prefill": [
+    12.414644325308949,
+    12.317177491310561
+   ],
+   "first_token_ms": [
+    2577.649992,
+    2598.04515
+   ],
+   "peak_rss": 637239296,
+   "streaming": true,
+   "read": 1533165568
+  },
+  {
+   "limit_mib": 700,
+   "variant": "mmap",
+   "round": 0,
+   "start_temp": 57.1,
+   "end_temp": 69.2,
+   "throttled": "0x0",
+   "decode": [
+    3.743382816459516,
+    3.7751537823689416
+   ],
+   "prefill": [
+    10.415179482781477,
+    10.198679243310332
+   ],
+   "first_token_ms": [
+    3072.505967,
+    3137.7246090000003
+   ],
+   "peak_rss": 739672064,
+   "streaming": false,
+   "read": null
+  },
+  {
+   "limit_mib": 700,
+   "variant": "lithium-60",
+   "round": 0,
+   "start_temp": 58.7,
+   "end_temp": 67.5,
+   "throttled": "0x0",
+   "decode": [
+    3.8662718140543366,
+    4.179768557952488
+   ],
+   "prefill": [
+    11.804387433030547,
+    11.751277123381165
+   ],
+   "first_token_ms": [
+    2710.904861,
+    2723.1560249999998
+   ],
+   "peak_rss": 627802112,
+   "streaming": true,
+   "read": 1651195904
+  },
+  {
+   "limit_mib": 750,
+   "variant": "mmap",
+   "round": 0,
+   "start_temp": 58.2,
+   "end_temp": 71.9,
+   "throttled": "0x0",
+   "decode": [
+    6.372761291409142,
+    7.608450961243044
+   ],
+   "prefill": [
+    20.239958739680308,
+    14.28270543615172
+   ],
+   "first_token_ms": [
+    1581.076664,
+    2240.536795
+   ],
+   "peak_rss": 792035328,
+   "streaming": false,
+   "read": null
+  },
+  {
+   "limit_mib": 750,
+   "variant": "lithium-60",
+   "round": 0,
+   "start_temp": 58.2,
+   "end_temp": 68.1,
+   "throttled": "0x0",
+   "decode": [
+    5.795491959604039,
+    6.536191548330711
+   ],
+   "prefill": [
+    14.620104900760362,
+    14.146110952105385
+   ],
+   "first_token_ms": [
+    2188.81515,
+    2262.152785
+   ],
+   "peak_rss": 675708928,
+   "streaming": true,
+   "read": 1101922304
+  },
+  {
+   "limit_mib": 750,
+   "variant": "lithium-20",
+   "round": 0,
+   "start_temp": 57.6,
+   "end_temp": 70.3,
+   "throttled": "0x0",
+   "decode": [
+    8.350122828784935,
+    8.87337587942844
+   ],
+   "prefill": [
+    17.34855587500867,
+    17.339728935571166
+   ],
+   "first_token_ms": [
+    1844.579705,
+    1845.5211060000001
+   ],
+   "peak_rss": 714063872,
+   "streaming": true,
+   "read": 773750784
+  },
+  {
+   "limit_mib": 750,
+   "variant": "lithium-0",
+   "round": 0,
+   "start_temp": 57.1,
+   "end_temp": 71.4,
+   "throttled": "0x0",
+   "decode": [
+    9.658165290780431,
+    10.968419214711858
+   ],
+   "prefill": [
+    19.677359885770908,
+    19.127334502607614
+   ],
+   "first_token_ms": [
+    1626.283111,
+    1673.0445849999999
+   ],
+   "peak_rss": 732971008,
+   "streaming": true,
+   "read": 635961344
+  },
+  {
+   "limit_mib": 800,
+   "variant": "mmap",
+   "round": 0,
+   "start_temp": 57.1,
+   "end_temp": 75.2,
+   "throttled": "0x0",
+   "decode": [
+    27.01406625741425,
+    26.552163755224623
+   ],
+   "prefill": [
+    47.44419767662917,
+    38.49784007387043
+   ],
+   "first_token_ms": [
+    674.5223179999999,
+    831.2615020000001
+   ],
+   "peak_rss": 845807616,
+   "streaming": false,
+   "read": null
+  },
+  {
+   "limit_mib": 800,
+   "variant": "lithium-60",
+   "round": 0,
+   "start_temp": 58.2,
+   "end_temp": 70.8,
+   "throttled": "0x0",
+   "decode": [
+    8.870207225274736,
+    9.71328742127866
+   ],
+   "prefill": [
+    18.45433602519851,
+    18.673102304693224
+   ],
+   "first_token_ms": [
+    1734.0589870000001,
+    1713.7429769999999
+   ],
+   "peak_rss": 723501056,
+   "streaming": true,
+   "read": 697090048
+  },
+  {
+   "limit_mib": 800,
+   "variant": "lithium-60",
+   "round": 1,
+   "start_temp": 56.5,
+   "end_temp": 69.7,
+   "throttled": "0x0",
+   "decode": [
+    8.816066974921396,
+    9.758897939316022
+   ],
+   "prefill": [
+    18.423630414130034,
+    18.539474701724284
+   ],
+   "first_token_ms": [
+    1736.9489979999998,
+    1726.098443
+   ],
+   "peak_rss": 723517440,
+   "streaming": true,
+   "read": 697090048
+  },
+  {
+   "limit_mib": 800,
+   "variant": "mmap",
+   "round": 1,
+   "start_temp": 56.5,
+   "end_temp": 74.1,
+   "throttled": "0x0",
+   "decode": [
+    27.115705929098564,
+    26.038809331698108
+   ],
+   "prefill": [
+    45.966726505241475,
+    38.85020751789783
+   ],
+   "first_token_ms": [
+    696.201489,
+    823.722925
+   ],
+   "peak_rss": 845938688,
+   "streaming": false,
+   "read": null
+  },
+  {
+   "limit_mib": 750,
+   "variant": "lithium-0",
+   "round": 1,
+   "start_temp": 58.2,
+   "end_temp": 70.3,
+   "throttled": "0x0",
+   "decode": [
+    9.581174849303641,
+    10.620544571492582
+   ],
+   "prefill": [
+    19.662068157465566,
+    19.30021647828466
+   ],
+   "first_token_ms": [
+    1627.548174,
+    1658.061252
+   ],
+   "peak_rss": 732954624,
+   "streaming": true,
+   "read": 635961344
+  },
+  {
+   "limit_mib": 750,
+   "variant": "lithium-20",
+   "round": 1,
+   "start_temp": 57.1,
+   "end_temp": 68.6,
+   "throttled": "0x0",
+   "decode": [
+    8.279631947668392,
+    8.654665796064242
+   ],
+   "prefill": [
+    17.35464434052992,
+    17.184162816282456
+   ],
+   "first_token_ms": [
+    1843.9361920000001,
+    1862.228971
+   ],
+   "peak_rss": 714080256,
+   "streaming": true,
+   "read": 773750784
+  },
+  {
+   "limit_mib": 750,
+   "variant": "lithium-60",
+   "round": 1,
+   "start_temp": 57.1,
+   "end_temp": 69.2,
+   "throttled": "0x0",
+   "decode": [
+    5.840459109658329,
+    6.3511881046095215
+   ],
+   "prefill": [
+    14.38182929647175,
+    14.315324146915154
+   ],
+   "first_token_ms": [
+    2225.0935329999998,
+    2235.4143679999997
+   ],
+   "peak_rss": 675594240,
+   "streaming": true,
+   "read": 1101922304
+  },
+  {
+   "limit_mib": 750,
+   "variant": "mmap",
+   "round": 1,
+   "start_temp": 57.6,
+   "end_temp": 71.9,
+   "throttled": "0x0",
+   "decode": [
+    6.272827869037666,
+    7.692661476472802
+   ],
+   "prefill": [
+    20.46794534300512,
+    13.197036256447007
+   ],
+   "first_token_ms": [
+    1563.489205,
+    2424.850114
+   ],
+   "peak_rss": 793640960,
+   "streaming": false,
+   "read": null
+  },
+  {
+   "limit_mib": 700,
+   "variant": "lithium-60",
+   "round": 1,
+   "start_temp": 58.7,
+   "end_temp": 65.9,
+   "throttled": "0x0",
+   "decode": [
+    3.9433465155760814,
+    4.179261897549901
+   ],
+   "prefill": [
+    11.689956586657525,
+    11.418872951565929
+   ],
+   "first_token_ms": [
+    2737.456415,
+    2802.447264
+   ],
+   "peak_rss": 627785728,
+   "streaming": true,
+   "read": 1651195904
+  },
+  {
+   "limit_mib": 700,
+   "variant": "mmap",
+   "round": 1,
+   "start_temp": 57.6,
+   "end_temp": 69.7,
+   "throttled": "0x0",
+   "decode": [
+    3.4203956487190044,
+    3.8799965144964985
+   ],
+   "prefill": [
+    9.707545679685888,
+    10.187734415451052
+   ],
+   "first_token_ms": [
+    3296.468562,
+    3141.100817
+   ],
+   "peak_rss": 740048896,
+   "streaming": false,
+   "read": null
+  },
+  {
+   "limit_mib": 650,
+   "variant": "lithium-0",
+   "round": 1,
+   "start_temp": 59.3,
+   "end_temp": 68.1,
+   "throttled": "0x0",
+   "decode": [
+    4.1717204098856655,
+    4.5146378643776925
+   ],
+   "prefill": [
+    12.423394071602004,
+    12.295331300406863
+   ],
+   "first_token_ms": [
+    2575.845489,
+    2602.661797
+   ],
+   "peak_rss": 637222912,
+   "streaming": true,
+   "read": 1534230528
+  },
+  {
+   "limit_mib": 650,
+   "variant": "lithium-20",
+   "round": 1,
+   "start_temp": 57.6,
+   "end_temp": 68.6,
+   "throttled": "0x0",
+   "decode": [
+    3.6697401550965196,
+    3.901660834176881
+   ],
+   "prefill": [
+    11.327873655059614,
+    11.218195974448815
+   ],
+   "first_token_ms": [
+    2824.936358,
+    2852.555482
+   ],
+   "peak_rss": 618004480,
+   "streaming": true,
+   "read": 1768538112
+  },
+  {
+   "limit_mib": 650,
+   "variant": "lithium-60",
+   "round": 1,
+   "start_temp": 57.6,
+   "end_temp": 66.4,
+   "throttled": "0x0",
+   "decode": [
+    2.7698437776944167,
+    2.9761743895335897
+   ],
+   "prefill": [
+    9.87291894360667,
+    9.700013020206228
+   ],
+   "first_token_ms": [
+    3241.258378,
+    3299.029404
+   ],
+   "peak_rss": 579059712,
+   "streaming": true,
+   "read": 2319613952
+  },
+  {
+   "limit_mib": 650,
+   "variant": "mmap",
+   "round": 1,
+   "start_temp": 58.2,
+   "end_temp": 70.3,
+   "throttled": "0x0",
+   "decode": [
+    1.6414191416052524,
+    2.0130582373403754
+   ],
+   "prefill": [
+    6.66386423409522,
+    6.561865745884941
+   ],
+   "first_token_ms": [
+    4802.091216,
+    4876.734716
+   ],
+   "peak_rss": 688603136,
+   "streaming": false,
+   "read": null
+  },
+  {
+   "limit_mib": 550,
+   "variant": "lithium-0",
+   "round": 1,
+   "start_temp": 58.2,
+   "end_temp": 67.0,
+   "throttled": "0x0",
+   "decode": [
+    2.1882206086859606,
+    2.354872153941766
+   ],
+   "prefill": [
+    8.664008103866983,
+    8.854012370946167
+   ],
+   "first_token_ms": [
+    3693.509217,
+    3614.227295
+   ],
+   "peak_rss": 540278784,
+   "streaming": true,
+   "read": 2927099904
+  },
+  {
+   "limit_mib": 550,
+   "variant": "lithium-20",
+   "round": 1,
+   "start_temp": 58.2,
+   "end_temp": 66.4,
+   "throttled": "0x0",
+   "decode": [
+    1.9244352455827198,
+    2.1024124888768654
+   ],
+   "prefill": [
+    8.168407072488858,
+    8.207650131902772
+   ],
+   "first_token_ms": [
+    3917.6008100000004,
+    3898.871163
+   ],
+   "peak_rss": 520568832,
+   "streaming": true,
+   "read": 3292708864
+  },
+  {
+   "limit_mib": 550,
+   "variant": "lithium-60",
+   "round": 1,
+   "start_temp": 57.6,
+   "end_temp": 66.4,
+   "throttled": "0x0",
+   "decode": [
+    1.5614998605985606,
+    1.703381258674422
+   ],
+   "prefill": [
+    7.452428068777103,
+    7.498897679030872
+   ],
+   "first_token_ms": [
+    4293.9636,
+    4267.3635970000005
+   ],
+   "peak_rss": 480919552,
+   "streaming": true,
+   "read": 4038770688
+  },
+  {
+   "limit_mib": 550,
+   "variant": "mmap",
+   "round": 1,
+   "start_temp": 58.2,
+   "end_temp": 64.2,
+   "throttled": "0x0",
+   "decode": [
+    0.5745163445014028,
+    0.6397040902877841
+   ],
+   "prefill": [
+    4.975482902960258,
+    4.656070317913194
+   ],
+   "first_token_ms": [
+    6431.61002,
+    6872.821695
+   ],
+   "peak_rss": 583794688,
+   "streaming": false,
+   "read": null
+  }
+ ]
+}

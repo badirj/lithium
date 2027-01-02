@@ -178,6 +178,12 @@ Seven surveys by region, then the best ideas in the order of what they could win
 - **CI did not see it.** The tests run on a hosted Mac, and the memory-limit step skips macOS. We assume that its virtual GPU takes other paths; we did not check.
 - **The memory watch costs reads.** With a prompt of 1900 tokens at 550 MiB, it kept the peak at 535 instead of 580 MiB and read 12.1 instead of 9.9 GB.
 
+## 2027-01-02: the first physical ARM board
+
+- **The margin was the cause, not the planner.** On a Raspberry Pi 5 at 750 MiB, Lithium was 15 % slower than `mmap`, and we blamed the planner. Our script had held back 60 MiB. With the whole
+  limit, Lithium was 1.5 times faster, and the peak stayed 51 MiB below the limit. Near the size of the model, every MiB for the cache counts.
+- **Still open:** at 800 MiB `mmap` is 2.9 times faster than Lithium with the margin. Without the margin it was not measured.
+
 ## Next
 
 See the [roadmap](../ROADMAP.md). The most valuable single step is a run on a real phone.

@@ -224,7 +224,19 @@ about 58 °C. Two rounds, order A B B A, no throttling in any run ([script](../.
 | 750 MiB | 7.14 | 6.04 | **Lithium 15 % slower** |
 | 900 and 1100 MiB | 40.3 to 40.5 | 40.3 to 40.4 | the same, nothing is streamed |
 
-The planner should not have streamed at 750 MiB. This is one model, one short text and a slow card.
+In this table, Lithium got 60 MiB less than the limit (`--memory` = limit − 60 MiB). A second run on the same day, with the same settings and no throttling, measured what that margin costs
+([raw data](../../benchmarks/results/pi5-granite-1b-moe-headroom.json)):
+
+| Memory limit | `mmap`, tok/s | limit − 60 MiB | limit − 20 MiB | the whole limit | Peak with the whole limit |
+|---:|---:|---:|---:|---:|---:|
+| 550 MiB | 0.61 | 1.63 | 2.02 | 2.27 | 515 MiB |
+| 650 MiB | 1.84 | 2.88 | 3.78 | 4.32 | 608 MiB |
+| 700 MiB | 3.70 | 4.04 | not measured | not measured | |
+| 750 MiB | 6.99 | 6.13 | 8.54 | 10.21 | 699 MiB |
+| 800 MiB | 26.68 | 9.29 | not measured | not measured | |
+
+So at 750 MiB the margin made Lithium slower than `mmap`, not streaming itself. With the whole limit it is 1.5 times faster there, and none of these six runs was killed.
+At 800 MiB, where the model almost fits, `mmap` is 2.9 times faster than Lithium with the margin. This is one model, one short text and a slow card.
 
 ## Accuracy
 

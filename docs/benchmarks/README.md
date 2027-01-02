@@ -278,7 +278,7 @@ So the profile `maximum-capacity`, which `auto` chooses for such models, now map
 
 - **Lithium generated 1.4 to 2.0 times as fast as colibrì's best setting.** It read less: for the same continuation 8.1 against 11.4 GB at 1500 MiB and 4.8 against 7.1 GB at 2500. Its first token came after 33 to 34 s, against 37 to 38 s. colibrì loads faster: 3.4 against 4.2 s.
 - After the story prompt the two wrote different texts, which need different experts. So we added a text that both know by heart, the Declaration of Independence. There both wrote the same words.
-- colibrì's defaults leave much of the limit unused, and read one expert at a time. Its best setting here had as many cache slots as fit (19 and 36 per layer; with 37 the kernel ended it), `PAR_LOAD=16` and `EXPERT_DROP=1`. It read its own packed
+- With its defaults, colibrì itself held only 820 MiB at 1500 and 1631 MiB at 2500, leaving the rest to the file cache, and it read one expert at a time. Its best setting here had as many cache slots as fit (19 and 36 per layer; with 37 the kernel ended it), `PAR_LOAD=16` and `EXPERT_DROP=1`. It read its own packed
   layout of the file (`--mode copy`). We tried about a dozen settings; its authors may know better ones.
 - Story: two runs each, which differed by less than 1 %. Same continuation: one run each.
 - One model, one board, a slow card, short texts. colibrì supports much larger models, graphics cards, pictures and speech, which Lithium does not.

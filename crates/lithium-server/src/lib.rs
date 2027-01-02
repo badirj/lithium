@@ -5,6 +5,7 @@
 //! Without an API key it also insists on a local `Host`, which stops pages that point their own
 //! domain at 127.0.0.1 (DNS rebinding).
 
+mod chats;
 mod documents;
 
 use std::io::{Read, Write};
@@ -20,6 +21,8 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use tiny_http::{Header, Method, Request, Response, Server};
 
+use chats::Chats;
+pub use chats::ChatsConfig;
 use documents::Documents;
 pub use documents::DocumentsConfig;
 
@@ -33,6 +36,8 @@ pub enum ServerError {
     Engine(#[from] Error),
     #[error("documents: {0}")]
     Documents(#[from] lithium_documents::Error),
+    #[error("states of chats: {0}")]
+    Chats(std::io::Error),
 }
 
 #[derive(Clone, Debug)]
@@ -44,6 +49,8 @@ pub struct ServerConfig {
     pub workers: usize,
     /// Answer questions about documents, with a page for it.
     pub documents: Option<DocumentsConfig>,
+    /// Keep the states of chats on disk, so that chats that take turns are not read again.
+    pub chats: Option<ChatsConfig>,
 }
 
 struct Shared {
@@ -57,6 +64,8 @@ struct Shared {
     preparing: Mutex<bool>,
     cancel: CancelToken,
     documents: Option<Documents>,
+    /// Locked only by whoever holds the session.
+    chats: Option<Mutex<Chats>>,
     api_key: Option<String>,
     /// Accept only requests addressed to this machine by a local name.
     local_only: bool,
@@ -161,6 +170,13 @@ impl ApiServer {
             .as_ref()
             .map(|c| Documents::open(c, &model))
             .transpose()?;
+        let chats = match &config.chats {
+            Some(c) => {
+                let chats = Chats::open(c, model.state_key()?).map_err(ServerError::Chats)?;
+                Some(Mutex::new(chats))
+            }
+            None => None,
+        };
         let http = Server::http(&config.address)
             .map_err(|e| ServerError::Bind(config.address.clone(), e.to_string()))?;
         let loopback = http
@@ -177,6 +193,7 @@ impl ApiServer {
                 waiting: AtomicU64::new(0),
                 preparing: Mutex::new(false),
                 documents,
+                chats,
                 api_key: config.api_key.clone(),
                 local_only: loopback && config.api_key.is_none(),
                 next_id: AtomicU64::new(1),
@@ -524,6 +541,10 @@ impl Shared {
                 .filter(|p| !p.is_empty())
                 .ok_or_else(|| missing("prompt"))
         };
+        let prompt = prompt.and_then(|p| {
+            let tokens = self.model.backend().tokenize(&p, true);
+            tokens.map_err(|e| ApiError::from(Error::from(e)))
+        });
         let prompt = match prompt {
             Ok(p) => p,
             Err(e) => return Err((req, e)),
@@ -531,6 +552,13 @@ impl Shared {
         let id = format!("lithium-{}", self.next_id.fetch_add(1, Ordering::Relaxed));
         let created = now().0;
         let mut session = self.session();
+        // A prompt that is too long is refused, and then the current chat can stay.
+        if let Some(chats) = &self.chats
+            && prompt.len() < self.model.plan().session.context as usize
+        {
+            let mut chats = chats.lock().unwrap_or_else(PoisonError::into_inner);
+            chats.switch(&mut session, &prompt);
+        }
         let usage = |g: &Generation| {
             json!({
                 "prompt_tokens": g.stats.prompt_tokens,
@@ -544,7 +572,7 @@ impl Shared {
             FinishReason::Stop | FinishReason::Cancelled => "stop",
         };
         if !b.stream {
-            return match session.generate(&prompt, &opts, &mut |_| true) {
+            return match session.generate_tokens(&prompt, &opts, &mut |_| true) {
                 Ok(g) => {
                     let mut choice = json!({"index": 0, "finish_reason": reason(g.finish)});
                     if chat {
@@ -589,7 +617,7 @@ impl Shared {
         let Some(mut out) = Events::begin(req) else {
             return Ok(None);
         };
-        let result = session.generate(&prompt, &opts, &mut |t| {
+        let result = session.generate_tokens(&prompt, &opts, &mut |t| {
             out.send(&chunk(Some(t), None).to_string())
         });
         match result {

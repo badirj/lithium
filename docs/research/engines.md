@@ -402,6 +402,16 @@ Read; of these only colibrì was run.
 - [Ember Engine](https://github.com/Kryzern/ember-engine) ([9025d7d](https://github.com/Kryzern/ember-engine/tree/9025d7d055349e29c77a85eb89fc5d3856ab97e6), MIT) is no rival: it runs three prepared models on one NVIDIA card with 16 GB. We found no code in it that streams experts from
   the disk or computes on a CPU [S]. Its copy mode, for answers that repeat a long passage, gave us the idea for [long copies](../benchmarks/README.md#copying-long-passages).
 
+## chonk.cpp
+
+[chonk.cpp](https://github.com/V3sr/chonk.cpp/tree/7310c976acd085fb0dec8b1bb2491581accd4e85) (v2.6.0, MIT, 405 stars), read on 2027-01-02, not run: it needs a graphics card, NVIDIA or with Vulkan. A large patch on llama.cpp plus a launcher. Speeds are the project's own [C].
+
+- **The same idea, one level higher.** Experts are cached in the memory of one graphics card and come from RAM, or from an NVMe drive if the model is larger than RAM. It is made for models of 95 to 754 billion parameters. Its example for the drive: 560 B in 2 bits at 6.1 to 6.4 tokens/s with an RTX 3090 in a PC with 64 GB.
+- **Not for our devices.** Its launcher stops without a graphics card, and we found no mode that computes on the CPU alone [S]. Lithium has no expert cache on a graphics card, so there it is clearly ahead of us.
+- **It can change answers**: `--chonk-fast` approximates the routing. Off by default [D].
+- **Eviction** ([moe_cache_core](https://github.com/V3sr/chonk.cpp/blob/7310c976acd085fb0dec8b1bb2491581accd4e85/csrc/chonk_moe_cache_core.hpp)) [S]: ClassLRU, taken from llama.cpp (section 1): the largest age divided by 2^class goes first. On our traces our rule [hit 1.0 to 4.0 points more often](../benchmarks/README.md#against-the-rule-of-llamacpp-and-chonkcpp).
+- **Worth a test:** reading with `io_uring` into registered buffers on Linux. Its table has a faster run with it, but several other things changed in the same run, so it proves nothing yet. Also good: its page on how to compare runs, and raw "receipts" for most of its numbers.
+
 ## llama.blood
 
 [llama.blood](https://github.com/Heman10x-NGU/llama.blood/tree/7accbc030a445b399b7f8cfc548fdd378aa971d1) (MIT, first commit 2026-12-25), read on 2027-01-02, not run. An engine written in the new language Blood with its own Metal and CUDA kernels. Speeds below are the project's own.
@@ -411,4 +421,4 @@ Read; of these only colibrì was run.
 - **No overlap with us.** We found no CPU backend and no streaming of experts from a disk. GGUF files with experts are refused; its one mixture-of-experts model runs from GPU memory.
 - **An [independent test](https://github.com/CloudNsite/llama-blood-benchmark)** on one Mac agrees in direction: longer replies faster with a shared prompt, first words later, and llama.cpp faster for one user.
 - **Worth a test: prompts on the disk by content.** The KV cache of a shared prompt is stored in blocks of 256 tokens, each named by a hash of the model and all tokens up to its end, so that equal beginnings share files and a restart reads nothing again
-  ([kvstore.blood](https://github.com/Heman10x-NGU/llama.blood/blob/7accbc030a445b399b7f8cfc548fdd378aa971d1/server/kvstore.blood)). It reports 0.42 instead of 9.06 s to the first token. We save whole conversations and sections of documents, but our server has one KV cache, so two chats that take turns read their prompts again.
+  ([kvstore.blood](https://github.com/Heman10x-NGU/llama.blood/blob/7accbc030a445b399b7f8cfc548fdd378aa971d1/server/kvstore.blood)). It reports 0.42 instead of 9.06 s to the first token. We save whole conversations and sections of documents, but our server has one KV cache, so two chats that take turns read their prompts again. **Done on the same day**, per chat instead of per block: [results](../benchmarks/README.md#chats-that-take-turns).

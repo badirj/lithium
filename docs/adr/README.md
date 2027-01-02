@@ -15,3 +15,4 @@ are not rewritten.
 | [8](0008-lend-session-memory-to-experts.md) | Unused memory of a session belongs to the experts | Accepted |
 | [9](0009-save-conversations-as-backend-state.md) | A saved conversation is the state of the backend plus a checked trailer | Accepted |
 | [10](0010-one-exact-state-per-section.md) | Documents are read ahead, with one exact state per section | Accepted |
+| [11](0011-park-chats-on-the-disk.md) | Chats that take turns wait on the disk, if the user wants it | Accepted |

@@ -3,6 +3,7 @@
 Surveys from December 2026, with links to the sources:
 
 - [What the world knows about our problem](literature-by-region.md): more than 60 works by country, what we built from them and what we refuted.
+- **[Projects we examined](reviewed-projects.md): every one in a table, with how far we looked and how Lithium compares.**
 - [Inference engines](engines.md): llama.cpp internals, Magnitude, Edge0 and others.
 - [Papers](papers.md): PowerInfer-2, EdgeMoE, BigMoMo, LLM in a Flash and later work; bounds and hypotheses.
 - [An adaptive expert cache](adaptive-cache.md): our own study of six models, with 25 related papers, protocol and failures.

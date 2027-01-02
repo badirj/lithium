@@ -13,7 +13,7 @@ use lithium_core::{
     SamplingParams, Session, hardware,
 };
 use lithium_moe::sim::{Trace, simulate, simulate_optimal, simulate_prediction};
-use lithium_server::{ApiServer, DocumentsConfig, ServerConfig};
+use lithium_server::{ApiServer, ChatsConfig, DocumentsConfig, ServerConfig};
 use serde::Serialize;
 use serde_json::json;
 
@@ -624,6 +624,10 @@ impl App {
                 documents: a.documents.then(|| DocumentsConfig {
                     dir: home.join("documents"),
                     cache_bytes: a.documents_cache,
+                }),
+                chats: a.chats_cache.map(|bytes| ChatsConfig {
+                    dir: home.join("chats"),
+                    bytes,
                 }),
             },
         )?;

@@ -1,0 +1,436 @@
+{
+ "device": "Raspberry Pi 5, 4 GB, SD card",
+ "date": "2027-01-02",
+ "script": "scripts/chats_take_turns.py",
+ "note": "hard limit by control group, swap off, context 2048",
+ "runs": [
+  {
+   "model": "granite-3.1-1b-a400m-instruct-Q4_K_M",
+   "limit_mib": 1200,
+   "chats_cache": false,
+   "rows": [
+    {
+     "round": 1,
+     "chat": "A",
+     "first_s": 3.286,
+     "total_s": 4.016,
+     "prompt_tokens": 416,
+     "cached_tokens": 0,
+     "text": "The log records the arrival of each ship, including its flag, cargo, draft, and the hour of the t"
+    },
+    {
+     "round": 1,
+     "chat": "B",
+     "first_s": 3.253,
+     "total_s": 3.991,
+     "prompt_tokens": 416,
+     "cached_tokens": 13,
+     "text": "The log is written in red ink, and each entry is checked against the signal book, with errors struck out in"
+    },
+    {
+     "round": 2,
+     "chat": "A",
+     "first_s": 4.107,
+     "total_s": 4.9,
+     "prompt_tokens": 455,
+     "cached_tokens": 13,
+     "text": "In fog, the pilot boat waits behind the breakwater until the horn has sounded three times, ensuring"
+    },
+    {
+     "round": 2,
+     "chat": "B",
+     "first_s": 4.322,
+     "total_s": 5.145,
+     "prompt_tokens": 455,
+     "cached_tokens": 13,
+     "text": "In fog, the pilot boat waits behind the breakwater until the horn has sounded three times."
+    },
+    {
+     "round": 3,
+     "chat": "A",
+     "first_s": 4.836,
+     "total_s": 5.7,
+     "prompt_tokens": 495,
+     "cached_tokens": 13,
+     "text": "Salt, timber, and copper pay different dues, and a ship that carries all three is charged"
+    },
+    {
+     "round": 3,
+     "chat": "B",
+     "first_s": 4.994,
+     "total_s": 5.876,
+     "prompt_tokens": 494,
+     "cached_tokens": 13,
+     "text": "Salt, timber, and copper pay different dues, and a ship that carries all three is charged"
+    }
+   ]
+  },
+  {
+   "model": "granite-3.1-1b-a400m-instruct-Q4_K_M",
+   "limit_mib": 1200,
+   "chats_cache": false,
+   "rows": [
+    {
+     "round": 1,
+     "chat": "A",
+     "first_s": 3.265,
+     "total_s": 3.997,
+     "prompt_tokens": 416,
+     "cached_tokens": 0,
+     "text": "The log records the arrival of each ship, including its flag, cargo, draft, and the hour of the t"
+    },
+    {
+     "round": 1,
+     "chat": "B",
+     "first_s": 3.802,
+     "total_s": 4.641,
+     "prompt_tokens": 416,
+     "cached_tokens": 13,
+     "text": "The log is written in red ink, and each entry is checked against the signal book, with errors struck out in"
+    },
+    {
+     "round": 2,
+     "chat": "A",
+     "first_s": 4.53,
+     "total_s": 5.4,
+     "prompt_tokens": 455,
+     "cached_tokens": 13,
+     "text": "In fog, the pilot boat waits behind the breakwater until the horn has sounded three times, ensuring"
+    },
+    {
+     "round": 2,
+     "chat": "B",
+     "first_s": 4.708,
+     "total_s": 5.6,
+     "prompt_tokens": 455,
+     "cached_tokens": 13,
+     "text": "In fog, the pilot boat waits behind the breakwater until the horn has sounded three times."
+    },
+    {
+     "round": 3,
+     "chat": "A",
+     "first_s": 5.322,
+     "total_s": 6.264,
+     "prompt_tokens": 495,
+     "cached_tokens": 13,
+     "text": "Salt, timber, and copper pay different dues, and a ship that carries all three is charged"
+    },
+    {
+     "round": 3,
+     "chat": "B",
+     "first_s": 5.346,
+     "total_s": 6.266,
+     "prompt_tokens": 494,
+     "cached_tokens": 13,
+     "text": "Salt, timber, and copper pay different dues, and a ship that carries all three is charged"
+    }
+   ]
+  },
+  {
+   "model": "granite-3.1-1b-a400m-instruct-Q4_K_M",
+   "limit_mib": 1200,
+   "chats_cache": true,
+   "rows": [
+    {
+     "round": 1,
+     "chat": "A",
+     "first_s": 3.279,
+     "total_s": 4.008,
+     "prompt_tokens": 416,
+     "cached_tokens": 0,
+     "text": "The log records the arrival of each ship, including its flag, cargo, draft, and the hour of the t"
+    },
+    {
+     "round": 1,
+     "chat": "B",
+     "first_s": 4.482,
+     "total_s": 5.304,
+     "prompt_tokens": 416,
+     "cached_tokens": 13,
+     "text": "The log is written in red ink, and each entry is checked against the signal book, with errors struck out in"
+    },
+    {
+     "round": 2,
+     "chat": "A",
+     "first_s": 1.028,
+     "total_s": 1.809,
+     "prompt_tokens": 455,
+     "cached_tokens": 439,
+     "text": "In fog, the pilot boat waits behind the breakwater until the horn has sounded three times, ensuring"
+    },
+    {
+     "round": 2,
+     "chat": "B",
+     "first_s": 1.077,
+     "total_s": 1.911,
+     "prompt_tokens": 455,
+     "cached_tokens": 439,
+     "text": "In fog, the pilot boat waits behind the breakwater until the horn has sounded three times."
+    },
+    {
+     "round": 3,
+     "chat": "A",
+     "first_s": 1.041,
+     "total_s": 1.883,
+     "prompt_tokens": 495,
+     "cached_tokens": 478,
+     "text": "Salt, timber, and copper pay different dues, and a ship that carries all three is charged"
+    },
+    {
+     "round": 3,
+     "chat": "B",
+     "first_s": 1.178,
+     "total_s": 2.017,
+     "prompt_tokens": 494,
+     "cached_tokens": 478,
+     "text": "Salt, timber, and copper pay different dues, and a ship that carries all three is charged"
+    }
+   ]
+  },
+  {
+   "model": "granite-3.1-1b-a400m-instruct-Q4_K_M",
+   "limit_mib": 1200,
+   "chats_cache": true,
+   "rows": [
+    {
+     "round": 1,
+     "chat": "A",
+     "first_s": 3.298,
+     "total_s": 4.043,
+     "prompt_tokens": 416,
+     "cached_tokens": 0,
+     "text": "The log records the arrival of each ship, including its flag, cargo, draft, and the hour of the t"
+    },
+    {
+     "round": 1,
+     "chat": "B",
+     "first_s": 4.462,
+     "total_s": 5.283,
+     "prompt_tokens": 416,
+     "cached_tokens": 13,
+     "text": "The log is written in red ink, and each entry is checked against the signal book, with errors struck out in"
+    },
+    {
+     "round": 2,
+     "chat": "A",
+     "first_s": 1.007,
+     "total_s": 1.799,
+     "prompt_tokens": 455,
+     "cached_tokens": 439,
+     "text": "In fog, the pilot boat waits behind the breakwater until the horn has sounded three times, ensuring"
+    },
+    {
+     "round": 2,
+     "chat": "B",
+     "first_s": 1.085,
+     "total_s": 1.889,
+     "prompt_tokens": 455,
+     "cached_tokens": 439,
+     "text": "In fog, the pilot boat waits behind the breakwater until the horn has sounded three times."
+    },
+    {
+     "round": 3,
+     "chat": "A",
+     "first_s": 1.095,
+     "total_s": 1.935,
+     "prompt_tokens": 495,
+     "cached_tokens": 478,
+     "text": "Salt, timber, and copper pay different dues, and a ship that carries all three is charged"
+    },
+    {
+     "round": 3,
+     "chat": "B",
+     "first_s": 1.229,
+     "total_s": 2.085,
+     "prompt_tokens": 494,
+     "cached_tokens": 478,
+     "text": "Salt, timber, and copper pay different dues, and a ship that carries all three is charged"
+    }
+   ]
+  },
+  {
+   "model": "olmoe-1b-7b-0924-instruct-q4_k_m",
+   "limit_mib": 1500,
+   "chats_cache": false,
+   "rows": [
+    {
+     "round": 1,
+     "chat": "A",
+     "first_s": 45.191,
+     "total_s": 73.734,
+     "prompt_tokens": 351,
+     "cached_tokens": 0,
+     "text": "\nThe log in the harbour master's record includes information about"
+    },
+    {
+     "round": 1,
+     "chat": "B",
+     "first_s": 34.319,
+     "total_s": 59.586,
+     "prompt_tokens": 351,
+     "cached_tokens": 14,
+     "text": "\nThe log in the harbor master's logbook records each"
+    },
+    {
+     "round": 2,
+     "chat": "A",
+     "first_s": 35.156,
+     "total_s": 62.357,
+     "prompt_tokens": 379,
+     "cached_tokens": 14,
+     "text": "\nIn fog, the pilot boat waits behind the breakwater"
+    },
+    {
+     "round": 2,
+     "chat": "B",
+     "first_s": 35.424,
+     "total_s": 62.038,
+     "prompt_tokens": 379,
+     "cached_tokens": 14,
+     "text": "\nIn fog, the pilot boat waits behind the breakwater"
+    },
+    {
+     "round": 3,
+     "chat": "A",
+     "first_s": 36.057,
+     "total_s": 59.485,
+     "prompt_tokens": 408,
+     "cached_tokens": 14,
+     "text": "\n\nShips carrying salt, timber, and copper pay"
+    },
+    {
+     "round": 3,
+     "chat": "B",
+     "first_s": 36.268,
+     "total_s": 59.646,
+     "prompt_tokens": 408,
+     "cached_tokens": 14,
+     "text": "\n\nShips carrying salt, timber, and copper pay"
+    }
+   ]
+  },
+  {
+   "model": "olmoe-1b-7b-0924-instruct-q4_k_m",
+   "limit_mib": 1500,
+   "chats_cache": true,
+   "rows": [
+    {
+     "round": 1,
+     "chat": "A",
+     "first_s": 45.215,
+     "total_s": 73.748,
+     "prompt_tokens": 351,
+     "cached_tokens": 0,
+     "text": "\nThe log in the harbour master's record includes information about"
+    },
+    {
+     "round": 1,
+     "chat": "B",
+     "first_s": 35.339,
+     "total_s": 60.596,
+     "prompt_tokens": 351,
+     "cached_tokens": 14,
+     "text": "\nThe log in the harbor master's logbook records each"
+    },
+    {
+     "round": 2,
+     "chat": "A",
+     "first_s": 24.487,
+     "total_s": 50.409,
+     "prompt_tokens": 379,
+     "cached_tokens": 352,
+     "text": "\nIn fog, the pilot boat waits behind the breakwater"
+    },
+    {
+     "round": 2,
+     "chat": "B",
+     "first_s": 24.958,
+     "total_s": 49.835,
+     "prompt_tokens": 379,
+     "cached_tokens": 352,
+     "text": "\nIn fog, the pilot boat waits behind the breakwater"
+    },
+    {
+     "round": 3,
+     "chat": "A",
+     "first_s": 25.506,
+     "total_s": 48.417,
+     "prompt_tokens": 408,
+     "cached_tokens": 380,
+     "text": "\n\nShips carrying salt, timber, and copper pay"
+    },
+    {
+     "round": 3,
+     "chat": "B",
+     "first_s": 25.896,
+     "total_s": 47.529,
+     "prompt_tokens": 408,
+     "cached_tokens": 380,
+     "text": "\n\nShips carrying salt, timber, and copper pay"
+    }
+   ]
+  },
+  {
+   "model": "olmoe-1b-7b-0924-instruct-q4_k_m",
+   "limit_mib": 1500,
+   "chats_cache": true,
+   "note": "after the fix that also deletes outdated states whose last tokens differ",
+   "rows": [
+    {
+     "round": 1,
+     "chat": "A",
+     "first_s": 46.599,
+     "total_s": 75.185,
+     "prompt_tokens": 351,
+     "cached_tokens": 0,
+     "text": "\nThe log in the harbour master's record includes information about"
+    },
+    {
+     "round": 1,
+     "chat": "B",
+     "first_s": 35.707,
+     "total_s": 61.0,
+     "prompt_tokens": 351,
+     "cached_tokens": 14,
+     "text": "\nThe log in the harbor master's logbook records each"
+    },
+    {
+     "round": 2,
+     "chat": "A",
+     "first_s": 24.586,
+     "total_s": 50.526,
+     "prompt_tokens": 379,
+     "cached_tokens": 352,
+     "text": "\nIn fog, the pilot boat waits behind the breakwater"
+    },
+    {
+     "round": 2,
+     "chat": "B",
+     "first_s": 24.842,
+     "total_s": 49.744,
+     "prompt_tokens": 379,
+     "cached_tokens": 352,
+     "text": "\nIn fog, the pilot boat waits behind the breakwater"
+    },
+    {
+     "round": 3,
+     "chat": "A",
+     "first_s": 25.445,
+     "total_s": 48.406,
+     "prompt_tokens": 408,
+     "cached_tokens": 380,
+     "text": "\n\nShips carrying salt, timber, and copper pay"
+    },
+    {
+     "round": 3,
+     "chat": "B",
+     "first_s": 25.838,
+     "total_s": 47.531,
+     "prompt_tokens": 408,
+     "cached_tokens": 380,
+     "text": "\n\nShips carrying salt, timber, and copper pay"
+    }
+   ]
+  }
+ ]
+}

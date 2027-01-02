@@ -367,6 +367,26 @@ About 1200 tokens of text, then a question. Seconds from starting the program to
 
 The system had the saved file in its cache; from this SSD it would take up to 0.9 s more. With streamed experts most of the rest is filling the empty expert cache.
 
+### Chats that take turns
+
+The server has one KV cache, so a chat used to be read again whenever another one was answered in between. With `--chats-cache` its state waits on the disk. Two chats
+with a page of instructions each, one message after the other, on a Raspberry Pi 5 with 4 GB and an SD card. Seconds to the first letter:
+
+| | Chat 1, 2 begin | Second message of each | Third message of each |
+|---|---:|---:|---:|
+| Granite 1B in RAM, 1200 MiB (two runs each) | 3.3, 3.3 to 3.8 | 4.1 to 4.7 | 4.8 to 5.4 |
+| with `--chats-cache 2G` | 3.3, 4.5 | **1.0 to 1.1** | **1.0 to 1.2** |
+| OLMoE 7B streamed, 1500 MiB (one run) | 45.2, 34.3 | 35.2, 35.4 | 36.1, 36.3 |
+| with `--chats-cache 2G` (two runs) | 45.2 to 46.6, 35.3 to 35.7 | **24.5 to 25.0** | **25.4 to 25.9** |
+
+- All answers were the same with and without it.
+- **It costs the first change of chat**: the second chat began up to 1.2 s later with Granite and 1.0 to 1.4 s later with OLMoE, because the first one is written to the disk. With a single chat nothing is written.
+- **OLMoE gains less**, because even the 28 to 29 new tokens need most of the experts, and those come from the disk. The time no longer grows with the length of the chat as it did.
+- A state of OLMoE took 25 to 28 MB.
+- `llama-server` has a similar cache in RAM, on by default (`--cache-ram`), and can save a slot to a file on request. We did not compare them. Ours is for devices without RAM to spare, and it survives a restart.
+
+[Raw data](../../benchmarks/results/pi5-chats-take-turns.json), [script](../../scripts/chats_take_turns.py).
+
 ### Questions about documents
 
 `lithium serve --documents` against `llama-server` b13755 (official Windows build), after a restart of each. Intel i5-10400F, Windows 10, 6 threads, no memory
@@ -615,6 +635,25 @@ OLMoE has 1024 experts, 64 per layer. The frequency policies lead there too, by 
 lithium moe trace granite-1b-moe -o trace.txt --text FILE
 lithium moe simulate trace.txt
 ```
+
+### Against the rule of llama.cpp and chonk.cpp
+
+llama.cpp keeps experts in the memory of a graphics card and evicts them with *ClassLRU*; [chonk.cpp](../research/engines.md#chonkcpp) took the rule over. Lithium has no such cache, so the engines cannot be compared there. We wrote the rule anew for our simulator
+([`lab/class_lru.py`](../../lab/class_lru.py)) and recorded two traces of Granite 3.1 1B: eight questions in four chats, one of them in Turkish, and a text. Hit rate in percent, 2027-01-02:
+
+| Trace | Capacity | LRU | LFRU | ClassLRU | Lithium (`forecast`) | Optimal |
+|---|---:|---:|---:|---:|---:|---:|
+| chats | 20 % | 0.0 | 41.7 | 40.3 | **42.6** | 58.1 |
+|  | 35 % | 51.1 | 62.5 | 60.4 | **63.9** | 77.1 |
+|  | 50 % | 69.0 | 78.8 | 76.3 | **79.4** | 88.4 |
+|  | 65 % | 83.5 | 90.0 | 88.9 | **90.4** | 95.3 |
+| benchmark text, 1500 tokens | 20 % | 0.0 | 42.5 | 38.8 | **42.8** | 57.1 |
+|  | 35 % | 47.7 | 63.0 | 60.6 | **63.7** | 77.1 |
+|  | 50 % | 67.4 | 78.3 | 76.5 | **79.0** | 88.5 |
+|  | 65 % | 85.2 | 89.1 | 88.4 | **89.4** | 95.0 |
+
+Our rule hit 1.0 to 4.0 points more often in all eight cases. This compares the rules on one small model, not the engines: theirs is made to be computed on the graphics card, where a simple rule may be worth more.
+[Raw data](../../benchmarks/results/granite-1b-moe-policies-class-lru.json).
 
 ## Drafting from the text
 

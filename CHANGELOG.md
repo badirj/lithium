@@ -5,6 +5,12 @@ before 1.0, minor versions may break APIs.
 
 ## [Unreleased]
 
+### Added
+
+- `lithium serve --chats-cache 2G` keeps the states of chats on the disk, so that chats that take turns are not read again. On a Raspberry Pi 5 the first letter came after 1.0 to 1.2 instead of 4.1 to 5.4 s with Granite 1B, and after 25 instead of
+  36 s with OLMoE streamed. Off by default, because the files contain the chats in readable form.
+- A table of [all projects that we examined](docs/research/reviewed-projects.md), with how far we looked and how Lithium compares.
+
 ### Changed
 
 - Streamed models with an output matrix of their own leave the table of token embeddings in the file, and the expert cache gets its memory. OLMoE became 4 to 5 % faster on a Raspberry Pi 5 under the same limit,

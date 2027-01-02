@@ -72,6 +72,9 @@ Limits: one session per streaming model; CPU only; single-file GGUF.
 session had never ended. The file has a checksum and names its model, KV type and backend version; anything else is
 refused. See [ADR 9](adr/0009-save-conversations-as-backend-state.md).
 
+The server has one KV cache. With `--chats-cache`, a request that would overwrite the state of another chat saves it first, and a prompt that begins like a saved state continues
+from there. See [ADR 11](adr/0011-park-chats-on-the-disk.md).
+
 ## Questions about documents
 
 `lithium serve --documents` adds a page at `/` and these endpoints to the server:

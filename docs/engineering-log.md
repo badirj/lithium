@@ -200,6 +200,10 @@ Seven surveys by region, then the best ideas in the order of what they could win
 - **A test failed on a hosted x86-64 machine only.** It compared an answer under a tight limit with one under a wide limit. On AMD's processors the planner takes a 16-bit KV cache where there is room, and with 8 bits Granite continues differently.
   Setting both types by hand on the Mac gave exactly the two texts from CI. The test now fixes the type.
 - **A background shell without `cargo` in its path reported success**, because the last command of the line decides. Look at the number of tests, not at the exit code.
+- **Saved states are only as good as the tokens that come back.** We deleted an earlier state of a chat if the new one began with it. On the board, OLMoE left five files for two chats: the end of an answer is split into other tokens when it returns inside the next
+  prompt. A state now also counts as outdated if fewer than 64 tokens differ at its end. Only the list of files showed it; every answer and every time was right.
+- **A short prompt is not a cheap prompt with streamed experts.** With a restored state OLMoE had to read 28 tokens instead of 380, but the first letter came only 30 % earlier, because those few tokens need most of the experts.
+- **A rival's rule can be tested without its hardware.** chonk.cpp needs a graphics card, but its eviction rule is 30 lines in our simulator. Ours was better on both traces. We first called the rule chonk's own; the same constants in llama.cpp showed where it comes from. Look upstream before you give credit.
 
 ## Next
 

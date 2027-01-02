@@ -64,6 +64,7 @@ fn api() {
         api_key: Some("k".into()),
         workers: 2,
         documents: None,
+        chats: None,
     };
     let server = ApiServer::bind(engine, model, &config).unwrap();
     let (stop, c) = (server.stopper(), Client(server.address()));

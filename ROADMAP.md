@@ -21,7 +21,7 @@ The first users we build for are makers of software for offices that may not sen
 
 9. **Ideas from [colibrì](docs/research/engines.md) not tried yet**: read from copies of the model on two drives, and draft what a grammar forces (JSON). The first adds disk speed, the second only helps fixed formats.
 
-10. **Keep prompts by content**: our server has one KV cache, so chats that take turns read their prompts again. Store their states on the disk, named by a hash of the text, as [llama.blood](docs/research/engines.md#llamablood) does.
+10. **Read with `io_uring` on Linux**, into registered buffers, as [chonk.cpp](docs/research/engines.md#chonkcpp) can. Helps only if the disk is fast enough that the calls cost time; an SD card is not.
 
 ## Later
 

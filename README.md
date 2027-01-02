@@ -102,7 +102,7 @@ and ONNX Runtime.
 | ARM64 | 46.4 | 44.7 | 38.5 | **83.5** | 65.4 |
 
 On newer x86-64 processors, several also read prompts twice as fast as our released program.
-[All tables, methods and what we know about the reasons](docs/benchmarks/README.md#against-other-engines).
+[All tables, methods and what we know about the reasons](docs/benchmarks/README.md#against-other-engines), and [every project that we examined](docs/research/reviewed-projects.md).
 
 ## How it fits together
 
@@ -131,6 +131,7 @@ and `models import FILE` uses one that you already have.
 | `lithium optimize MODEL` | Measures thread counts and remembers the best |
 | `lithium bench MODEL`, `lithium bench compare A B` | Reproducible benchmarks as JSON and Markdown |
 | `lithium serve MODEL` | OpenAI-compatible server on localhost, with streaming, and a demo page with chat and live memory use |
+| `lithium serve MODEL --chats-cache 2G` | Keeps the states of chats on the disk, so that chats that take turns [are not read again](docs/benchmarks/README.md#chats-that-take-turns) |
 | `lithium serve MODEL --documents` | [Answers questions about your files](#ask-your-documents) on a page of their own |
 | `lithium eval MODEL --questions FILE` | Quality: right answers, or bits per byte of a text |
 | `lithium moe trace`, `simulate`, `chats` | Records expert routing, compares cache policies in a simulator and in real chats |

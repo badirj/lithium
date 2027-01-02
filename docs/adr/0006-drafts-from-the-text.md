@@ -5,7 +5,8 @@ memory is the limit. Guesses usually come from a second model, which costs memor
 Lithium is short of. For mixture-of-experts models, more tokens also touch more experts, so guessing can lose.
 
 **Decision.** Look up the last three (or two) tokens in the prompt and the answer so far, and guess that what
-followed then follows now. The model checks the guess. Each token is sampled from the model's own logits;
+followed then follows now. If at least 16 tokens match, the answer copies a passage: the guess then has full length at once, and it
+follows that passage while the text agrees. The model checks the guess. Each token is sampled from the model's own logits;
 nothing is accepted because it is likely. A gate compares the time of each round with plain evaluations and pauses
 drafting, for longer each time, while it does not pay. Off by default (`speculate`, `--speculate N`). Models
 that cannot rewind their state, such as hybrids with linear attention, do not draft.

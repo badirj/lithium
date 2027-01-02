@@ -182,7 +182,13 @@ Seven surveys by region, then the best ideas in the order of what they could win
 
 - **The margin was the cause, not the planner.** On a Raspberry Pi 5 at 750 MiB, Lithium was 15 % slower than `mmap`, and we blamed the planner. Our script had held back 60 MiB. With the whole
   limit, Lithium was 1.5 times faster, and the peak stayed 51 MiB below the limit. Near the size of the model, every MiB for the cache counts.
-- **Still open:** at 800 MiB `mmap` is 2.9 times faster than Lithium with the margin. Without the margin it was not measured.
+- **Near the size of the model, the planner was wrong.** Without the margin, `mmap` was still 1.6 times faster at 800 MiB and 1.9 times at 825; at 775, streaming won. The planner now maps a model when at most
+  5 % are missing. One model on one board decided that number.
+- **All tests passed and the program failed.** The first version of this change loaded the model on the board and then refused the session: the weights had reserved all memory. The fault was older than the
+  change and hit every mapped model that is too large, but our tests asked only the planner. One now loads such a model and compares its answer with that of a roomy run.
+- **Vision and speech run on the board**, with the tools of llama.cpp and whisper.cpp, not with Lithium. Whisper base wrote a Turkish sentence without a mistake, twice as fast as it was spoken, in 195 MiB. That makes it
+  the first candidate. Vision models made the board throttle: it has no cooler.
+- **A background shell without `cargo` in its path reported success**, because the last command of the line decides. Look at the number of tests, not at the exit code.
 
 ## Next
 

@@ -238,6 +238,48 @@ In this table, Lithium got 60 MiB less than the limit (`--memory` = limit − 60
 So at 750 MiB the margin made Lithium slower than `mmap`, not streaming itself. With the whole limit it is 1.5 times faster there, and none of these six runs was killed.
 At 800 MiB, where the model almost fits, `mmap` is 2.9 times faster than Lithium with the margin. This is one model, one short text and a slow card.
 
+### When the model almost fits
+
+The same day and settings, with the whole limit for Lithium ([raw data](../../benchmarks/results/pi5-granite-1b-moe-nearly-fits.json)). By its own estimate the planner needs 835 MiB for this model and session.
+Means of four measurements in two runs, tok/s:
+
+| Memory limit | Missing | `mmap` | Lithium 0.3.1, streams | Peak RSS, `mmap` and streaming |
+|---:|---:|---:|---:|---:|
+| 775 MiB | 7.7 % | 10.6 | **12.7** | 774 to 781, 722 MiB |
+| 785 MiB | 6.3 % | 15.2 | 14.1 (new build) | 790 to 791, 731 MiB |
+| 800 MiB | 4.3 % | **25.7** | 16.5 | 807, 745 MiB |
+| 825 MiB | 1.2 % | **40.0** | 21.3 | 829, 767 MiB |
+| 850 MiB | fits | 40.4 | 39.3 | 829 MiB, nothing is streamed |
+
+So the profile `maximum-capacity`, which `auto` chooses for such models, now maps a model when at most 5 % are missing. The same build with the old and the new choice:
+
+| Memory limit | Always stream, tok/s | New choice, tok/s | | First token |
+|---:|---:|---:|---|---:|
+| 775 MiB | 12.9 | 13.0 | the same choice | 1391 and 1379 ms |
+| 800 MiB | 16.3 | 25.2 | 1.5 times faster | 1157 → 642 ms |
+| 825 MiB | 21.8 | 40.9 | 1.9 times faster | 901 → 310 ms |
+
+- The 5 % come from one model on one board with a slow card. On hosted machines with a faster disk both ways were about equal at 800 MiB. Elsewhere the best value may differ.
+- **Mapped pages can pass the limit** until the system takes them back: here the peak RSS was 807 MiB at 800. The profile `low-memory`, `--expert-cache` and `--expert-policy` still stream.
+- The board had throttled while it compiled, but stayed below 76 °C in these runs; throttling starts at 80 °C.
+
+## Vision and speech on a Raspberry Pi 5
+
+**Lithium was not used here; it has no vision or speech yet.** These are the tools of llama.cpp (our pinned commit) and whisper.cpp 1.9.6, compiled on the board described above, 4 threads, two rounds, 2027-01-02.
+Times are for the whole program including loading, each started at 57 to 59 °C ([script](../../scripts/multimodal_pi.py), [raw data](../../benchmarks/results/pi5-vision-and-speech.json)).
+
+| Model | Input | Time | Peak RSS | Result |
+|---|---|---:|---:|---|
+| SmolVLM 256M, 8 bits | Photo of a newspaper, "What does the headline say?" | 6.2, 8.6 s | 542 MiB | Did not read it |
+| SmolVLM2 500M, 8 bits | The same | 8.4, 12.6 s | 1078 MiB | Read it with one wrong word (PLAN for PLAIN) |
+| Whisper base, q5_1 | 7.4 s of Turkish | 3.8, 3.8 s | 195 MiB | Every word right |
+| Whisper base, q5_1 | 17.4 s of English | 5.1, 5.1 s | 196 MiB | Not checked word by word |
+| Qwen3-ASR 0.6B, 8 bits | The same Turkish | 10.7, 10.4 s | 2075 MiB | One wrong word ("su" for "süt") |
+| tiny-voca | Text for 5.0 s of English speech | 0.7, 0.7 s | 87 MiB | Nobody judged the sound |
+
+One input per task shows that it runs, not how good a model is. The Turkish recording is a synthetic voice (macOS, Yelda) without noise, which is easier than a person.
+The vision models reached 82 to 83 °C and the board throttled, so their times are not its full speed; speech did not throttle.
+
 ## Accuracy
 
 - **Backend.** The logits of a streamed model are bit-identical to those of llama.cpp's own loading,

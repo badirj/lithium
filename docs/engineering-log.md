@@ -197,6 +197,8 @@ Seven surveys by region, then the best ideas in the order of what they could win
   Mapping it gave 4 to 5 % on the board. colibrì, llama.blood and Ember Engine did not point to it; a list of sizes did.
 - **The same program twice.** The build on the board failed (`cmake` was not in the path), `tail` hid it, and we compared the old program with itself for a quarter of an hour. Equal byte counts gave it away. The script now stops if the build fails or both files are equal.
 - **Long copies do not help a busy disk.** On the board, OLMoE gained nothing at 1500 MiB and 10 % at best at 2500.
+- **A test failed on a hosted x86-64 machine only.** It compared an answer under a tight limit with one under a wide limit. On AMD's processors the planner takes a 16-bit KV cache where there is room, and with 8 bits Granite continues differently.
+  Setting both types by hand on the Mac gave exactly the two texts from CI. The test now fixes the type.
 - **A background shell without `cargo` in its path reported success**, because the last command of the line decides. Look at the number of tests, not at the exit code.
 
 ## Next

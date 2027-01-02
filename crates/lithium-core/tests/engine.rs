@@ -184,6 +184,8 @@ fn a_mapped_model_larger_than_the_limit_answers() {
         profile: Profile::MaximumCapacity,
         context: Some(256),
         gpu_layers: Some(0),
+        // On AMD's processors the planner takes 16 bits where there is room, which changes near ties.
+        kv_type: Some(KvType::Q8),
         ..Default::default()
     };
     let answer = |limit_mib, moe: bool| {

@@ -401,3 +401,14 @@ Read; of these only colibrì was run.
 - llama.cpp's cache for CPUs ([#33269](https://github.com/ggml-org/llama.cpp/pull/33269)) is still an open pull request, last changed on 2026-11-28.
 - [Ember Engine](https://github.com/Kryzern/ember-engine) ([9025d7d](https://github.com/Kryzern/ember-engine/tree/9025d7d055349e29c77a85eb89fc5d3856ab97e6), MIT) is no rival: it runs three prepared models on one NVIDIA card with 16 GB. We found no code in it that streams experts from
   the disk or computes on a CPU [S]. Its copy mode, for answers that repeat a long passage, gave us the idea for [long copies](../benchmarks/README.md#copying-long-passages).
+
+## llama.blood
+
+[llama.blood](https://github.com/Heman10x-NGU/llama.blood/tree/7accbc030a445b399b7f8cfc548fdd378aa971d1) (MIT, first commit 2026-12-25), read on 2027-01-02, not run. An engine written in the new language Blood with its own Metal and CUDA kernels. Speeds below are the project's own.
+
+- **Another goal.** Up to 16 agents share one long prompt: one pass over the shared KV cache serves up to 8 of them. Over HTTP it reports up to 3.9 times the tokens of `llama-server` for 16 agents, and 0.7 to 0.95 times for one user. In the engine alone it is 0.65 to 1.3 times
+  as fast with 16 agents on an H100.
+- **No overlap with us.** We found no CPU backend and no streaming of experts from a disk. GGUF files with experts are refused; its one mixture-of-experts model runs from GPU memory.
+- **An [independent test](https://github.com/CloudNsite/llama-blood-benchmark)** on one Mac agrees in direction: longer replies faster with a shared prompt, first words later, and llama.cpp faster for one user.
+- **Worth a test: prompts on the disk by content.** The KV cache of a shared prompt is stored in blocks of 256 tokens, each named by a hash of the model and all tokens up to its end, so that equal beginnings share files and a restart reads nothing again
+  ([kvstore.blood](https://github.com/Heman10x-NGU/llama.blood/blob/7accbc030a445b399b7f8cfc548fdd378aa971d1/server/kvstore.blood)). It reports 0.42 instead of 9.06 s to the first token. We save whole conversations and sections of documents, but our server has one KV cache, so two chats that take turns read their prompts again.

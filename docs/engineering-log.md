@@ -193,6 +193,10 @@ Seven surveys by region, then the best ideas in the order of what they could win
   The two also wrote different texts, so a second prompt that both continue alike was needed for a fair count of bytes.
 - **A rival of another kind had a good idea.** Ember Engine, for graphics cards, copies long passages in one step. Our drafts grew slowly and jumped to the latest place with the same three tokens, which in code is often the wrong one. Following the passage raised the
   hits in a file with Qwen3 from 305 of 518 to 315 of 334. Our old tasks were too short to show it.
+- **Look at what is in memory, not only at what moves.** The disk was busy 95 % of the time, so only fewer bytes could help. Listing the tensors by size showed a table in RAM of which a token needs one row.
+  Mapping it gave 4 to 5 % on the board. colibrì, llama.blood and Ember Engine did not point to it; a list of sizes did.
+- **The same program twice.** The build on the board failed (`cmake` was not in the path), `tail` hid it, and we compared the old program with itself for a quarter of an hour. Equal byte counts gave it away. The script now stops if the build fails or both files are equal.
+- **Long copies do not help a busy disk.** On the board, OLMoE gained nothing at 1500 MiB and 10 % at best at 2500.
 - **A background shell without `cargo` in its path reported success**, because the last command of the line decides. Look at the number of tests, not at the exit code.
 
 ## Next

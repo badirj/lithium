@@ -554,6 +554,33 @@ A B B A on hosted machines with 4 threads. Each pair ran on one machine, but the
 - The texts of the chats differ between the versions, because [larger steps change the last digits](#batches-change-the-last-digits), and one old run was 7 tokens shorter.
   Within a version they are equal.
 
+### The table of token embeddings stays in the file
+
+A model with an output matrix of its own reads only a few rows of its table of token embeddings per evaluation. With streamed experts that table is now mapped from the file, and the expert cache gets
+its memory. Same limit before and after, runs in the order before, after, after, before.
+
+OLMoE on the Raspberry Pi 5 (SD card), 32 prompt and 24 generated tokens, two runs each, own cgroup without swap, model out of the page cache ([raw data](../../benchmarks/results/pi5-olmoe-1b-7b-lookup.json)):
+
+| Limit | Expert cache, MiB | Decode tok/s | | Read |
+|---:|---:|---:|---:|---:|
+| 800 MiB | 421 → 477 | 0.284 → 0.295 | +4 % | −2.5 % |
+| 1000 MiB | 621 → 677 | 0.326 → 0.340 | +4 % | −2.7 % |
+| 1500 MiB | 1121 → 1177 | 0.509 → 0.537 | +5 % | −3.1 % |
+
+Granite 3.1 1B on an Apple M3, 64 and 64 tokens, context 2048, four runs each ([raw data](../../benchmarks/results/macos-m3-granite-1b-untied-lookup.json)). The published file has no output matrix of its own, so nothing changes
+for it. We stored its table twice ([`lab/untie.py`](../../lab/untie.py)) to have a small model for the test:
+
+| Limit | Decode tok/s, mean (lowest to highest) | | Read |
+|---:|---:|---:|---:|
+| 350 MiB | 17.4 (16.6 to 18.0) → 19.1 (18.0 to 19.7) | +10 % | −12 % |
+| 400 MiB | 19.7 (18.1 to 20.2) → 22.1 (20.5 to 22.9) | +12 % | −14 % |
+| 500 MiB | 26.3 (24.0 to 27.6) → 30.1 (27.4 to 31.5) | +14 % | −15 % |
+
+- The logits are bit-identical to those of the mapped model: the test `streamed_experts_give_identical_logits` passed with this file.
+- The gain depends on the size of the table compared with the cache: 55 MiB in OLMoE, 333 MiB in Qwen3.6 35B (UD-Q2_K_XL), which we have not measured.
+- The chip's throttling flags were already set from earlier work, so they cannot tell whether a run on the board was throttled. Runs of a pair differed by at most 0.1 %.
+- Not on Windows, where the table is loaded as before.
+
 ## Expert cache policies
 
 Since December 2026 the default is `forecast`. On test traces of six models it has 6 to 14 % fewer misses than LFRU, and in real chats with two
@@ -657,6 +684,9 @@ The idea of a separate mode for long matches is from [Ember Engine](https://gith
 - The length matters as much: with the old build, `--speculate 32` instead of 8 took the file with Qwen3 from 357 to 423 tok/s.
 - With streamed experts (300 MiB cache) the file needed 12.1 instead of 13.8 MiB per token. We give no speeds, because other programs used the machine. OLMoE, which lost with drafts before, was not tried again.
 - Two small models and one processor. Not measured on x86-64 or on a phone.
+- OLMoE streamed from the SD card of a Raspberry Pi 5, the file task, 96 tokens, **one run each** ([1500 MiB](../../benchmarks/results/pi5-olmoe-1b-7b-draft-1500.json),
+  [2500 MiB](../../benchmarks/results/pi5-olmoe-1b-7b-draft-2500.json)): drafts of 8 and 32 gave 1.01 and 1.01 times the speed at 1500 MiB, and 0.91 and 1.10 times at 2500. The text was the same. Long copies hardly help
+  when the disk decides.
 
 ### Batches change the last digits
 

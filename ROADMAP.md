@@ -17,7 +17,11 @@ The first users we build for are makers of software for offices that may not sen
 6. **Streaming or `mmap` when a model almost fits**: the planner now maps a model when at most 5 % are missing. That number comes from
    [one model on a Raspberry Pi 5](docs/benchmarks/README.md#when-the-model-almost-fits). Measure it with other models and disks.
 7. **[colibrì](docs/benchmarks/README.md#colibrì-on-a-raspberry-pi-5)**: one model on one slow board is measured. Compare Qwen3.6 35B on a machine with a fast disk.
-8. **Drafts**: measure [long copies](docs/benchmarks/README.md#copying-long-passages) on x86-64, and OLMoE with streamed experts.
+8. **Drafts**: measure [long copies](docs/benchmarks/README.md#copying-long-passages) on x86-64, and find out why OLMoE with streamed experts gains little.
+
+9. **Ideas from [colibrì](docs/research/engines.md) not tried yet**: read from copies of the model on two drives, and draft what a grammar forces (JSON). The first adds disk speed, the second only helps fixed formats.
+
+10. **Keep prompts by content**: our server has one KV cache, so chats that take turns read their prompts again. Store their states on the disk, named by a hash of the text, as [llama.blood](docs/research/engines.md#llamablood) does.
 
 ## Later
 

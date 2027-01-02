@@ -388,3 +388,14 @@ Read through a summarizing fetch, nothing run. All numbers of others are their c
 - [Atomic Engine](https://github.com/AtomicBot-ai/atomic-engine) streams across GPU, RAM and SSD and also has a mode that skips expert work and can change answers.
 - Of six newer papers on offloading, none measured a CPU that streams from an SSD. Exact ideas worth a test: reading ahead with the next layer's router, and choosing the depth from measured read times ([Ferry](https://arxiv.org/abs/2612.14885)). Our earlier test of overlap gave 4 % here, so expect little on a busy disk.
 
+## Update 2027-01-02
+
+Read, nothing run.
+
+- **[colibrì](https://github.com/JustVugg/colibri) (v2.5.0, Apache-2.0, C) is the closest rival, and our survey had missed it.** Every engine of it runs on the CPU and reads missing experts from the disk. It reads GGUF files in place for a list of
+  architectures, Qwen3.6 35B and OLMoE among them, sizes its cache from the free memory or the limit of the control group, and takes `--ram` as a ceiling for the whole process
+  ([gguf.md](https://github.com/JustVugg/colibri/blob/v2.5.0/docs/gguf.md), [olmoe.c](https://github.com/JustVugg/colibri/blob/v2.5.0/c/olmoe.c)) [S]. It also supports far larger models, split files, GPUs, pictures and speech. **Measure it under the same limits before any claim to be the fastest.**
+- [Strata](https://github.com/Niko1221/Strata) (v0.2.49, MIT) places experts on the GPU, in RAM and on the SSD. Its list of hardware names GPUs and Apple Silicon only; we did not check whether a CPU alone works.
+- Magnitude: a test on its main branch of today still says "the CPU streams nothing"
+  ([98ecb66](https://github.com/magnitudedev/magnitude/blob/98ecb667a9b6f1d0d9a3a595ab32b110dd27a3e1/inference/engine/executor/src/assessment/streaming_costs.rs#L2600)) [S].
+- llama.cpp's cache for CPUs ([#33269](https://github.com/ggml-org/llama.cpp/pull/33269)) is still an open pull request, last changed on 2026-11-28.

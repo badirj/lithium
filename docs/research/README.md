@@ -42,9 +42,8 @@ experts rarely: up to 1.4 times with Granite, up to 18 % *slower* with OLMoE, be
 times slower with today's kernels. [Details](../benchmarks/README.md#ternary-against-4-bits-at-equal-memory).
 
 **Is an expert cache new?** No. llama.cpp has one from RAM to GPU, and Edge0 runs one model on phones.
-What we did not find elsewhere is the combination of a CPU-only cache from storage, for general GGUF
-files, with unchanged output, under an absolute budget shared with everything else, that can shrink
-while running.
+[colibrì](engines.md#update-2027-01-02) does most of what we once called our own combination: a CPU-only cache from storage,
+GGUF files computed as they are, and a limit for the whole process. Whether either of the two is faster is not measured.
 
 ## Hypotheses tested so far
 

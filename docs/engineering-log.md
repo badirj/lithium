@@ -188,6 +188,7 @@ Seven surveys by region, then the best ideas in the order of what they could win
   change and hit every mapped model that is too large, but our tests asked only the planner. One now loads such a model and compares its answer with that of a roomy run.
 - **Vision and speech run on the board**, with the tools of llama.cpp and whisper.cpp, not with Lithium. Whisper base wrote a Turkish sentence without a mistake, twice as fast as it was spoken, in 195 MiB. That makes it
   the first candidate. Vision models made the board throttle: it has no cooler.
+- **We had missed the closest rival.** colibrì streams experts on a CPU, and our notes said that we had found nobody who does. Asking "are we ahead of everyone?" found it in minutes. Search again before every such claim.
 - **A background shell without `cargo` in its path reported success**, because the last command of the line decides. Look at the number of tests, not at the exit code.
 
 ## Next

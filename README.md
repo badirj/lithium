@@ -82,7 +82,8 @@ suggest a smaller quantization. Then start the server again.
 
 Lithium 0.2.0 against the newest releases of 2026-12-28, on hosted Linux machines with 4 processors and a hard memory limit. Tokens per second, more is better.
 
-**Models that do not fit in memory: Lithium is the fastest we measured.**
+**Models that do not fit in memory: Lithium is the fastest we measured.** We have not yet measured [colibrì](https://github.com/JustVugg/colibri), which also streams experts
+from the disk on a CPU.
 
 | Model | Memory limit | Lithium, x86-64 | llama.cpp | Lithium, ARM64 | llama.cpp |
 |---|---:|---:|---:|---:|---:|

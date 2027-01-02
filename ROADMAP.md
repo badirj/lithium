@@ -16,6 +16,7 @@ The first users we build for are makers of software for offices that may not sen
 5. **Documents**: text recognition for scanned pages, answers from several sections, and a check of answers on real contracts in several languages.
 6. **Streaming or `mmap` when a model almost fits**: the planner now maps a model when at most 5 % are missing. That number comes from
    [one model on a Raspberry Pi 5](docs/benchmarks/README.md#when-the-model-almost-fits). Measure it with other models and disks.
+7. **Measure [colibrì](docs/research/engines.md#update-2027-01-02)** under the same memory limits. It is the closest rival, and our comparison lacks it.
 
 ## Later
 

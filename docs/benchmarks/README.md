@@ -124,6 +124,8 @@ python3 scripts/compare_engines.py --engines engines/engines.json --limits 0,700
   without repacking reads prompts up to twice as fast as Lithium.
 - **Magnitude streams experts too, but only on GPUs.** Its own test says "the CPU streams nothing". On these machines it refused to load Qwen3.6
   35B even without a limit: it asked for 13.6 GB and 13.0 GB were free. We did not compare on a GPU.
+- **Not measured: [colibrì](https://github.com/JustVugg/colibri).** It streams experts from the disk on a CPU too, and its documentation lists Qwen3.6 35B and OLMoE. We learned of it on 2027-01-02, so these tables do not show that
+  Lithium is faster than every engine of this kind.
 - MNN, LiteRT-LM and ONNX Runtime are missing because we did not find or make files of these models for them. That is not a result about them.
 
 ### A small dense model

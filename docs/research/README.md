@@ -43,7 +43,7 @@ times slower with today's kernels. [Details](../benchmarks/README.md#ternary-aga
 
 **Is an expert cache new?** No. llama.cpp has one from RAM to GPU, and Edge0 runs one model on phones.
 [colibrì](engines.md#update-2027-01-02) does most of what we once called our own combination: a CPU-only cache from storage,
-GGUF files computed as they are, and a limit for the whole process. Whether either of the two is faster is not measured.
+GGUF files computed as they are, and a limit for the whole process. On a Raspberry Pi 5 Lithium was [1.4 to 2.0 times as fast](../benchmarks/README.md#colibrì-on-a-raspberry-pi-5) with one model.
 
 ## Hypotheses tested so far
 

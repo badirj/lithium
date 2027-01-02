@@ -189,6 +189,10 @@ Seven surveys by region, then the best ideas in the order of what they could win
 - **Vision and speech run on the board**, with the tools of llama.cpp and whisper.cpp, not with Lithium. Whisper base wrote a Turkish sentence without a mistake, twice as fast as it was spoken, in 195 MiB. That makes it
   the first candidate. Vision models made the board throttle: it has no cooler.
 - **We had missed the closest rival.** colibrì streams experts on a CPU, and our notes said that we had found nobody who does. Asking "are we ahead of everyone?" found it in minutes. Search again before every such claim.
+- **Tune the rival, too.** With its defaults colibrì looked 2.5 to 4 times slower than Lithium on the board; with more cache slots and parallel reads the gap was 1.4 to 2.0. Our first guess at its best setting was not the best either.
+  The two also wrote different texts, so a second prompt that both continue alike was needed for a fair count of bytes.
+- **A rival of another kind had a good idea.** Ember Engine, for graphics cards, copies long passages in one step. Our drafts grew slowly and jumped to the latest place with the same three tokens, which in code is often the wrong one. Following the passage raised the
+  hits in a file with Qwen3 from 305 of 518 to 315 of 334. Our old tasks were too short to show it.
 - **A background shell without `cargo` in its path reported success**, because the last command of the line decides. Look at the number of tests, not at the exit code.
 
 ## Next

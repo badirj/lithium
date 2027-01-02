@@ -82,8 +82,8 @@ suggest a smaller quantization. Then start the server again.
 
 Lithium 0.2.0 against the newest releases of 2026-12-28, on hosted Linux machines with 4 processors and a hard memory limit. Tokens per second, more is better.
 
-**Models that do not fit in memory: Lithium is the fastest we measured.** We have not yet measured [colibrì](https://github.com/JustVugg/colibri), which also streams experts
-from the disk on a CPU.
+**Models that do not fit in memory: Lithium is the fastest we measured.** The closest rival, [colibrì](https://github.com/JustVugg/colibri), also streams experts from the disk on a CPU. On a Raspberry Pi 5
+with OLMoE 7B, Lithium generated [1.4 to 2.0 times as fast](docs/benchmarks/README.md#colibrì-on-a-raspberry-pi-5) as its best setting that we found. We have not compared them on other machines.
 
 | Model | Memory limit | Lithium, x86-64 | llama.cpp | Lithium, ARM64 | llama.cpp |
 |---|---:|---:|---:|---:|---:|
@@ -237,7 +237,7 @@ continue simple children's stories in English and can do nothing else. [Method, 
 
 `--speculate 4` guesses the next tokens from what was already written, and the model checks all guesses at once. When
 an answer repeats its input, as in edited code, that made Qwen3 0.6B 1.2 to 3.1 times faster, and it cost nothing on a
-story. With streamed experts, leave it off unless you measured a gain: it was 1.4 times faster at best and 18 % slower at worst.
+story. For long passages use `--speculate 32`: on an Apple M3 it rewrote a file with one change 4.7 times faster. With streamed experts, leave it off unless you measured a gain: it was 1.4 times faster at best and 18 % slower at worst.
 [Conditions](docs/benchmarks/README.md#drafting-from-the-text). Off by default, because greedy output may then vary in a near tie.
 
 ## Compared with llama.cpp

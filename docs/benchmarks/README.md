@@ -124,8 +124,7 @@ python3 scripts/compare_engines.py --engines engines/engines.json --limits 0,700
   without repacking reads prompts up to twice as fast as Lithium.
 - **Magnitude streams experts too, but only on GPUs.** Its own test says "the CPU streams nothing". On these machines it refused to load Qwen3.6
   35B even without a limit: it asked for 13.6 GB and 13.0 GB were free. We did not compare on a GPU.
-- **Not measured: [colibrì](https://github.com/JustVugg/colibri).** It streams experts from the disk on a CPU too, and its documentation lists Qwen3.6 35B and OLMoE. We learned of it on 2027-01-02, so these tables do not show that
-  Lithium is faster than every engine of this kind.
+- [colibrì](https://github.com/JustVugg/colibri), which also streams experts from the disk on a CPU, is missing here. We measured it [on a Raspberry Pi 5](#colibrì-on-a-raspberry-pi-5) only.
 - MNN, LiteRT-LM and ONNX Runtime are missing because we did not find or make files of these models for them. That is not a result about them.
 
 ### A small dense model
@@ -264,6 +263,25 @@ So the profile `maximum-capacity`, which `auto` chooses for such models, now map
 - The 5 % come from one model on one board with a slow card. On hosted machines with a faster disk both ways were about equal at 800 MiB. Elsewhere the best value may differ.
 - **Mapped pages can pass the limit** until the system takes them back: here the peak RSS was 807 MiB at 800. The profile `low-memory`, `--expert-cache` and `--expert-policy` still stream.
 - The board had throttled while it compiled, but stayed below 76 °C in these runs; throttling starts at 80 °C.
+
+### colibrì on a Raspberry Pi 5
+
+[colibrì](https://github.com/JustVugg/colibri) 2.5.0 is the closest rival: it streams experts from the disk on a CPU too. Both engines ran the same OLMoE 7B file (Q4_K_M, 4.2 GB) on the board described above, 4 threads, context 512,
+32 new tokens, greedy, each run in its own control group with `MemoryMax`, swap off, model dropped from the file cache ([script](../../scripts/compare_colibri.py), [raw data](../../benchmarks/results/pi5-olmoe-1b-7b-colibri.json), 2027-01-02). tok/s:
+
+| Text, limit | **Lithium**, default | colibrì, default | colibrì, best setting we found |
+|---|---:|---:|---:|
+| Story, 1500 MiB | **0.45** | 0.18 | 0.31 |
+| Story, 2500 MiB | **1.26** | 0.31 | 0.75 |
+| Same continuation, 1500 MiB | **0.60** | not run | 0.39 |
+| Same continuation, 2500 MiB | **1.76** | not run | 0.89 |
+
+- **Lithium generated 1.4 to 2.0 times as fast as colibrì's best setting.** It read less: for the same continuation 8.1 against 11.4 GB at 1500 MiB and 4.8 against 7.1 GB at 2500. Its first token came after 33 to 34 s, against 37 to 38 s. colibrì loads faster: 3.4 against 4.2 s.
+- After the story prompt the two wrote different texts, which need different experts. So we added a text that both know by heart, the Declaration of Independence. There both wrote the same words.
+- colibrì's defaults leave much of the limit unused, and read one expert at a time. Its best setting here had as many cache slots as fit (19 and 36 per layer; with 37 the kernel ended it), `PAR_LOAD=16` and `EXPERT_DROP=1`. It read its own packed
+  layout of the file (`--mode copy`). We tried about a dozen settings; its authors may know better ones.
+- Story: two runs each, which differed by less than 1 %. Same continuation: one run each.
+- One model, one board, a slow card, short texts. colibrì supports much larger models, graphics cards, pictures and speech, which Lithium does not.
 
 ## Vision and speech on a Raspberry Pi 5
 
@@ -617,6 +635,28 @@ The same with OLMoE on hosted machines (2000 MiB cache, 64 tokens, one run each)
 worth using without a test: OLMoE never gained, even with 46 of 54 guesses right, because a batch of tokens needs more
 experts than it saves evaluations. In every row, speed rose only if the bytes per token fell. The gate limits the loss
 but does not prevent it. The planner says so when both are requested.
+
+### Copying long passages
+
+A guess now has full length at once when at least 16 tokens before it match, and it follows the passage that is being copied instead of the latest place with the same three tokens. After a copy that ended early, a longer match is needed.
+The idea of a separate mode for long matches is from [Ember Engine](https://github.com/Kryzern/ember-engine); the code is ours. Apple M3, models in RAM, `--speculate 32`, mean of two runs in the order old, new, new, old
+([raw data](../../benchmarks/results/macos-m3-draft-copies.json)):
+
+| Model, task | No drafts | Before | Now | | Drafts right, before and now |
+|---|---:|---:|---:|---:|---:|
+| Qwen3 0.6B, rewrite a file of 1.4 kB with one change | 143 | 423 | **669** | 1.58 × | 305 of 518, 315 of 334 |
+| Qwen3 0.6B, edit code | 154 | 221 | 219 | 0.99 × | 49 of 104, the same |
+| Qwen3 0.6B, repeat a text with a change | 154 | 569 | 577 | 1.01 × | 84 of 84, the same |
+| Qwen3 0.6B, list facts from a text | 155 | 174 | 172 | 0.98 × | 22 of 47, 24 of 62 |
+| Granite 1B, rewrite a file | 188 | 623 | **830** | 1.33 × | 351 of 440, 355 of 364 |
+| Granite 1B, edit code | 196 | 457 | **641** | 1.40 × | 68 of 78, 69 of 78 |
+| Granite 1B, repeat a text with a change | 195 | 300 | **366** | 1.22 × | 80 of 119, 82 of 105 |
+| Granite 1B, list facts from a text | 195 | 202 | 203 | 1.00 × | 29 of 52, the same |
+
+- Every answer was the same as without drafts. Stories do not change.
+- The length matters as much: with the old build, `--speculate 32` instead of 8 took the file with Qwen3 from 357 to 423 tok/s.
+- With streamed experts (300 MiB cache) the file needed 12.1 instead of 13.8 MiB per token. We give no speeds, because other programs used the machine. OLMoE, which lost with drafts before, was not tried again.
+- Two small models and one processor. Not measured on x86-64 or on a phone.
 
 ### Batches change the last digits
 

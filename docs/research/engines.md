@@ -390,12 +390,14 @@ Read through a summarizing fetch, nothing run. All numbers of others are their c
 
 ## Update 2027-01-02
 
-Read, nothing run.
+Read; of these only colibrì was run.
 
 - **[colibrì](https://github.com/JustVugg/colibri) (v2.5.0, Apache-2.0, C) is the closest rival, and our survey had missed it.** Every engine of it runs on the CPU and reads missing experts from the disk. It reads GGUF files in place for a list of
   architectures, Qwen3.6 35B and OLMoE among them, sizes its cache from the free memory or the limit of the control group, and takes `--ram` as a ceiling for the whole process
-  ([gguf.md](https://github.com/JustVugg/colibri/blob/v2.5.0/docs/gguf.md), [olmoe.c](https://github.com/JustVugg/colibri/blob/v2.5.0/c/olmoe.c)) [S]. It also supports far larger models, split files, GPUs, pictures and speech. **Measure it under the same limits before any claim to be the fastest.**
+  ([gguf.md](https://github.com/JustVugg/colibri/blob/v2.5.0/docs/gguf.md), [olmoe.c](https://github.com/JustVugg/colibri/blob/v2.5.0/c/olmoe.c)) [S]. It also supports far larger models, split files, GPUs, pictures and speech. Lithium was [1.4 to 2.0 times as fast](../benchmarks/README.md#colibrì-on-a-raspberry-pi-5) with OLMoE on a Raspberry Pi 5 (our measurement); nothing else is compared.
 - [Strata](https://github.com/Niko1221/Strata) (v0.2.49, MIT) places experts on the GPU, in RAM and on the SSD. Its list of hardware names GPUs and Apple Silicon only; we did not check whether a CPU alone works.
 - Magnitude: a test on its main branch of today still says "the CPU streams nothing"
   ([98ecb66](https://github.com/magnitudedev/magnitude/blob/98ecb667a9b6f1d0d9a3a595ab32b110dd27a3e1/inference/engine/executor/src/assessment/streaming_costs.rs#L2600)) [S].
 - llama.cpp's cache for CPUs ([#33269](https://github.com/ggml-org/llama.cpp/pull/33269)) is still an open pull request, last changed on 2026-11-28.
+- [Ember Engine](https://github.com/Kryzern/ember-engine) ([9025d7d](https://github.com/Kryzern/ember-engine/tree/9025d7d055349e29c77a85eb89fc5d3856ab97e6), MIT) is no rival: it runs three prepared models on one NVIDIA card with 16 GB. We found no code in it that streams experts from
+  the disk or computes on a CPU [S]. Its copy mode, for answers that repeat a long passage, gave us the idea for [long copies](../benchmarks/README.md#copying-long-passages).

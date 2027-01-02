@@ -5,8 +5,14 @@ before 1.0, minor versions may break APIs.
 
 ## [Unreleased]
 
+### Changed
+
+- A mixture-of-experts model that is at most 5 % larger than the memory is mapped instead of streamed, with the profiles `auto` and `maximum-capacity`. On a Raspberry Pi 5, Granite 3.1 1B became 1.5 times faster
+  at 800 MiB and 1.9 times at 825. Mapped pages can pass the limit for a short time; `low-memory` keeps to it.
+
 ### Fixed
 
+- `maximum-capacity` accepted a mapped model that is larger than the memory, but then refused every session ("memory budget exceeded"), because the weights had reserved all of it.
 - macOS: a streamed model could end the program with `SIGBUS`, or be refused under a memory limit that is enough for it. llama.cpp gave large prompt
   steps to Metal although no layer was on the GPU. With 0 GPU layers, and for streamed experts, Lithium now uses the CPU alone.
 - macOS: with a limit for the process, the expert cache now gives memory up when the process comes close to it, as on Linux. The peak can still pass the limit by a few percent.

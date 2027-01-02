@@ -320,10 +320,14 @@ impl Engine {
             tracing::info!("{r}");
         }
 
+        // Weights may be larger than the memory if they are mapped: the OS drops pages and reads them
+        // again. A session cannot do that, so its part stays free.
+        let session = plan.memory.kv_cache + plan.memory.compute;
+        let room = (self.budget.snapshot().available()).saturating_sub(session);
         let mut weights = vec![self.budget.reserve(
             MemoryKind::Weights,
             format!("{reference} weights"),
-            plan.memory.weights.min(self.budget.snapshot().available()),
+            plan.memory.weights.min(room),
         )?];
         if plan.memory.expert_cache > 0 {
             weights.push(self.budget.reserve(
